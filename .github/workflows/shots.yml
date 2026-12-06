@@ -65,6 +65,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Graphics packages (refresh the package lists if the image's are stale)
+        run: |
+          P="x11-xserver-utils libgl1-mesa-dri mesa-vulkan-drivers"
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P > apt.log 2>&1 || { tail -5 apt.log; sudo apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P; }
       - name: Run the Minecraft client (real textures)
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -130,6 +134,10 @@ jobs:
           mkdir -p run/mods run/config
           cp helper/*.jar run/mods/
           echo "plugin 127.0.0.1:25565" > run/config/dbshots.txt
+      - name: Graphics packages (refresh the package lists if the image's are stale)
+        run: |
+          P="x11-xserver-utils libgl1-mesa-dri mesa-vulkan-drivers"
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P > apt.log 2>&1 || { tail -5 apt.log; sudo apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P; }
       - name: Run the Minecraft client, joining the Paper server
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
