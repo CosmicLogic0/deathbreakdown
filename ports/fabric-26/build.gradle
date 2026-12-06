@@ -1,0 +1,46 @@
+// Death Breakdown for Fabric on Minecraft 26.x. 26.x is unobfuscated, so this uses Loom's non-remapping plugin
+// (no mappings, plain implementation). Same code as every other version: ../src/common + ../src/fabric with //#if
+// blocks, plus the plain-Java core. Build setup copied from CosmicLogic0/villager-reroller (its 26.x build).
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+apply from: '../shared.gradle'
+def mcv = project.minecraft_version as String
+version = "${project.mod_version}+fabric-${mcv}"
+group = 'com.cosmiclogic.deathbreakdown'
+base { archivesName = 'deathbreakdown' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcv}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+def gen = layout.buildDirectory.dir('gen-src').get().asFile
+def ctx = [mc: mcv, FABRIC: true, FORGE: false, NEOFORGE: false, JAVA8: false, RELOCATE: false]
+tasks.register('dbSources') {
+    inputs.dir('../src'); inputs.dir('../../core/src/main/java'); inputs.property('ctx', ctx.toString())
+    outputs.dir(gen)
+    doLast { vrGenerate(['../src/fabric', '../src/fabric-stubs', '../src/common', '../../core/src/main/java'], gen, ctx) }
+}
+def assets = layout.buildDirectory.dir('assets-res')
+tasks.register('dbAssets', Sync) { from('../resources') { include 'assets/**', 'deathbreakdown.png' }; into assets }
+sourceSets.main.java.srcDirs = [gen]
+sourceSets.main.resources.srcDirs = ['../fabric-res', assets]
+compileJava.dependsOn 'dbSources'
+processResources.dependsOn 'dbAssets'
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'dbSources', 'dbAssets' }
+jar { exclude 'com/terraformersmc/**', 'io/github/prospector/**' }
+
+def mcdep = project.findProperty('mc_dep') ?: mcv
+processResources {
+    def props = ['version': project.version, 'mcdep': mcdep, 'java': 25, 'fapi': 'fabric-api', 'mixinJava': 'JAVA_21']
+    inputs.properties props
+    filesMatching(['fabric.mod.json', 'deathbreakdown.mixins.json']) { expand props }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
+tasks.named('test') { enabled = false }

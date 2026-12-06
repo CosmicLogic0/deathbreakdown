@@ -16,3 +16,13 @@ neoforge26 26.3
 neoforge26 26.2
 neoforge26 26.1.2
 forge112 1.12.2
+# Fabric (1.2.0+): fabric = ports/fabric (Fabric Loom, 1.16.5 - 1.21.11), fabric26 = ports/fabric-26. Third column: Fabric API's version suffix.
+fabric 1.21.11
+fabric 1.21.1
+fabric 1.20.1
+fabric 1.19.2
+fabric 1.18.2
+fabric 1.16.5 1.16
+fabric26 26.3
+fabric26 26.2
+fabric26 26.1.2

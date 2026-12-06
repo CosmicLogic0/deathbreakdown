@@ -31,13 +31,16 @@ jobs:
               return out
           only = {(r[0], r[1]) for r in rows('.github/ports-only.txt')}
           inc = []
-          for loader, mc in [(r[0], r[1]) for r in rows('.github/ports.txt')]:
+          for r in rows('.github/ports.txt'):
+              loader, mc = r[0], r[1]
               if only and (loader, mc) not in only: continue
-              d = {'forge': 'ports/forge', 'neoforge': 'ports/forge', 'neoforge120': 'ports/forge', 'forge26': 'ports/forge-26', 'neoforge26': 'ports/neoforge-26', 'forge112': 'ports/forge-1.12.2'}[loader]
+              fapi = r[2] if len(r) > 2 else mc   # Fabric API's version suffix, if the exact Minecraft version has none
+              d = {'forge': 'ports/forge', 'neoforge': 'ports/forge', 'neoforge120': 'ports/forge', 'forge26': 'ports/forge-26', 'neoforge26': 'ports/neoforge-26', 'forge112': 'ports/forge-1.12.2',
+                   'fabric': 'ports/fabric', 'fabric26': 'ports/fabric-26'}[loader]
               def v(s): return [int(x) for x in s.split('.')] + [0] * (3 - len(s.split('.')))
               j = 25 if loader.endswith('26') else (21 if v(mc) >= [1, 20, 5] else 17 if v(mc) >= [1, 18] else 8)
               lid = 'neoforge' if loader == 'neoforge120' else 'forge' if loader == 'forge112' else loader.replace('26', '')
-              inc.append({'loader': loader, 'mc': mc, 'dir': d, 'java': j, 'id': f"{lid}-{mc}"})
+              inc.append({'loader': loader, 'mc': mc, 'fapi': fapi, 'dir': d, 'java': j, 'id': f"{lid}-{mc}"})
           print('matrix=' + json.dumps({'include': inc}))
           PY
 
@@ -97,6 +100,14 @@ jobs:
             neoforge) P=$(echo "$mc" | sed 's/^1\.//'); case "$P" in *.*) ;; *) P="$P.0" ;; esac
                 F=$(curl -s https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -oE "<version>$P\.[0-9]+(-beta)?</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
                 echo "args=-Ploom.platform=neoforge -Pforge_version=$F -Parch_loom_version=$LOOM" >> "$GITHUB_OUTPUT"; echo "lv=$F" >> "$GITHUB_OUTPUT"; echo "NeoForge $F" ;;
+            fabric*) M=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml)
+                V=$(echo "$M" | grep -oE "<version>[^<]*\+(build\.[0-9]+-)?${{ matrix.fapi }}</version>" | sed 's/<[^>]*>//g' | tail -1)
+                # 26.1.2 and the like: Fabric API may be published for the 26.1 line only
+                [ -z "$V" ] && V=$(echo "$M" | grep -oE "<version>[^<]*\+$(echo "${{ matrix.fapi }}" | sed 's/\.[0-9]*$//')</version>" | sed 's/<[^>]*>//g' | tail -1)
+                L=$(curl -s https://meta.fabricmc.net/v2/versions/loader | python3 -c "import json,sys; print([x['version'] for x in json.load(sys.stdin) if x['stable']][0])")
+                I=$(curl -s https://meta.fabricmc.net/v2/versions/installer | python3 -c "import json,sys; print([x['version'] for x in json.load(sys.stdin) if x['stable']][0])")
+                echo "args=-Pfabric_api_version=$V -Ploader_version=$L" >> "$GITHUB_OUTPUT"; echo "lv=$L" >> "$GITHUB_OUTPUT"
+                echo "fapi=$V" >> "$GITHUB_OUTPUT"; echo "installer=$I" >> "$GITHUB_OUTPUT"; echo "Fabric Loader $L, Fabric API $V, installer $I" ;;
             neoforge26) P="$mc"; case "$P" in *.*.*) ;; *) P="$P.0" ;; esac
                 F=$(curl -s https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -oE "<version>$P\.[0-9]+(-beta)?</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
                 echo "args=-Pneo_version=$F" >> "$GITHUB_OUTPUT"; echo "lv=$F" >> "$GITHUB_OUTPUT"; echo "NeoForge $F" ;;
@@ -132,9 +143,13 @@ jobs:
                     java -jar installer.jar --installServer . > install.log 2>&1 || (tail -40 install.log; exit 1); NAME=Forge ;;
             neoforge*) curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$LV/neoforge-$LV-installer.jar"
                     java -jar installer.jar --install-server . > install.log 2>&1 || (tail -40 install.log; exit 1); NAME=NeoForge ;;
+            fabric*) curl -fsSL -o fabric-server.jar "https://meta.fabricmc.net/v2/versions/loader/${{ matrix.mc }}/$LV/${{ steps.v.outputs.installer }}/server/jar"
+                    F="${{ steps.v.outputs.fapi }}"
+                    curl -fsSL -o "mods/fabric-api-$F.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$F/fabric-api-$F.jar"; NAME=Fabric ;;
           esac
           cp "../${{ steps.jar.outputs.file }}" mods/
-          if [ -f run.sh ]; then CMD="bash run.sh nogui"; else CMD="java -jar $(ls forge-*.jar | grep -v installer | head -1) nogui"; fi
+          if [ -f fabric-server.jar ]; then CMD="java -jar fabric-server.jar nogui"
+          elif [ -f run.sh ]; then CMD="bash run.sh nogui"; else CMD="java -jar $(ls forge-*.jar | grep -v installer | head -1) nogui"; fi
           echo "start: $CMD"
           cd ..
           bash ci/server-test.sh server "Death Breakdown loaded on $NAME" -- $CMD 2>&1 | tee server-test.log
@@ -143,6 +158,15 @@ jobs:
         if: always() && steps.jar.outputs.file != ''
         run: |
           mkdir -p run/mods && cp "${{ steps.jar.outputs.file }}" run/mods/
+          case "${{ matrix.loader }}" in fabric*)
+            # Fabric API (required) and Mod Menu (optional; the selftest checks its Config button opens our settings)
+            F="${{ steps.v.outputs.fapi }}"
+            curl -fsSL -o "run/mods/fabric-api-$F.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$F/fabric-api-$F.jar"
+            U=$(curl -s "https://api.modrinth.com/v2/project/modmenu/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22${{ matrix.mc }}%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin); print(v[0]['files'][0]['url'] if v else '')" || true)
+            if [ -n "$U" ]; then curl -fsSL -o run/mods/modmenu.jar "$U" && echo "Mod Menu: $U"; else echo "No Mod Menu for ${{ matrix.mc }}"; fi ;;
+          esac
+          # The runner's package lists can be out of date (mc-runtime-test installs mesa without updating them first)
+          sudo apt-get update -qq || true
           # mc-runtime-test starts the game with $JAVA_HOME (its java input is ignored), so use this version's Java
           echo "JAVA_HOME=$(eval echo \$JAVA_HOME_${{ matrix.java }}_X64)" >> "$GITHUB_ENV"
       - name: Turn on the client selftest (a real death in the single-player world)
@@ -154,8 +178,8 @@ jobs:
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
           mc: ${{ matrix.mc }}
-          modloader: ${{ startsWith(matrix.loader, 'neo') && 'neoforge' || 'forge' }}
-          mc-runtime-test: ${{ (startsWith(matrix.loader, 'neo') && matrix.loader != 'neoforge120') && 'neoforge' || 'forge' }}
+          modloader: ${{ startsWith(matrix.loader, 'fabric') && 'fabric' || startsWith(matrix.loader, 'neo') && 'neoforge' || 'forge' }}
+          mc-runtime-test: ${{ startsWith(matrix.loader, 'fabric') && 'fabric' || (startsWith(matrix.loader, 'neo') && matrix.loader != 'neoforge120') && 'neoforge' || 'forge' }}
           java: ${{ matrix.java }}
       - name: Client selftest result
         id: clientst

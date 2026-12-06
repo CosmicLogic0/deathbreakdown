@@ -1,0 +1,59 @@
+// Death Breakdown for Fabric on Minecraft 1.16.5 - 1.21.11 (the versions with obfuscated names), built with Fabric Loom.
+// Same code as every other loader: ../src/common (+ ../src/fabric for the Fabric entry points and the two mixins)
+// with //#if blocks, plus the plain-Java core. Build setup copied from CosmicLogic0/villager-reroller ports/fabric.
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+apply from: '../shared.gradle'
+def mcv = project.minecraft_version as String
+def javaVer = (project.findProperty('java_version') ?: vrJavaFor(mcv)) as int
+def java8 = javaVer < 16
+
+version = "${project.mod_version}+fabric-${mcv}"
+group = 'com.cosmiclogic.deathbreakdown'
+base { archivesName = 'deathbreakdown' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcv}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    if (java8) { annotationProcessor 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1'; compileOnly 'com.pkware.jabel:jabel-javac-plugin:1.0.1-1' }
+}
+
+def gen = layout.buildDirectory.dir('gen-src').get().asFile
+def ctx = [mc: mcv, FABRIC: true, FORGE: false, NEOFORGE: false, JAVA8: java8, RELOCATE: false]
+tasks.register('dbSources') {
+    inputs.dir('../src'); inputs.dir('../../core/src/main/java'); inputs.property('ctx', ctx.toString())
+    outputs.dir(gen)
+    // fabric-stubs: just the two Mod Menu interfaces, to compile the "Config" button entry; never put in the jar
+    doLast { vrGenerate(['../src/fabric', '../src/fabric-stubs', '../src/common', '../../core/src/main/java'], gen, ctx) }
+}
+def assets = layout.buildDirectory.dir('assets-res')
+tasks.register('dbAssets', Sync) { from('../resources') { include 'assets/**', 'deathbreakdown.png' }; into assets }
+sourceSets.main.java.srcDirs = [gen]
+sourceSets.main.resources.srcDirs = ['../fabric-res', assets]
+compileJava.dependsOn 'dbSources'
+processResources.dependsOn 'dbAssets'
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'dbSources', 'dbAssets' }
+jar { exclude 'com/terraformersmc/**', 'io/github/prospector/**' }
+
+// Fabric API's mod id was "fabric" up to 1.19.2, "fabric-api" after.
+def fapi = vrCmp(mcv, '1.19.2') <= 0 ? 'fabric' : 'fabric-api'
+def mcdep = project.findProperty('mc_dep') ?: mcv
+def mixinJava = javaVer >= 21 ? 'JAVA_21' : javaVer >= 17 ? 'JAVA_17' : 'JAVA_8'
+processResources {
+    def props = ['version': project.version, 'mcdep': mcdep, 'java': javaVer, 'fapi': fapi, 'mixinJava': mixinJava]
+    inputs.properties props
+    filesMatching(['fabric.mod.json', 'deathbreakdown.mixins.json']) { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVer
+    if (java8) { sourceCompatibility = '17'; options.compilerArgs += ['-Xlint:-options'] }   // Jabel: modern syntax, Java 8 classes
+}
+tasks.named('test') { enabled = false }

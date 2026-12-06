@@ -19,6 +19,12 @@ import java.io.File;
 public final class ClientSelfTest {
     private ClientSelfTest() {}
 
+    /**
+     * An extra check from the loader (Fabric: Mod Menu's "Config" button opens the settings screen). null = nothing
+     * to check here; a text starting with "ok" = passed (added to the PASS line); anything else = what failed.
+     */
+    public static java.util.function.Supplier<String> loaderCheck = () -> null;
+
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
     static volatile int soundsPlayed;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
@@ -141,14 +147,16 @@ public final class ClientSelfTest {
             return;
         }
         if (reopened && helpDone) {
-            String missing = (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
+            String extra = loaderCheck.get();
+            boolean extraOk = extra == null || extra.startsWith("ok");
+            String missing = (extraOk ? "" : " loader-check(" + extra + ")") + (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open")
                     + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, help reply, "
                     + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
-                    + ClientMarker.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
+                    + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
     }
 

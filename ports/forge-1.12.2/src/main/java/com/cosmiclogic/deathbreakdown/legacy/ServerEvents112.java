@@ -138,11 +138,11 @@ public class ServerEvents112 {
 
     static ITextComponent chatSummary(Recap r, boolean hearts) {
         TextComponentString hover = hover(r, hearts);
-        TextComponentString details = new TextComponentString(" [details]");
-        details.setStyle(new Style().setColor(TextFormatting.AQUA)
-                .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover))
-                .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/deathbreakdown")));
         Palette p = DeathBreakdown112.config.palette();
+        TextComponentString details = col(" [details]", p, Palette.Slot.LINK, TextFormatting.AQUA);
+        details.getStyle()
+                .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover))
+                .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/deathbreakdown"));
         TextComponentString out = col("[" + DeathBreakdown112.NAME + "] ", p, Palette.Slot.TITLE, TextFormatting.GOLD);
         out.appendSibling(col(RecapText.summary(r, hearts), p, Palette.Slot.SUMMARY, TextFormatting.WHITE));
         out.appendSibling(details);

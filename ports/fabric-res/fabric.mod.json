@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "deathbreakdown",
+  "version": "${version}",
+  "name": "Death Breakdown",
+  "description": "See exactly what killed you: every hit from your last 10 seconds, the damage, what your armor and enchantments blocked, and the final blow.",
+  "authors": ["CosmicLogic"],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/death-breakdown",
+    "sources": "https://github.com/CosmicLogic0/deathbreakdown",
+    "issues": "https://github.com/CosmicLogic0/deathbreakdown/issues"
+  },
+  "license": "MIT",
+  "icon": "deathbreakdown.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.cosmiclogic.deathbreakdown.fabric.DeathBreakdownFabric"],
+    "client": ["com.cosmiclogic.deathbreakdown.fabric.FabricClient"],
+    "modmenu": ["com.cosmiclogic.deathbreakdown.fabric.ModMenuEntry"]
+  },
+  "mixins": ["deathbreakdown.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${mcdep}",
+    "java": ">=${java}",
+    "${fapi}": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

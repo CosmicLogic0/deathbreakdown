@@ -167,8 +167,8 @@ public final class ServerTracker {
         Palette p = DeathBreakdown.config.palette();
         return Txt.col("[" + DeathBreakdown.NAME + "] ", p, Palette.Slot.TITLE, ChatFormatting.GOLD)
                 .append(Txt.col(RecapText.summary(r, hearts), p, Palette.Slot.SUMMARY, ChatFormatting.WHITE))
-                .append(Txt.hoverClick(" [details]", RecapText.BLUE, hover(r, hearts), "/deathbreakdown"))
-                .append(Txt.copyClick(" [copy]", RecapText.GRAY, Txt.lit("Copy this recap as text (for Discord or a bug report)"),
+                .append(Txt.hoverClick(" [details]", p.get(Palette.Slot.LINK), hover(r, hearts), "/deathbreakdown"))
+                .append(Txt.copyClick(" [copy]", p.get(Palette.Slot.MUTED) == Palette.Slot.MUTED.def ? RecapText.GRAY : p.get(Palette.Slot.MUTED), Txt.lit("Copy this recap as text (for Discord or a bug report)"),
                         RecapText.plainText(r, hearts)));
     }
 

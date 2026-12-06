@@ -29,6 +29,7 @@ public final class Palette {
         HEALTH("Health left", 0x55FF55),
         HEALTH_ZERO("Health at death", 0xAA0000),
         TOTAL("Totals", 0xFFFFFF),
+        LINK("Chat links", 0x55AAFF),
         KIND_PLAYER("Type: player", 0x55FFFF),
         KIND_MOB("Type: mob", 0xFF7777),
         KIND_PROJECTILE("Type: projectile", 0xFFDD55),
@@ -98,6 +99,7 @@ public final class Palette {
             m.put(Slot.OTHER, 0x56B4E9);
             m.put(Slot.HEALTH, 0x009E73);
             m.put(Slot.HEALTH_ZERO, 0xD55E00);
+            m.put(Slot.LINK, 0x56B4E9);
             m.put(Slot.KIND_PLAYER, 0x56B4E9);
             m.put(Slot.KIND_MOB, 0xD55E00);
             m.put(Slot.KIND_PROJECTILE, 0xF0E442);
@@ -121,6 +123,7 @@ public final class Palette {
             m.put(Slot.OTHER, 0x55FFFF);
             m.put(Slot.HEALTH, 0x55FF55);
             m.put(Slot.HEALTH_ZERO, 0xFF4444);
+            m.put(Slot.LINK, 0x55FFFF);
             m.put(Slot.KIND_PLAYER, 0x55FFFF);
             m.put(Slot.KIND_MOB, 0xFF6666);
             m.put(Slot.KIND_PROJECTILE, 0xFFFF55);
@@ -148,6 +151,7 @@ public final class Palette {
             m.put(Slot.HEALTH, 0xA8E0A8);
             m.put(Slot.HEALTH_ZERO, 0xC86464);
             m.put(Slot.TOTAL, 0xEDEDED);
+            m.put(Slot.LINK, 0x9CC8F0);
             m.put(Slot.KIND_PLAYER, 0xA0E0E0);
             m.put(Slot.KIND_MOB, 0xF0A0A0);
             m.put(Slot.KIND_PROJECTILE, 0xF5E1A4);

@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.cosmiclogic.deathbreakdown.fabric.mixin",
+  "compatibilityLevel": "${mixinJava}",
+  "mixins": ["PlayerHurtMixin", "ServerPlayerDieMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
