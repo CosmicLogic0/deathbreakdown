@@ -11,21 +11,21 @@ _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.1.0
+PLUGIN_CHANGELOG = """## 1.2.0 "Make it yours"
 ### New
-- **Death history:** each player's last 5 deaths are kept, even after leaving or a restart. `/db history` lists them; click one to open it.
-- **Tip line** in the hover and the book, like "Lava did 80% of the damage."
-- **[copy]** in chat and `/db copy`: the recap as text for Discord or a bug report (Minecraft 1.15+; older servers print the text).
-- `/db help`, `/db show <number>`, and for staff `/db player <name>` (permission `deathbreakdown.others`).
+- **`/db settings`:** every player picks their own settings in a clickable chat menu with pages (General, Colors, Death marker, Action bar, Sound), **[Preview]** and **[Reset to defaults]**. Everything can also be typed: `/db settings set <setting> <value>`.
+- **Colors:** presets (default, **colorblind**, high contrast, soft, mono) or any hex code like `#FF8800` for each color in chat, the hover, the marker and the action bar. Servers before 1.16 use the closest of the 16 chat colors. The book uses the colors you type in.
+- **Death marker:** particles or a beam at the spot where you died, only you see it. Pick the particle (dust, flame, end rod, happy villager, heart, portal, crit), size, spacing, how long it stays, the range, and whether it hides once you're back. Off by default.
+- **Action bar:** after you die, what killed you, how far the spot is and which way, and how long ago, with a choice of lines and a compact mode. Off by default.
+- **Sound** when the recap book opens (page, bell or XP) with a volume. Off by default.
+- **For server owners:** `player-defaults` in config.yml sets what players start with, and `player-settings` sets the limits (turn the marker, beam, action bar or sounds off; longest marker time, farthest range, fastest update, biggest particle). New permission `deathbreakdown.settings` (everyone by default).
 
 ### Improved
-- The [details] hover shows the newest 6 hits, so it always fits on the screen.
-- `/db reload` and the console say exactly what was wrong in config.yml.
-- A config.yml with a typo that breaks the file is kept as `config.yml.broken-<date>` instead of being replaced with the defaults (LogicLib Plugin 0.2.0).
-- **Now requires LogicLib Plugin 0.2.0 or newer.** With an older one the plugin doesn't start and the console says what to get.
+- Old config.yml files keep working, and the default look is exactly the same as 1.1.0.
+- A bad value in config.yml or a player's settings file gives a warning and uses the default; numbers outside the range are moved into it.
 
 ### Fixed
-- A value that isn't a number (like `window-seconds: banana`) made the time window 1 second. It now falls back to the default.
+- Nothing that we know of was broken in 1.1.0. Every setting is now tested on all 10 Paper versions (it works, a bad value falls back, reset works).
 
 **Requires LogicLib Plugin 0.2.0 or newer.**
 """

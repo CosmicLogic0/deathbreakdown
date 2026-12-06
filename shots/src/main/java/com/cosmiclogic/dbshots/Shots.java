@@ -305,6 +305,11 @@ final class Shots {
                 return 10;
             });
             STEPS.add(m -> save(m, p + "settings"));
+            // 1.2.0 pages, each with something switched on so the live preview shows it (Cancel afterwards: not saved)
+            settingsPage(p, "Colors", "Preset: ", "settings-colors");
+            settingsPage(p, "Marker", "Marker: ", "settings-marker");
+            settingsPage(p, "HUD", "Death HUD: ", "settings-hud");
+            STEPS.add(m -> pressButton(m, "Cancel") ? 10 : REPEAT);
             respawn();
             // reopen with /deathbreakdown, over the world
             STEPS.add(m -> {
@@ -336,6 +341,7 @@ final class Shots {
 
         chatCommand(p, "deathbreakdown history", "history");
         chatCommand(p, "deathbreakdown help", "help");
+        if (plugin()) chatCommand(p, "deathbreakdown settings marker", "settings");
 
         STEPS.add(m -> {
             Hold.death = false;
@@ -382,6 +388,29 @@ final class Shots {
             hold(m);
             return 10;
         });
+    }
+
+    /** A settings screen page: open its tab, click the option starting with {@code option} once, save a picture. */
+    private static void settingsPage(String p, String tab, String option, String name) {
+        STEPS.add(m -> pressButton(m, tab) ? 10 : REPEAT);
+        STEPS.add(m -> pressButtonStarting(m, option) ? 10 : REPEAT);
+        STEPS.add(m -> {
+            parkMouse(m);
+            return 20;
+        });
+        STEPS.add(m -> save(m, p + name));
+    }
+
+    private static boolean pressButtonStarting(Minecraft mc, String start) {
+        Screen s = mc.screen;
+        if (s == null) return false;
+        for (var child : s.children()) {
+            if (child instanceof Button b && b.getMessage().getString().startsWith(start)) {
+                b.onPress();
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean pressButton(Minecraft mc, String label) {
