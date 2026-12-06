@@ -328,8 +328,8 @@ def plugin_explainers():
     grid4('New in 1.2.0: make it yours', '/db settings: each player picks their own', [
         (shot('plugin-settings-colors.png'), 'Colors: presets (colorblind too) or any #hex'),
         (shot('plugin-settings.png'), 'Death marker: particles or a beam, only you see it'),
-        (shot('plugin-settings-preview.png'), '[Preview]: action bar + a sample recap'),
-        (shot('plugin-help.png'), 'You set the limits in config.yml')],
+        (shot('plugin-settings-preview.png').crop((0, 480, 1600, 1080)), '[Preview]: action bar + a sample recap'),
+        (shot('plugin-help.png'), '/db help: every command, settings too')],
         'plugin-04-new-in-1-2.png', 64, 'Death Breakdown Plugin · by CosmicLogic')
 
 
