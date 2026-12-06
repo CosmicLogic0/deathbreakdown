@@ -1,0 +1,132 @@
+Downloading mojang_1.21.1.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+*** Warning, you've not updated in a while! ***
+*** Please download a new build as per instructions from https://papermc.io/downloads/paper ***
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[17:01:57 INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS; Eclipse Adoptium Temurin-21.0.13.1+2) on Linux 7.0.0-1020-azure (amd64)
+[17:01:57 INFO]: [bootstrap] Loading Paper 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) for Minecraft 1.21.1
+[17:01:57 INFO]: [PluginInitializerManager] Initializing plugins...
+[17:01:58 INFO]: [ReobfServer] Remapping server...
+[17:02:04 INFO]: [ReobfServer] Done remapping server in 5979ms.
+[17:02:04 INFO]: [PluginRemapper] Remapping plugin 'plugins/deathbreakdown-paper-1.2.0.jar'...
+[17:02:04 INFO]: [PluginRemapper] Remapping plugin 'plugins/logiclib-paper-0.2.0.jar'...
+[17:02:04 INFO]: [PluginRemapper] Done remapping plugin 'plugins/logiclib-paper-0.2.0.jar' in 145ms.
+[17:02:04 INFO]: [PluginRemapper] Done remapping plugin 'plugins/deathbreakdown-paper-1.2.0.jar' in 176ms.
+[17:02:04 INFO]: [PluginInitializerManager] Initialized 2 plugins
+[17:02:04 INFO]: [PluginInitializerManager] Bukkit plugins (2):
+ - DeathBreakdown (1.2.0), LogicLib (0.2.0)
+[17:02:08 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:02:08 INFO]: Found new data pack file/bukkit, loading it automatically
+[17:02:08 INFO]: Found new data pack paper, loading it automatically
+[17:02:09 INFO]: No existing world data, creating new world
+[17:02:09 ERROR]: No key layers in MapLike[{}]
+[17:02:10 INFO]: Loaded 1290 recipes
+[17:02:10 INFO]: Loaded 1399 advancements
+[17:02:10 INFO]: Starting minecraft server version 1.21.1
+[17:02:10 INFO]: Loading properties
+[17:02:10 INFO]: This server is running Paper version 1.21.1-133-ver/1.21.1@3cb8529 (2025-03-28T16:14:36Z) (Implementing API version 1.21.1-R0.1-SNAPSHOT)
+[17:02:11 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[17:02:11 INFO]: Server Ping Player Sample Count: 12
+[17:02:11 INFO]: Using 4 threads for Netty based IO
+[17:02:11 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and population gen parallelism of 1 threads
+[17:02:12 INFO]: Default game type: SURVIVAL
+[17:02:12 INFO]: Generating keypair
+[17:02:12 INFO]: Starting Minecraft server on *:25565
+[17:02:12 INFO]: Using epoll channel type
+[17:02:12 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[17:02:12 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[17:02:12 INFO]: [LogicLib] Loading server plugin LogicLib v0.2.0
+[17:02:12 INFO]: [DeathBreakdown] Loading server plugin DeathBreakdown v1.2.0
+[17:02:12 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:02:12 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[17:02:12 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:02:12 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:02:12 INFO]: Preparing level "world"
+[17:02:12 ERROR]: No key layers in MapLike[{}]
+[17:02:13 ERROR]: No key layers in MapLike[{}]
+[17:02:15 ERROR]: No key layers in MapLike[{}]
+[17:02:15 INFO]: Preparing start region for dimension minecraft:overworld
+[17:02:15 INFO]: Time elapsed: 261 ms
+[17:02:15 INFO]: Preparing start region for dimension minecraft:the_nether
+[17:02:18 INFO]: Time elapsed: 3188 ms
+[17:02:18 INFO]: Preparing start region for dimension minecraft:the_end
+[17:02:19 INFO]: Time elapsed: 492 ms
+[17:02:19 INFO]: [LogicLib] Enabling LogicLib v0.2.0
+[17:02:19 INFO]: [LogicLib] LogicLib for Paper 0.2.0 running on Minecraft 1.21.1
+[17:02:19 INFO]: [DeathBreakdown] Enabling DeathBreakdown v1.2.0
+[17:02:19 INFO]: [DeathBreakdown] Death Breakdown (Paper) 1.2.0 running on Minecraft 1.21.1 (damage parts: exact, LogicLib 0.2.0)
+[17:02:19 INFO]: [spark] Starting background profiler...
+[17:02:19 INFO]: Done preparing level "world" (7.547s)
+[17:02:19 INFO]: Running delayed init tasks
+[17:02:19 INFO]: Done (23.590s)! For help, type "help"
+[17:02:19 INFO]: *************************************************************************************
+[17:02:19 INFO]: This is the first time you're starting this server.
+[17:02:19 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[17:02:19 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[17:02:19 INFO]: *************************************************************************************
+[17:02:19 INFO]: Timings Reset
+[17:03:30 INFO]: UUID of player Offline is 912c6f84-446d-3039-8711-7608ef7feac4
+[17:03:31 INFO]: Offline joined the game
+[17:03:32 INFO]: Offline[/127.0.0.1:55236] logged in with entity id 25 at ([world]0.5, -60.0, -5.5)
+[17:03:34 INFO]: Offline issued server command: /gamerule sendCommandFeedback false
+[17:03:34 INFO]: [Offline: Gamerule sendCommandFeedback is now set to: false]
+[17:03:34 INFO]: Offline issued server command: /gamerule logAdminCommands false
+[17:03:34 INFO]: Offline issued server command: /gamerule doDaylightCycle false
+[17:03:34 INFO]: Offline issued server command: /gamerule doWeatherCycle false
+[17:03:34 INFO]: Offline issued server command: /gamerule doMobSpawning false
+[17:03:34 INFO]: Offline issued server command: /gamerule keepInventory true
+[17:03:34 INFO]: Offline issued server command: /gamerule doImmediateRespawn false
+[17:03:34 INFO]: Offline issued server command: /gamerule naturalRegeneration false
+[17:03:34 INFO]: Offline issued server command: /gamerule announceAdvancements false
+[17:03:34 INFO]: Offline issued server command: /time set 6000
+[17:03:34 INFO]: Offline issued server command: /weather clear
+[17:03:34 INFO]: Offline issued server command: /time set 6000
+[17:03:34 INFO]: Offline issued server command: /execute as @e[type=!player] run kill @s
+[17:03:34 INFO]: Offline issued server command: /fill 32 -61 -4 36 -61 0 stone_bricks
+[17:03:34 INFO]: Offline issued server command: /fill 33 -61 -3 35 -61 -1 lava
+[17:03:35 INFO]: Offline issued server command: /gamemode survival @s
+[17:03:35 INFO]: Offline issued server command: /item replace entity @s armor.head with iron_helmet
+[17:03:35 INFO]: Offline issued server command: /item replace entity @s armor.chest with iron_chestplate[enchantments={levels:{"minecraft:protection":3}}]
+[17:03:35 INFO]: Offline issued server command: /item replace entity @s armor.legs with iron_leggings
+[17:03:35 INFO]: Offline issued server command: /item replace entity @s armor.feet with iron_boots[enchantments={levels:{"minecraft:feather_falling":4}}]
+[17:03:35 INFO]: Offline issued server command: /item replace entity @s weapon.mainhand with iron_sword
+[17:03:35 INFO]: Offline issued server command: /effect give @s instant_health 1 10 true
+[17:03:36 INFO]: Offline issued server command: /tp @s 4.5 -60 -1.5 0.0 12.0
+[17:03:36 INFO]: Offline issued server command: /summon zombie 2.5 -60 1.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[210.0f,0f],HandItems:[{id:"minecraft:iron_sword",count:1},{}],ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}],HandDropChances:[0f,0f],ArmorDropChances:[0f,0f,0f,0f]}
+[17:03:36 INFO]: Offline issued server command: /summon skeleton 7.5 -60 6.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[160.0f,0f],HandItems:[{id:"minecraft:bow",count:1},{}],ArmorItems:[{},{},{},{id:"minecraft:chainmail_helmet",count:1}],HandDropChances:[0f,0f],ArmorDropChances:[0f,0f,0f,0f]}
+[17:03:40 INFO]: Offline issued server command: /tp @s 4.5 -53 -1.5 0.0 10.0
+[17:03:42 INFO]: Offline issued server command: /data merge entity @e[type=zombie,limit=1,sort=nearest] {NoAI:0b}
+[17:03:42 INFO]: Offline issued server command: /data merge entity @e[type=skeleton,limit=1,sort=nearest] {NoAI:0b}
+[17:03:53 INFO]: Offline issued server command: /damage @s 5 minecraft:mob_attack by @e[type=zombie,limit=1,sort=nearest]
+[17:03:54 INFO]: Offline issued server command: /damage @s 5 minecraft:mob_attack by @e[type=zombie,limit=1,sort=nearest]
+[17:03:54 INFO]: Offline was slain by Zombie
+[17:04:01 INFO]: Offline issued server command: /deathbreakdown book
+[17:04:05 INFO]: Offline issued server command: /execute as @e[type=!player] run kill @s
+[17:04:05 INFO]: Offline issued server command: /item replace entity @s armor.head with air
+[17:04:05 INFO]: Offline issued server command: /item replace entity @s armor.legs with air
+[17:04:05 INFO]: Offline issued server command: /item replace entity @s armor.feet with air
+[17:04:05 INFO]: Offline issued server command: /item replace entity @s armor.chest with iron_chestplate[enchantments={levels:{"minecraft:fire_protection":4}}]
+[17:04:05 INFO]: Offline issued server command: /effect give @s instant_health 1 10 true
+[17:04:05 INFO]: Offline issued server command: /tp @s 34.5 -54 -1.5 0.0 10.0
+[17:04:10 INFO]: Offline tried to swim in lava
+[17:04:12 INFO]: Offline issued server command: /deathbreakdown book
+[17:04:16 INFO]: Offline issued server command: /execute as @e[type=!player] run kill @s
+[17:04:16 INFO]: Offline issued server command: /item replace entity @s armor.head with air
+[17:04:16 INFO]: Offline issued server command: /item replace entity @s armor.legs with air
+[17:04:16 INFO]: Offline issued server command: /item replace entity @s armor.feet with air
+[17:04:16 INFO]: Offline issued server command: /item replace entity @s armor.chest with iron_chestplate[enchantments={levels:{"minecraft:blast_protection":4}}]
+[17:04:16 INFO]: Offline issued server command: /effect give @s instant_health 1 10 true
+[17:04:16 INFO]: Offline issued server command: /tp @s 64.5 -50 -1.5 0.0 10.0
+[17:04:18 INFO]: Offline issued server command: /summon creeper 64.5 -60 0.5 {PersistenceRequired:1b,Rotation:[180.0f,0f]}
+[17:04:19 INFO]: Offline was blown up by Creeper
+[17:04:22 INFO]: Offline issued server command: /deathbreakdown
+[17:04:24 INFO]: Offline issued server command: /deathbreakdown history
+[17:04:27 INFO]: Offline issued server command: /deathbreakdown help
+[17:04:30 INFO]: Offline issued server command: /deathbreakdown settings marker
+[17:04:34 INFO]: Offline issued server command: /deathbreakdown settings colors
+[17:04:37 INFO]: Offline issued server command: /deathbreakdown settings set colorPreset colorblind
+[17:04:38 INFO]: Offline issued server command: /deathbreakdown settings preview action-bar
+[17:04:40 INFO]: Offline issued server command: /deathbreakdown settings reset
+[17:04:41 INFO]: Offline lost connection: Disconnected
+[17:04:41 INFO]: Offline left the game
