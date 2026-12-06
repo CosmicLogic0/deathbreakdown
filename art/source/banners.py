@@ -37,14 +37,17 @@ def shadow_text(d, xy, s, f, col):
 
 icon = Image.open("icon.png").convert("RGBA")
 
+LOADERS = "Forge \u00b7 NeoForge \u00b7 Fabric \u00b7 Paper plugin"   # 1.2.0: Fabric added
+
 def header(name, sub, line, out, seed):
     w, h = 1200, 400
-    im, d = base(w, h, seed, [(30, 30, 370, 370), (380, 70, 1170, 335)])
+    im, d = base(w, h, seed, [(30, 30, 370, 370), (380, 70, 1170, 350)])
     ic = icon.resize((304, 304), Image.NEAREST); im.paste(ic, (48, 48), ic)
-    shadow_text(d, (400, 90), name, F(46 if len(name) < 16 else 34), TITLE)
-    shadow_text(d, (402, 190), sub, F(19), SUB)
-    shadow_text(d, (402, 240), line, F(16), LINE)
-    d.text((402, 300), "by CosmicLogic", font=F(14), fill=SMALL)
+    shadow_text(d, (400, 80), name, F(46 if len(name) < 16 else 34), TITLE)
+    shadow_text(d, (402, 170), sub, F(19), SUB)
+    shadow_text(d, (402, 215), line, F(16), LINE)
+    shadow_text(d, (402, 262), LOADERS, F(15), TITLE)
+    d.text((402, 315), "by CosmicLogic", font=F(14), fill=SMALL)
     im.save(out)
 
 header("Death Breakdown", "See exactly what killed you.", "Every hit. Armor + enchants blocked.", "header.png", 31)

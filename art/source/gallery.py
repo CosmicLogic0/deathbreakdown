@@ -161,13 +161,15 @@ def make_static():
     os.makedirs(OUT, exist_ok=True)
     title_card('Death Breakdown', 'See exactly what killed you.',
                'Every hit from your last 10 seconds, and what your armor blocked.',
-               ['Forge 1.12.2 - 26.3', 'NeoForge 1.20.1 - 26.3', 'Press K'], 'mod-01-title.png', 41)
+               ['Forge', 'NeoForge', 'Fabric', 'Paper plugin', 'Press K'], 'mod-01-title.png', 41)
     title_card('Death Breakdown Plugin', 'The death recap for Paper servers.',
                'Chat summary, hover details and a book. No client mod needed.',
                ['Paper 1.12.2 - 26.3', 'Vanilla clients', 'Requires LogicLib Plugin'], 'plugin-01-title.png', 42)
     neo = {'26.3', '26.2', '26.1', '1.21.11', '1.21.1', '1.20.1'}
-    versions_card('Works where you play', 'One mod, 10 Minecraft versions, Forge and NeoForge',
-                  ['Forge', 'NeoForge'], [(v, [True, True if v in neo else 'no NeoForge']) for v in VERSIONS],
+    fabric = set(VERSIONS) - {'1.12.2'}
+    versions_card('Works where you play', 'One mod, 10 Minecraft versions: Forge, NeoForge and Fabric',
+                  ['Forge', 'NeoForge', 'Fabric'],
+                  [(v, [True, True if v in neo else 'no NeoForge', True if v in fabric else 'no Fabric']) for v in VERSIONS],
                   ['Players without the mod on a modded server still get the chat recap.'], 'mod-06-versions.png', 43)
     versions_card('Works where you play', 'One plugin jar for every Paper version',
                   ['Paper'], [(v, [True]) for v in VERSIONS],
@@ -277,12 +279,12 @@ def mod_explainers():
     im.save(os.path.join(OUT, 'mod-04-gear-blocked.png'))
     print('made mod-04-gear-blocked.png')
 
-    grid4('New in 1.1.0', 'Your recent deaths, a settings screen, history and help',
-          [(shot('mod-recap-creeper.png').crop((0, 0, 1920, 640)), 'Your last 5 deaths: flip with < and >, plus a tip'),
-           (shot('mod-settings.png'), 'Settings screen: every option explained'),
-           (shot('mod-history.png'), '/db history: click a death to open it'),
-           (shot('mod-help.png'), '/db help: every command, explained')],
-          'mod-05-new-in-1-1.png', 54)
+    grid4('New in 1.2.0: make it yours', 'Every color, a death marker, a death HUD, sounds, and Fabric',
+          [(shot('mod-settings-colors.png'), 'Colors: presets (colorblind too) or any #hex'),
+           (shot('mod-settings-marker.png'), 'Death marker: particles or a beam'),
+           (shot('mod-settings-hud.png'), 'Death HUD: what killed you, how far, which way'),
+           (shot('mod-settings.png'), 'Live preview + Reset to defaults')],
+          'mod-05-new-in-1-2.png', 55)
 
 
 def plugin_explainers():
@@ -323,12 +325,12 @@ def plugin_explainers():
     im.save(os.path.join(OUT, 'plugin-03-recap-book.png'))
     print('made plugin-03-recap-book.png')
 
-    grid4('New in 1.1.0', 'History, a tip line, copy, and help', [
-        (shot('plugin-history.png'), '/db history: your last 5 deaths, click to open'),
-        (shot('plugin-book-mobs.png').crop((600, 240, 1320, 600)), 'A tip in the hover and the book'),
-        (shot('plugin-death-chat.png').crop((0, 840, 1000, 970)), '[copy] puts it on your clipboard (1.15+)'),
-        (shot('plugin-help.png'), '/db help: every command, explained')],
-        'plugin-04-new-in-1-1.png', 63, 'Death Breakdown Plugin · by CosmicLogic')
+    grid4('New in 1.2.0: make it yours', '/db settings: each player picks their own', [
+        (shot('plugin-settings-colors.png'), 'Colors: presets (colorblind too) or any #hex'),
+        (shot('plugin-settings.png'), 'Death marker: particles or a beam, only you see it'),
+        (shot('plugin-settings-preview.png'), '[Preview]: action bar + a sample recap'),
+        (shot('plugin-help.png'), 'You set the limits in config.yml')],
+        'plugin-04-new-in-1-2.png', 64, 'Death Breakdown Plugin · by CosmicLogic')
 
 
 if __name__ == '__main__':

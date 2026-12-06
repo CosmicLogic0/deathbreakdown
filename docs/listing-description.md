@@ -2,6 +2,8 @@
 
 **Stop guessing. See exactly what killed you.**
 
+**Forge · NeoForge · Fabric · Paper plugin**
+
 You die, and the death message says "slain by Skeleton". But you were also on fire, fell off a ledge and got clipped by a creeper first. What actually happened? **Death Breakdown shows you, hit by hit.**
 
 ---
@@ -46,12 +48,30 @@ The **Copy** button puts the whole recap on your clipboard as text, ready for Di
 Put it on the server too and players with the mod get the full screen. Players without it can still join and get the recap in chat, with every hit in the hover text.
 
 ### ⚙️ Settings screen *(new in 1.1.0)*
-Click **Config** in the mod list (or **Settings** in the recap) to change everything with a short explanation for each option: the time window (5–60 seconds), which columns you see, hearts or health points, whether it opens by itself, the chat summary, the tip line and how many deaths are kept. It's all saved in `config/deathbreakdown.properties`.
+Click **Config** in the mod list (on Fabric, with [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu)) or **Settings** in the recap to change everything with a short explanation for each option: the time window (5–60 seconds), which columns you see, hearts or health points, whether it opens by itself, the chat summary, the tip line and how many deaths are kept. It's all saved in `config/deathbreakdown.properties`.
+
+## 🎨 Make it yours *(new in 1.2.0)*
+
+### 🌈 Your colors
+Change **every color** the mod draws: pick a preset (default, **colorblind**, high contrast, soft, mono) or type a hex code like `#FF8800` for any single color. The colorblind preset uses colors that people with color blindness can tell apart.
+
+### 📍 Death marker
+Mark the spot where you died with **particles** or a **beam** straight up. Pick the particle (dust, flame, end rod, heart and more), its size and spacing, how long it stays, how far away you see it, and whether it hides once you're back. Off by default.
+
+### 🧭 Death HUD
+A small box in the corner of your choice: what killed you, **how far away the spot is and which way**, and how long ago. Set the corner, offset, size, background and which lines show, or use the one-line compact mode. Off by default.
+
+### 🔔 Sound, layout and keys
+A sound when the recap opens (with volume), a compact recap layout, panel and stripes on or off, the death screen button in any corner, and keys to toggle the HUD and the marker.
+
+### ⚙️ Settings screen with a live preview
+Every option is on a page (General, Recap screen, Colors, Death marker, HUD, Sound) with a **live preview** and a **Reset to defaults** button. Nothing changes unless you want it to: the defaults look exactly like before, and your old config keeps working.
 
 ## 🎮 Controls
 | Key | What it does |
 |---|---|
 | **K** | Open your last death recap |
+| *(not set)* | Toggle the death HUD / the death marker (pick a key in Controls) |
 | **Scroll** | Scroll when there are lots of hits |
 | **Hover a row** | Every detail about that hit |
 
@@ -70,6 +90,7 @@ Change the key in Options → Controls → Key Binds.
 ## 📦 Requirements
 - **Forge:** Minecraft 1.12.2 to 26.3
 - **NeoForge:** Minecraft 1.20.1 to 26.3
+- **Fabric:** Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3, with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) (required). [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) is optional: it adds the Config button.
 - **Paper:** get the plugin version here: [Death Breakdown Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/death-breakdown-plugin)
 - Pick the file for your Minecraft version and loader on the Files tab.
 - Install it on the **client** for the recap screen, and on the **server** so the server can record your hits. Singleplayer just works.

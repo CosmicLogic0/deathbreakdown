@@ -341,7 +341,29 @@ final class Shots {
 
         chatCommand(p, "deathbreakdown history", "history");
         chatCommand(p, "deathbreakdown help", "help");
-        if (plugin()) chatCommand(p, "deathbreakdown settings marker", "settings");
+        if (plugin()) {
+            chatCommand(p, "deathbreakdown settings marker", "settings");
+            chatCommand(p, "deathbreakdown settings colors", "settings-colors");
+            // the action bar preview (above the hotbar), with the colorblind preset, then back to the defaults
+            STEPS.add(m -> {
+                m.gui.getChat().clearMessages(false);
+                m.setScreen(null);
+                m.options.hideGui = false;
+                m.player.connection.sendCommand("deathbreakdown settings set colorPreset colorblind");
+                return 20;
+            });
+            STEPS.add(m -> {
+                m.gui.getChat().clearMessages(false);
+                m.player.connection.sendCommand("deathbreakdown settings preview action-bar");
+                return 25;
+            });
+            STEPS.add(m -> save(m, p + "settings-preview"));
+            STEPS.add(m -> {
+                m.player.connection.sendCommand("deathbreakdown settings reset");
+                hold(m);
+                return 20;
+            });
+        }
 
         STEPS.add(m -> {
             Hold.death = false;
