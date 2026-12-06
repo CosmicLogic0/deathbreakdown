@@ -46,10 +46,13 @@ public final class ClientRecap {
     //#else
     public static final KeyMapping OPEN_KEY = key("open", GLFW.GLFW_KEY_K);
     //#endif
-    /** Turns the death HUD on or off (not bound by default). */
-    public static final KeyMapping HUD_KEY = key("hud", -1);
+    /**
+     * Turns the death HUD on or off (not bound by default). "Not bound" is the game's own UNKNOWN key: -1 with GLFW,
+     * but 26.3 reads keys through SDL, where -1 is outside the key table and crashed the game when it grabbed the mouse.
+     */
+    public static final KeyMapping HUD_KEY = key("hud", InputConstants.UNKNOWN.getValue());
     /** Turns the death marker on or off (not bound by default). */
-    public static final KeyMapping MARKER_KEY = key("marker", -1);
+    public static final KeyMapping MARKER_KEY = key("marker", InputConstants.UNKNOWN.getValue());
     /** Every key, for the loader to register in Controls. */
     public static final KeyMapping[] KEYS = {OPEN_KEY, HUD_KEY, MARKER_KEY};
 

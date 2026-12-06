@@ -119,7 +119,14 @@ jobs:
           set -o pipefail
           case "${{ matrix.loader }}" in *26|forge112) export JAVA_HOME="$JAVA_HOME_25_X64" ;; *) export JAVA_HOME="$JAVA_HOME_21_X64" ;; esac
           chmod +x gradlew
-          ./gradlew build -x test --no-daemon -Pminecraft_version=${{ matrix.mc }} ${{ steps.v.outputs.args }} 2>&1 | tee build.log
+          B="./gradlew build -x test --no-daemon -Pminecraft_version=${{ matrix.mc }} ${{ steps.v.outputs.args }}"
+          # Maven Central sometimes answers "429 Too Many Requests" while Gradle downloads: wait and try again (twice)
+          for t in 1 2 3; do
+            if $B 2>&1 | tee build.log; then exit 0; fi
+            grep -qE "status code 429|Too Many Requests|Could not GET|Could not HEAD" build.log || exit 1
+            echo "::warning::download refused (try $t), waiting 90 s"; sleep 90
+          done
+          exit 1
       - name: Pick the jar
         id: jar
         run: |
@@ -165,9 +172,8 @@ jobs:
             U=$(python3 ci/modrinth_jar.py modmenu ${{ matrix.mc }} || true)
             if [ -n "$U" ]; then curl -fsSL -o run/mods/modmenu.jar "$U" && echo "Mod Menu: $U"; else echo "No Mod Menu for ${{ matrix.mc }}"; fi ;;
           esac
-          # mc-runtime-test installs these itself. Do it first with the image's package lists (that keeps the image's
-          # mesa, which 26.3 needs: a newer mesa gives "Couldn't find matching GLX visual"); only if a package is gone
-          # from the mirror, refresh the lists and try again.
+          # mc-runtime-test installs these itself without refreshing the package lists; when the image's lists point
+          # at a file that is gone from the mirror, refresh them and install here first.
           P="x11-xserver-utils libgl1-mesa-dri mesa-vulkan-drivers"
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P > apt.log 2>&1 || { tail -5 apt.log; sudo apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P > apt.log 2>&1 || tail -5 apt.log; }
           dpkg-query -W -f='mesa: ${Version}\n' libgl1-mesa-dri
