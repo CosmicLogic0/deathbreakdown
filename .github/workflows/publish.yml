@@ -30,8 +30,10 @@ jobs:
         run: |
           git fetch --depth=1 origin port-results
           git show origin/port-results:SUMMARY | tee summary.txt
-          test "$(wc -l < summary.txt)" -eq 16
-          if grep -v ': PASS ' summary.txt; then echo "::error::not every combo passed"; exit 1; fi
+          # Every combo must have a result. Release-day rule: ones that didn't pass are left out (SKIP) and added later.
+          test "$(wc -l < summary.txt)" -eq "$(grep -cE '^[a-z]' .github/ports.txt)"
+          SKIP=$(grep -v ': PASS ' summary.txt | cut -d: -f1 | sed 's/^neoforge120-/neoforge-/' | tr '\n' ' ' || true)
+          echo "not passing (not shipped): ${SKIP:-none}"; echo "SKIP=$SKIP" >> "$GITHUB_ENV"
           echo "jars from commit $(git show origin/port-results:COMMIT), run $(git show origin/port-results:RUN)"
           mkdir jars && git archive origin/port-results jars | tar -x
           ls -la jars

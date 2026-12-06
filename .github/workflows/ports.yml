@@ -144,8 +144,8 @@ jobs:
             neoforge*) curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$LV/neoforge-$LV-installer.jar"
                     java -jar installer.jar --install-server . > install.log 2>&1 || (tail -40 install.log; exit 1); NAME=NeoForge ;;
             fabric*) curl -fsSL -o fabric-server.jar "https://meta.fabricmc.net/v2/versions/loader/${{ matrix.mc }}/$LV/${{ steps.v.outputs.installer }}/server/jar"
-                    F="${{ steps.v.outputs.fapi }}"
-                    curl -fsSL -o "mods/fabric-api-$F.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$F/fabric-api-$F.jar"; NAME=Fabric ;;
+                    U=$(python3 "$GITHUB_WORKSPACE/ci/modrinth_jar.py" fabric-api ${{ matrix.mc }}); echo "Fabric API: $U"
+                    curl -fsSL -o mods/fabric-api.jar "$U"; NAME=Fabric ;;
           esac
           cp "../${{ steps.jar.outputs.file }}" mods/
           if [ -f fabric-server.jar ]; then CMD="java -jar fabric-server.jar nogui"
@@ -160,13 +160,17 @@ jobs:
           mkdir -p run/mods && cp "${{ steps.jar.outputs.file }}" run/mods/
           case "${{ matrix.loader }}" in fabric*)
             # Fabric API (required) and Mod Menu (optional; the selftest checks its Config button opens our settings)
-            F="${{ steps.v.outputs.fapi }}"
-            curl -fsSL -o "run/mods/fabric-api-$F.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$F/fabric-api-$F.jar"
-            U=$(curl -s "https://api.modrinth.com/v2/project/modmenu/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22${{ matrix.mc }}%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin); print(v[0]['files'][0]['url'] if v else '')" || true)
+            U=$(python3 ci/modrinth_jar.py fabric-api ${{ matrix.mc }}); echo "Fabric API: $U"
+            curl -fsSL -o run/mods/fabric-api.jar "$U"
+            U=$(python3 ci/modrinth_jar.py modmenu ${{ matrix.mc }} || true)
             if [ -n "$U" ]; then curl -fsSL -o run/mods/modmenu.jar "$U" && echo "Mod Menu: $U"; else echo "No Mod Menu for ${{ matrix.mc }}"; fi ;;
           esac
-          # The runner's package lists can be out of date (mc-runtime-test installs mesa without updating them first)
-          sudo apt-get update -qq || true
+          # mc-runtime-test installs these itself. Do it first with the image's package lists (that keeps the image's
+          # mesa, which 26.3 needs: a newer mesa gives "Couldn't find matching GLX visual"); only if a package is gone
+          # from the mirror, refresh the lists and try again.
+          P="x11-xserver-utils libgl1-mesa-dri mesa-vulkan-drivers"
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P > apt.log 2>&1 || { tail -5 apt.log; sudo apt-get update -qq; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $P > apt.log 2>&1 || tail -5 apt.log; }
+          dpkg-query -W -f='mesa: ${Version}\n' libgl1-mesa-dri
           # mc-runtime-test starts the game with $JAVA_HOME (its java input is ignored), so use this version's Java
           echo "JAVA_HOME=$(eval echo \$JAVA_HOME_${{ matrix.java }}_X64)" >> "$GITHUB_ENV"
       - name: Turn on the client selftest (a real death in the single-player world)

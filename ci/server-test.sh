@@ -19,11 +19,13 @@ for i in $(seq 1 900); do
   sleep 1
 done
 sleep 5
+# Only type into the console while the server runs: with nothing reading the pipe, the write would wait forever.
+say() { kill -0 "$PID" 2>/dev/null && timeout 10 bash -c 'printf "%s\n" "$1" > console.in' _ "$1"; }
 if [ -n "${CONSOLE_CMDS:-}" ]; then
-  printf '%s\n' "$CONSOLE_CMDS" > console.in
+  say "$CONSOLE_CMDS"
   sleep 8
 fi
-echo "stop" > console.in
+say "stop"
 for i in $(seq 1 120); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
 kill "$PID" 2>/dev/null || true
 kill "$KEEP" 2>/dev/null || true

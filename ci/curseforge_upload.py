@@ -6,7 +6,7 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
@@ -47,6 +47,16 @@ MOD_FILES = [
     ('neoforge-26.2', ['NeoForge'], ['26.2'], 25),
     ('forge-26.3', ['Forge'], ['26.3'], 25),
     ('neoforge-26.3', ['NeoForge'], ['26.3'], 25),
+    # Fabric (1.2.0+): Fabric API is a Required Dependency on each of these files
+    ('fabric-1.16.5', ['Fabric'], ['1.16.5'], 8),
+    ('fabric-1.18.2', ['Fabric'], ['1.18.2'], 17),
+    ('fabric-1.19.2', ['Fabric'], ['1.19.2'], 17),
+    ('fabric-1.20.1', ['Fabric'], ['1.20.1'], 17),
+    ('fabric-1.21.1', ['Fabric'], ['1.21.1'], 21),
+    ('fabric-1.21.11', ['Fabric'], ['1.21.11'], 21),
+    ('fabric-26.1.2', ['Fabric'], ['26.1.2'], 25),
+    ('fabric-26.2', ['Fabric'], ['26.2'], 25),
+    ('fabric-26.3', ['Fabric'], ['26.3'], 25),
 ]
 PAPER_VERSIONS = ['1.12.2', '1.16.5', '1.18.2', '1.19.2', '1.20.1', '1.21.1', '1.21.11', '26.1.2', '26.2', '26.3']
 
@@ -113,13 +123,20 @@ def main():
     if not TOKEN: raise SystemExit('CURSEFORGE_TOKEN is not set')
     problems, plan = [], []
     mc = versions('minecraft.curseforge.com')
+    # Release-day rule: a combo that didn't pass (listed in SKIP by the workflow) is left out and added later.
+    skip = set(os.environ.get('SKIP', '').split())
     for name, loaders, mcs, java in ([] if os.environ.get('ONLY') == 'plugin' else MOD_FILES):
         path = f'jars/deathbreakdown-{VERSION}+{name}.jar'
+        if name in skip: print(f'  NOT SHIPPED (did not pass): {name}'); continue
         if not os.path.exists(path): problems.append(f'missing {path}'); continue
         ids, names = tags(mc, mcs, loaders, java, problems, name)
         label = ' + '.join(loaders) + ' ' + ', '.join(mcs)
         meta = {'changelog': CHANGELOG, 'changelogType': 'markdown', 'displayName': f'Death Breakdown {VERSION} ({label})',
                 'gameVersions': ids, 'releaseType': 'release'}
+        if 'Fabric' in loaders:
+            # Fabric API: required (networking, commands, events). Mod Menu: optional (its Config button opens the settings).
+            meta['relations'] = {'projects': [{'slug': 'fabric-api', 'type': 'requiredDependency'},
+                                              {'slug': 'modmenu', 'type': 'optionalDependency'}]}
         plan.append(('minecraft.curseforge.com', MOD_ID, path, meta, names))
 
     ppath = 'plugin/deathbreakdown-paper.jar'

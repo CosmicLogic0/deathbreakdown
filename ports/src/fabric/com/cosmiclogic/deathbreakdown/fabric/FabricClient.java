@@ -28,7 +28,11 @@ public class FabricClient implements ClientModInitializer {
         }
         ClientTickEvents.END_CLIENT_TICK.register(mc -> ClientRecap.onKey());
         registerHud();
+        //#if MC >= 26.1
+        ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> ClientRecap.onScreenInit(screen, b -> Screens.getWidgets(screen).add(b)));
+        //#else
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> ClientRecap.onScreenInit(screen, b -> Screens.getButtons(screen).add(b)));
+        //#endif
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> ClientRecap.clear());
 
         //#if MC >= 1.20.5

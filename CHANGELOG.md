@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0 "Make it yours"
+### New
+- **Fabric:** Death Breakdown now runs on Fabric 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3, with everything the Forge and NeoForge versions have. Needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). With [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) installed, its Config button opens the settings.
+- **Colors:** every color the mod draws can be changed. Pick a preset (default, **colorblind** (made with colors that people with color blindness can tell apart), high contrast, soft, mono) or type a hex code like `#FF8800` for any single color.
+- **Death marker:** marks the spot where you died with particles or a beam (a line straight up). Pick the particle (dust, flame, end rod, happy villager, heart, portal, crit), its size, the spacing, how long it stays, how far away you can see it, and whether it hides once you get back. Off by default.
+- **Death HUD:** a small box in a corner showing what killed you, how far away the spot is and which way, and how long ago. Pick the corner, the offset, the size, the background darkness, which lines show, and a compact one-line mode. Off by default.
+- **Sound** when the recap opens (book page, bell or experience pickup) with a volume setting. Off by default.
+- **Recap screen layout:** turn the death message, the summary line, the legend and the row stripes on or off, add a dark panel behind the table, or use the compact mode to fit more hits. Move the death screen button to any corner, or turn it off.
+- **Keys:** "Toggle death HUD" and "Toggle death marker" in Controls (not bound until you pick a key), next to K.
+- **Update speed** setting for the HUD and the marker.
+
+### Improved
+- **The settings screen** has pages (General, Recap screen, Colors, Death marker, HUD, Sound), a **live preview** of the recap, the HUD and the marker, a **Reset to defaults** button, and Cancel / Save.
+- Every setting is also in `config/deathbreakdown.properties`, grouped and explained. Your 1.1.0 file keeps working as it is, and the defaults look exactly like 1.1.0.
+- A bad value in the file (like `markerSize=banana` or a color that isn't a hex code) gives a warning and uses the default. Numbers outside the range are moved into it.
+
+### Fixed
+- Nothing was broken in 1.1.0 that we know of. Every setting is now tested on every version (it works, a bad value falls back, and reset works).
+
 ## 1.1.0
 ### New
 - **Death history:** your last 5 deaths are kept (set it from 1 to 20). Browse them with **<** and **>** in the recap screen, or `/db history` and click one. They're saved with the world, so they're still there after you leave, reload or restart.
