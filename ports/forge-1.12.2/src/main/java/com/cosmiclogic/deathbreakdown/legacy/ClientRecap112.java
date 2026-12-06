@@ -24,14 +24,19 @@ import java.util.List;
 /** Client side for 1.12.2: your recent recaps, the reopen key (K), and the button on the death screen. */
 public class ClientRecap112 {
     static final int BUTTON_ID = 9001;
-    static KeyBinding OPEN_KEY;
+    static KeyBinding OPEN_KEY, HUD_KEY, MARKER_KEY;
     /** Recaps this client received, oldest first; capped at historySize. */
     private static final List<Recap> HISTORY = new ArrayList<Recap>();
     private static long autoOpened = Long.MIN_VALUE;
 
     static void preInit() {
         OPEN_KEY = new KeyBinding("key.deathbreakdown.open", Keyboard.KEY_K, "key.categories.deathbreakdown");
+        HUD_KEY = new KeyBinding("key.deathbreakdown.hud", Keyboard.KEY_NONE, "key.categories.deathbreakdown");
+        MARKER_KEY = new KeyBinding("key.deathbreakdown.marker", Keyboard.KEY_NONE, "key.categories.deathbreakdown");
         ClientRegistry.registerKeyBinding(OPEN_KEY);
+        ClientRegistry.registerKeyBinding(HUD_KEY);
+        ClientRegistry.registerKeyBinding(MARKER_KEY);
+        MinecraftForge.EVENT_BUS.register(new Extras112());
         MinecraftForge.EVENT_BUS.register(new ClientRecap112());
     }
 
@@ -71,6 +76,7 @@ public class ClientRecap112 {
         Minecraft mc = Minecraft.getMinecraft();
         if (death) {
             ClientSelfTest112.sawDeathPacket = true;
+            Extras112.onDeath(mc, r);
             if (DeathBreakdown112.config.chatSummary && mc.player != null) {
                 ClientSelfTest112.sawSummary = true;
                 mc.ingameGUI.getChatGUI().printChatMessage(ServerEvents112.color("[" + DeathBreakdown112.NAME + "] ", TextFormatting.GOLD)
@@ -90,8 +96,17 @@ public class ClientRecap112 {
     public void onScreenInit(GuiScreenEvent.InitGuiEvent.Post e) {
         ClientSelfTest112.maybeStart();
         if (!(e.getGui() instanceof GuiGameOver)) return;
-        ClientSelfTest112.sawDeathButton = true;
-        e.getButtonList().add(new GuiButton(BUTTON_ID, 4, 4, 110, 20, "☠ " + DeathBreakdown112.NAME));
+        com.cosmiclogic.deathbreakdown.core.RecapConfig c = DeathBreakdown112.config;
+        if (c.deathButton) {
+            ClientSelfTest112.sawDeathButton = true;
+            GuiScreen g = e.getGui();
+            int w = 110, h = 20;
+            int x = c.deathButtonCorner.endsWith("right") ? g.width - w - c.deathButtonX : c.deathButtonX;
+            int y = c.deathButtonCorner.startsWith("bottom") ? g.height - h - c.deathButtonY : c.deathButtonY;
+            x = Math.max(0, Math.min(g.width - w, x));
+            y = Math.max(0, Math.min(g.height - h, y));
+            e.getButtonList().add(new GuiButton(BUTTON_ID, x, y, w, h, "☠ " + DeathBreakdown112.NAME));
+        }
         if (DeathBreakdown112.config.openOnDeath) autoOpen(e.getGui());
     }
 
@@ -109,6 +124,21 @@ public class ClientRecap112 {
         while (OPEN_KEY.isPressed()) {
             if (Minecraft.getMinecraft().currentScreen == null) open(null);
         }
+        while (HUD_KEY.isPressed()) {
+            boolean on = DeathBreakdown112.config.hudEnabled;
+            toggle("hudEnabled", on ? "false" : "true", on ? "Death HUD off" : "Death HUD on");
+        }
+        while (MARKER_KEY.isPressed()) {
+            boolean on = !DeathBreakdown112.config.markerStyle.equals("off");
+            toggle("markerStyle", on ? "off" : "particles", on ? "Death marker off" : "Death marker on");
+        }
+    }
+
+    private static void toggle(String key, String value, String message) {
+        com.cosmiclogic.deathbreakdown.core.RecapConfig c = DeathBreakdown112.config.copy();
+        com.cosmiclogic.deathbreakdown.core.Option.get(key).set(c, value);
+        DeathBreakdown112.applyConfig(c);
+        Minecraft.getMinecraft().ingameGUI.setOverlayMessage(TextFormatting.GRAY + message, false);
     }
 
     /** Leaving a world or server: its recaps belong to it. */
@@ -118,6 +148,7 @@ public class ClientRecap112 {
             @Override public void run() {
                 HISTORY.clear();
                 autoOpened = Long.MIN_VALUE;
+                Extras112.spot = null;
             }
         });
     }
@@ -155,6 +186,7 @@ public class ClientRecap112 {
             mc.ingameGUI.setOverlayMessage(TextFormatting.GRAY + "No death recap yet. It shows up here after you die.", false);
             return;
         }
+        Extras112.playOpenSound();
         mc.displayGuiScreen(new RecapScreen112(parent, history(), index));
     }
 }

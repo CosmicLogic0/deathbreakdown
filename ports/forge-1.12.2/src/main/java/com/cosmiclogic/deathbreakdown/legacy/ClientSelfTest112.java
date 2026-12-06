@@ -15,7 +15,11 @@ import java.io.File;
 public final class ClientSelfTest112 {
     private ClientSelfTest112() {}
 
-    static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen;
+    static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
+    private static int phase, pageAt, waitTicks, hudBefore, partBefore;
+    private static ConfigScreen112 cs;
+    private static final java.util.List<String> settingsFail = new java.util.ArrayList<String>();
+    private static String savedText;
     private static boolean started, done, reopened, hurt, holding;
     private static int tries;
     private static long startAt, hurtAt, lastLog;
@@ -98,11 +102,115 @@ public final class ClientSelfTest112 {
             sawReopen = mc.currentScreen instanceof RecapScreen112;
             return;
         }
+        if (reopened && phase < 99) {
+            settingsStep(mc);
+            return;
+        }
         if (reopened) {
             String missing = (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
-                    + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen");
-            finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened ("
-                    + ClientRecap112.history().size() + " in history)" : "FAIL: missing" + missing);
+                    + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen")
+                    + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
+            finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD ("
+                    + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
+                    + Extras112.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
+        }
+    }
+
+    private static void settingsStep(Minecraft mc) {
+        com.cosmiclogic.deathbreakdown.core.RecapConfig live = DeathBreakdown112.config;
+        switch (phase) {
+            case 0:
+                savedText = live.text();
+                cs = new ConfigScreen112(new Hold());
+                mc.displayGuiScreen(cs);
+                pageAt = 0;
+                phase = 1;
+                return;
+            case 1: {
+                if (pageAt >= com.cosmiclogic.deathbreakdown.core.Option.PAGES.length) { phase = 2; return; }
+                String page = com.cosmiclogic.deathbreakdown.core.Option.PAGES[pageAt++];
+                cs.showPage(page);
+                for (com.cosmiclogic.deathbreakdown.core.Option o : com.cosmiclogic.deathbreakdown.core.Option.page(page)) {
+                    String before = o.get(cs.c);
+                    if (o.kind == com.cosmiclogic.deathbreakdown.core.Option.Kind.COLOR) {
+                        cs.change(o, "#12AB34");
+                        if (cs.c.palette().get(o.slot) != 0x12AB34) settingsFail.add(o.key + "-color");
+                    } else {
+                        cs.change(o, o.next(cs.c, false));
+                        if (o.get(cs.c).equals(before)) settingsFail.add(o.key + "-click");
+                    }
+                    String bad = o.set(cs.c, o.badValue());
+                    if (bad == null || !o.get(cs.c).equalsIgnoreCase(o.getDefault())) settingsFail.add(o.key + "-bad");
+                }
+                return;
+            }
+            case 2:
+                cs.resetAll();
+                for (com.cosmiclogic.deathbreakdown.core.Option o : com.cosmiclogic.deathbreakdown.core.Option.ALL) {
+                    if (!o.get(cs.c).equalsIgnoreCase(o.getDefault())) settingsFail.add(o.key + "-reset");
+                }
+                cs.change(com.cosmiclogic.deathbreakdown.core.Option.get("hudEnabled"), "true");
+                mc.displayGuiScreen(new Hold()); // Cancel
+                if (!DeathBreakdown112.config.text().equals(savedText)) settingsFail.add("cancel-kept-changes");
+                phase = 3;
+                return;
+            case 3: {
+                cs = new ConfigScreen112(new Hold());
+                mc.displayGuiScreen(cs);
+                cs.change(com.cosmiclogic.deathbreakdown.core.Option.get("markerStyle"), "particles");
+                cs.change(com.cosmiclogic.deathbreakdown.core.Option.get("markerUntilReached"), "false");
+                cs.change(com.cosmiclogic.deathbreakdown.core.Option.get("updateTicks"), "2");
+                cs.change(com.cosmiclogic.deathbreakdown.core.Option.get("hudEnabled"), "true");
+                cs.change(com.cosmiclogic.deathbreakdown.core.Option.get("soundOnOpen"), "true");
+                cs.change(com.cosmiclogic.deathbreakdown.core.Option.get("colorDamage"), "#12AB34");
+                cs.save();
+                if (!DeathBreakdown112.config.markerStyle.equals("particles") || !DeathBreakdown112.config.hudEnabled) settingsFail.add("save-not-applied");
+                try {
+                    String file = new String(java.nio.file.Files.readAllBytes(DeathBreakdown112.configFile().toPath()), "UTF-8");
+                    if (!file.contains("markerStyle=particles") || !file.contains("colorDamage=#12AB34")) settingsFail.add("save-not-written");
+                } catch (java.io.IOException e) {
+                    settingsFail.add("save-read:" + e);
+                }
+                int sounds = Extras112.soundsPlayed;
+                ClientRecap112.open(new Hold());
+                if (Extras112.soundsPlayed <= sounds) settingsFail.add("sound");
+                if (Extras112.spot == null) settingsFail.add("no-death-spot");
+                partBefore = Extras112.particlesSpawned;
+                waitTicks = 0;
+                phase = 4;
+                return;
+            }
+            case 4:
+                if (Extras112.particlesSpawned > partBefore) {
+                    com.cosmiclogic.deathbreakdown.core.RecapConfig b = DeathBreakdown112.config.copy();
+                    b.markerStyle = "beam";
+                    DeathBreakdown112.config = b;
+                    partBefore = Extras112.particlesSpawned;
+                    waitTicks = 0;
+                    phase = 5;
+                } else if (++waitTicks > 60) {
+                    settingsFail.add("marker-particles");
+                    phase = 5;
+                }
+                return;
+            case 5:
+                if (Extras112.particlesSpawned > partBefore + 20 || ++waitTicks > 60) {
+                    if (Extras112.particlesSpawned <= partBefore) settingsFail.add("marker-beam");
+                    hudBefore = Extras112.hudFrames;
+                    mc.displayGuiScreen(null);
+                    waitTicks = 0;
+                    phase = 6;
+                }
+                return;
+            case 6:
+                if (Extras112.hudFrames > hudBefore || ++waitTicks > 8) {
+                    if (Extras112.hudFrames <= hudBefore) settingsFail.add("hud");
+                    mc.displayGuiScreen(new Hold());
+                    phase = 99;
+                }
+                return;
+            default:
         }
     }
 

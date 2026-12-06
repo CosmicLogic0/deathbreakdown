@@ -98,8 +98,19 @@ final class ForgeClient {
 
     /** The death HUD is drawn after the rest of the in-game HUD. */
     private static void registerHud() {
-        //#if MC >= 1.21.6
-        net.minecraftforge.client.event.RenderGuiEvent.Post.BUS.addListener(e -> ClientHud.render(e.getGuiGraphics()));
+        // Forge 1.21+ draws the HUD as named layers; ours goes on top of the vanilla ones.
+        //#if MC >= 1.21.11
+        net.minecraftforge.client.event.AddGuiOverlayLayersEvent.BUS.addListener(e -> e.getLayeredDraw().add(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(com.cosmiclogic.deathbreakdown.DeathBreakdown.MOD_ID, "death_hud"),
+                (gg, dt) -> ClientHud.render(gg)));
+        //#elif MC >= 1.21.6
+        net.minecraftforge.client.event.AddGuiOverlayLayersEvent.getBus(FMLJavaModLoadingContext.get().getModBusGroup()).addListener(e -> e.getLayeredDraw().add(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.cosmiclogic.deathbreakdown.DeathBreakdown.MOD_ID, "death_hud"),
+                (gg, dt) -> ClientHud.render(gg)));
+        //#elif MC >= 1.21
+        FMLJavaModLoadingContext.get().getModEventBus().addListener((net.minecraftforge.client.event.AddGuiOverlayLayersEvent e) -> e.getLayeredDraw().add(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.cosmiclogic.deathbreakdown.DeathBreakdown.MOD_ID, "death_hud"),
+                (gg, dt) -> ClientHud.render(gg)));
         //#elif MC >= 1.20
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGuiEvent.Post e) -> ClientHud.render(e.getGuiGraphics()));
         //#elif MC >= 1.19

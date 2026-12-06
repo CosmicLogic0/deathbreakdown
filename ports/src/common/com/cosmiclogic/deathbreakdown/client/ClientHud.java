@@ -30,11 +30,20 @@ public final class ClientHud {
     private static void render(Draw g) {
         Minecraft mc = Minecraft.getInstance();
         RecapConfig c = DeathBreakdown.config;
-        if (!c.hudEnabled || mc.player == null || ClientRecap.screen(mc) != null || mc.options.hideGui) return;
+        if (!c.hudEnabled || mc.player == null || ClientRecap.screen(mc) != null || hudHidden(mc)) return;
         List<String> lines = ClientMarker.hudLines;
         if (lines.isEmpty()) return;
         draw(g, mc.font, lines, c, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
         ClientMarker.hudFrames++;
+    }
+
+    /** F1 hides the HUD, so it hides ours too. */
+    private static boolean hudHidden(Minecraft mc) {
+        //#if MC >= 26.2
+        return mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden;
+        //#else
+        return mc.options.hideGui;
+        //#endif
     }
 
     /** Also used by the settings screen's live preview. */

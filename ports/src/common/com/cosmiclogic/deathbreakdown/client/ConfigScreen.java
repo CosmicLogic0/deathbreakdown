@@ -69,7 +69,7 @@ public class ConfigScreen extends Screen {
     }
 
     private void rebuild() {
-        //#if MC >= 1.17
+        //#if MC >= 1.19
         rebuildWidgets();
         //#else
         init(minecraft, width, height);

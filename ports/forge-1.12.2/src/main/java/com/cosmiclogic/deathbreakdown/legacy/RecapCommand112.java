@@ -196,6 +196,9 @@ public class RecapCommand112 extends CommandBase {
             check(bc.windowSeconds == 10 && bc.hearts && bc.historySize == 20 && bc.problems.size() >= 3, "broken config falls back: " + bc.problems);
             check(bad.delete(), "test config removed");
             report.append("broken config ok; ");
+            java.util.List<String> settingsFail = com.cosmiclogic.deathbreakdown.core.SettingsCheck.run(DeathBreakdown112.configDir());
+            check(settingsFail.isEmpty(), "settings: " + settingsFail);
+            report.append(com.cosmiclogic.deathbreakdown.core.Option.ALL.size()).append(" settings ok; ");
 
             check(server.getWorld(-1) != null, "nether loaded");
             EntityZombie netherZombie = new EntityZombie(server.getWorld(-1));

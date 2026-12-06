@@ -7,6 +7,7 @@ import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
 import com.cosmiclogic.deathbreakdown.core.RecapStore;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
+import com.cosmiclogic.deathbreakdown.core.Palette;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -115,19 +116,21 @@ public class ServerEvents112 {
     static final int HOVER_HITS = 6;
 
     static TextComponentString hover(Recap r, boolean hearts) {
-        TextComponentString hover = color(DeathBreakdown112.NAME, TextFormatting.GOLD);
-        hover.appendSibling(color("\n" + r.deathMessage, TextFormatting.GRAY));
+        Palette p = DeathBreakdown112.config.palette();
+        TextComponentString hover = col(DeathBreakdown112.NAME, p, Palette.Slot.TITLE, TextFormatting.GOLD);
+        hover.appendSibling(col("\n" + r.deathMessage, p, Palette.Slot.INFO, TextFormatting.GRAY));
         String tip = DeathBreakdown112.config.showTip ? RecapText.tip(r) : "";
-        if (!tip.isEmpty()) hover.appendSibling(color("\n" + tip, TextFormatting.YELLOW));
+        if (!tip.isEmpty()) hover.appendSibling(col("\n" + tip, p, Palette.Slot.TIP, TextFormatting.YELLOW));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }
-            if (line.startsWith("(")) { hover.appendSibling(color("\n\n" + line, TextFormatting.DARK_GRAY)); header = true; continue; }
+            if (line.startsWith("(")) { hover.appendSibling(col("\n\n" + line, p, Palette.Slot.MUTED, TextFormatting.DARK_GRAY)); header = true; continue; }
             if (header) {
-                hover.appendSibling(color("\n\n" + line, line.startsWith("FINAL BLOW") ? TextFormatting.GOLD : TextFormatting.WHITE));
+                hover.appendSibling(line.startsWith("FINAL BLOW") ? col("\n\n" + line, p, Palette.Slot.FINAL_BLOW, TextFormatting.GOLD)
+                        : col("\n\n" + line, p, Palette.Slot.SOURCE, TextFormatting.WHITE));
                 header = false;
             } else {
-                hover.appendSibling(color("\n " + line, TextFormatting.GRAY));
+                hover.appendSibling(col("\n " + line, p, Palette.Slot.INFO, TextFormatting.GRAY));
             }
         }
         return hover;
@@ -139,10 +142,18 @@ public class ServerEvents112 {
         details.setStyle(new Style().setColor(TextFormatting.AQUA)
                 .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover))
                 .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/deathbreakdown")));
-        TextComponentString out = color("[" + DeathBreakdown112.NAME + "] ", TextFormatting.GOLD);
-        out.appendSibling(color(RecapText.summary(r, hearts), TextFormatting.WHITE));
+        Palette p = DeathBreakdown112.config.palette();
+        TextComponentString out = col("[" + DeathBreakdown112.NAME + "] ", p, Palette.Slot.TITLE, TextFormatting.GOLD);
+        out.appendSibling(col(RecapText.summary(r, hearts), p, Palette.Slot.SUMMARY, TextFormatting.WHITE));
         out.appendSibling(details);
         return out;
+    }
+
+    /** A palette color in 1.12 chat: the old color when it's the default, otherwise the closest of the 16 chat colors. */
+    static TextComponentString col(String text, Palette p, Palette.Slot slot, TextFormatting whenDefault) {
+        int rgb = p.get(slot);
+        if (rgb == slot.def) return color(text, whenDefault);
+        return color(text, TextFormatting.fromColorIndex("0123456789abcdef".indexOf(Palette.nearestLegacy(rgb))));
     }
 
     static TextComponentString color(String text, TextFormatting f) {

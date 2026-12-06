@@ -68,6 +68,18 @@ public class DeathBreakdown112 {
 
     static File configFile() { return configFile; }
 
+    /** Uses new settings right away and saves them (settings screen, the HUD/marker keys). */
+    static void applyConfig(RecapConfig c) {
+        config = c;
+        HITS.setWindowMs(c.windowMs());
+        HITS.setHistorySize(c.historySize);
+        try {
+            c.save(configFile);
+        } catch (java.io.IOException e) {
+            LOG.warn("Couldn't save {}: {}", configFile, e.toString());
+        }
+    }
+
     static File configDir() { return configFile.getParentFile(); }
 
     /** True when this player's client has Death Breakdown (so it can show the recap screen). */

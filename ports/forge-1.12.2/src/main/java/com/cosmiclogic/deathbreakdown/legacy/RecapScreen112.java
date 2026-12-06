@@ -1,6 +1,7 @@
 package com.cosmiclogic.deathbreakdown.legacy;
 
 import com.cosmiclogic.deathbreakdown.core.Hit;
+import com.cosmiclogic.deathbreakdown.core.Palette;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapConfig;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
@@ -20,7 +21,8 @@ import java.util.List;
  * your last few deaths; Copy puts it on the clipboard; Settings opens the options.
  */
 public class RecapScreen112 extends GuiScreen {
-    private static final int ROW_H = 12, PAD = 8;
+    private static final int PAD = 8;
+    private final int ROW_H;
     private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4;
     private static final String SKULL = "☠ ";
 
@@ -30,6 +32,9 @@ public class RecapScreen112 extends GuiScreen {
     private final Recap recap;
     private final List<Col> cols;
     private final boolean hearts;
+    private final RecapConfig cfg;
+    private final Palette pal;
+    private final boolean compact;
     private int[] widths;
     private int tableX, tableW, visibleRows, scroll, top, legendY;
     private List<String> summary, legend;
@@ -43,8 +48,21 @@ public class RecapScreen112 extends GuiScreen {
         this.index = Math.max(0, Math.min(history.size() - 1, index));
         this.recap = history.get(this.index);
         RecapConfig c = DeathBreakdown112.config;
+        this.cfg = c;
+        this.pal = c.palette();
+        this.compact = c.compact;
+        this.ROW_H = compact ? 10 : 12;
         this.cols = RecapText.columns(c);
         this.hearts = c.hearts;
+    }
+
+    private boolean showMessage() { return cfg.showDeathMessage && !compact; }
+
+    private int headerBottom() {
+        int y = 20;
+        if (history.size() > 1) y += 10;
+        if (showMessage()) y += 10;
+        return y + 2;
     }
 
     private List<String> wrap(String s, int max) {
@@ -54,15 +72,15 @@ public class RecapScreen112 extends GuiScreen {
     @Override
     public void initGui() {
         ClientSelfTest112.sawRecapScreen = true;
-        summary = wrap(RecapText.summary(recap, hearts), Math.max(200, width - 40));
+        summary = cfg.showSummary ? wrap(RecapText.summary(recap, hearts), Math.max(200, width - 40)) : new ArrayList<String>();
         if (summary.size() > 2) summary = summary.subList(0, 2);
-        tip = DeathBreakdown112.config.showTip ? RecapText.tip(recap) : "";
+        tip = cfg.showTip && !compact ? RecapText.tip(recap) : "";
         legend = new ArrayList<String>();
         final int legendMax = Math.max(120, width - 20);
-        for (String l : RecapText.legendLines(new RecapText.Width() {
+        if (cfg.showLegend && !compact) for (String l : RecapText.legendLines(new RecapText.Width() {
             @Override public int of(String s) { return fontRenderer.getStringWidth(s); }
         }, legendMax)) legend.addAll(wrap(l, legendMax));
-        int y0 = history.size() > 1 ? 42 : 32;
+        int y0 = headerBottom();
         top = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + 8;
 
         widths = new int[cols.size()];
@@ -122,23 +140,24 @@ public class RecapScreen112 extends GuiScreen {
     @Override
     public void drawScreen(int mx, int my, float pt) {
         drawDefaultBackground();
-        drawCenteredString(fontRenderer, DeathBreakdown112.NAME, width / 2, 8, 0xFFAA00);
+        drawCenteredString(fontRenderer, DeathBreakdown112.NAME, width / 2, 8, pal.get(Palette.Slot.TITLE));
+        int hy = 20;
         if (history.size() > 1) {
             drawCenteredString(fontRenderer, "Death " + (history.size() - index) + " of " + history.size() + " - "
-                    + RecapText.ago(recap.timeMs, System.currentTimeMillis()), width / 2, 20, 0x777777);
-            drawCenteredString(fontRenderer, recap.deathMessage, width / 2, 30, 0xAAAAAA);
-        } else {
-            drawCenteredString(fontRenderer, recap.deathMessage, width / 2, 20, 0xAAAAAA);
+                    + RecapText.ago(recap.timeMs, System.currentTimeMillis()), width / 2, hy, pal.get(Palette.Slot.MUTED));
+            hy += 10;
         }
-        int y0 = history.size() > 1 ? 42 : 32;
-        for (int i = 0; i < summary.size(); i++) drawCenteredString(fontRenderer, summary.get(i), width / 2, y0 + i * 10, 0xFFFFFF);
-        if (!tip.isEmpty()) drawCenteredString(fontRenderer, tip, width / 2, y0 + summary.size() * 10, 0xFFDD55);
+        if (showMessage()) drawCenteredString(fontRenderer, recap.deathMessage, width / 2, hy, pal.get(Palette.Slot.INFO));
+        int y0 = headerBottom();
+        for (int i = 0; i < summary.size(); i++) drawCenteredString(fontRenderer, summary.get(i), width / 2, y0 + i * 10, pal.get(Palette.Slot.SUMMARY));
+        if (!tip.isEmpty()) drawCenteredString(fontRenderer, tip, width / 2, y0 + summary.size() * 10, pal.get(Palette.Slot.TIP));
 
         int y = top;
+        if (cfg.panelOpacity > 0) drawRect(tableX - 6, y - 6, tableX + tableW + 6, legendY - 2, Math.round(cfg.panelOpacity * 2.55F) << 24);
         drawRect(tableX - 2, y - 2, tableX + tableW + 2, y + ROW_H - 2, 0x60000000);
         String[] head = new String[cols.size()];
         int[] grey = new int[cols.size()];
-        for (int i = 0; i < cols.size(); i++) { head[i] = cols.get(i).title; grey[i] = 0xAAAAAA; }
+        for (int i = 0; i < cols.size(); i++) { head[i] = cols.get(i).title; grey[i] = pal.get(Palette.Slot.HEADER); }
         drawRow(y, head, grey, false);
         y += ROW_H + 2;
 
@@ -146,8 +165,8 @@ public class RecapScreen112 extends GuiScreen {
         int end = Math.min(recap.hits.size(), scroll + visibleRows);
         for (int k = scroll; k < end; k++) {
             Hit h = recap.hits.get(k);
-            int bg = h.finalBlow ? 0x55AA6600 : ((k & 1) == 0 ? 0x30000000 : 0x18FFFFFF);
-            drawRect(tableX - 2, y - 2, tableX + tableW + 2, y + ROW_H - 2, bg);
+            int bg = h.finalBlow ? 0x55000000 | pal.get(Palette.Slot.FINAL_ROW) : !cfg.stripes ? 0 : ((k & 1) == 0 ? 0x30000000 : 0x18FFFFFF);
+            if (bg != 0) drawRect(tableX - 2, y - 2, tableX + tableW + 2, y + ROW_H - 2, bg);
             if (mx >= tableX && mx <= tableX + tableW && my >= y - 2 && my < y + ROW_H - 2) {
                 hovered = k;
                 drawRect(tableX - 2, y - 2, tableX + tableW + 2, y + ROW_H - 2, 0x22FFFFFF);
@@ -156,23 +175,23 @@ public class RecapScreen112 extends GuiScreen {
             int[] colors = new int[cols.size()];
             for (int i = 0; i < cols.size(); i++) {
                 cells[i] = RecapText.cell(cols.get(i), h, recap, hearts);
-                colors[i] = RecapText.color(cols.get(i), h);
+                colors[i] = RecapText.color(cols.get(i), h, pal);
             }
             drawRow(y, cells, colors, h.finalBlow);
             y += ROW_H;
         }
         if (recap.hits.size() > visibleRows) {
-            drawString(fontRenderer, (scroll + 1) + "-" + end + " of " + recap.hits.size() + " (scroll)", tableX, y + 1, 0x777777);
+            drawString(fontRenderer, (scroll + 1) + "-" + end + " of " + recap.hits.size() + " (scroll)", tableX, y + 1, pal.get(Palette.Slot.MUTED));
             y += ROW_H;
         }
         drawRect(tableX - 2, y, tableX + tableW + 2, y + 1, 0x80FFFFFF);
         y += 3;
         String[] totals = new String[cols.size()];
         int[] white = new int[cols.size()];
-        for (int i = 0; i < cols.size(); i++) { totals[i] = total(cols.get(i)); white[i] = 0xFFFFFF; }
+        for (int i = 0; i < cols.size(); i++) { totals[i] = total(cols.get(i)); white[i] = pal.get(Palette.Slot.TOTAL); }
         drawRow(y, totals, white, false);
 
-        for (int i = 0; i < legend.size(); i++) drawCenteredString(fontRenderer, legend.get(i), width / 2, legendY + i * 10, 0x777777);
+        for (int i = 0; i < legend.size(); i++) drawCenteredString(fontRenderer, legend.get(i), width / 2, legendY + i * 10, pal.get(Palette.Slot.MUTED));
 
         super.drawScreen(mx, my, pt);
 
