@@ -347,7 +347,7 @@ final class Shots {
             // the action bar preview (above the hotbar), with the colorblind preset, then back to the defaults
             STEPS.add(m -> {
                 m.gui.getChat().clearMessages(false);
-                m.setScreen(null);
+                hold(m); // the see-through hold screen (no screen at all would end the client test)
                 m.options.hideGui = false;
                 m.player.connection.sendCommand("deathbreakdown settings set colorPreset colorblind");
                 return 20;

@@ -64,8 +64,8 @@ public class ConfigScreen112 extends GuiScreen {
             b.enabled = !Option.PAGES[i].equals(page);
             buttonList.add(b);
         }
-        top = 44;
-        bottom = height - 58;
+        top = 56;
+        bottom = height - 68;
         boolean preview = width >= 400;
         listW = preview ? Math.min(230, (int) (width * 0.5)) : Math.min(300, width - 16);
         listX = preview ? 8 : width / 2 - listW / 2;
