@@ -1,0 +1,83 @@
+================ last 80 log lines ================
+	   |-- fabric-object-builder-api-v1 24.1.2+6fcd5f039e
+	   |-- fabric-particles-v1 5.0.20+d1756aa99e
+	   |-- fabric-permission-api-v1 1.0.6+e442d8d09e
+	   |-- fabric-recipe-api-v1 9.0.23+11e1c9a39e
+	   |-- fabric-registry-sync-v0 7.1.2+c7bd5b8e9e
+	   |-- fabric-rendering-fluids-v1 6.0.5+06488ac19e
+	   |-- fabric-resource-conditions-api-v1 6.1.1+10e9a28b9e
+	   |-- fabric-resource-loader-v0 3.3.21+4fc5413f9e
+	   |-- fabric-resource-loader-v1 2.0.14+ae00412c9e
+	   |-- fabric-serialization-api-v1 2.0.5+11a26f319e
+	   |-- fabric-tag-api-v1 2.1.5+515ac5339e
+	   |-- fabric-transfer-api-v1 8.0.14+11dbb7d79e
+	   \-- fabric-transitive-access-wideners-v1 8.1.5+67c847259e
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- java 25
+	- minecraft 26.2
+[12:51:03] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/work/deathbreakdown/deathbreakdown/server/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[12:51:04] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/home/runner/work/deathbreakdown/deathbreakdown/server/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[12:51:08] [main/INFO]: Death Breakdown loaded on Fabric
+[12:51:08] [main/ERROR]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:213)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:244)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:357)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:399)
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:371)
+	at java.base/java.nio.file.Files.newInputStream(Files.java:154)
+	at knot//net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:62)
+	at knot//net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:156)
+	at knot//net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12)
+	at knot//net.minecraft.server.Main.main(Main.java:117)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23)
+	at net.fabricmc.loader.impl.launch.server.FabricServerLauncher.main(FabricServerLauncher.java:69)
+	at net.fabricmc.installer.ServerLauncher.main(ServerLauncher.java:69)
+[12:51:08] [main/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[12:51:09] [Worker-Main-2/INFO]: No existing world data, creating new world
+[12:51:09] [main/INFO]: Loaded 1585 recipes
+[12:51:09] [main/INFO]: Loaded 1688 advancements
+[12:51:09] [main/INFO]: Applied 0 biome modifications to 0 of 66 new biomes in 1.115 ms
+[12:51:09] [Server thread/INFO]: Starting minecraft server version 26.2
+[12:51:09] [Server thread/INFO]: Loading properties
+[12:51:09] [Server thread/INFO]: Default game type: SURVIVAL
+[12:51:09] [Server thread/INFO]: Generating keypair
+[12:51:09] [Server thread/INFO]: Starting Minecraft server on *:25565
+[12:51:10] [Server thread/INFO]: Preparing level "world"
+[12:51:10] [Server thread/INFO]: Selecting global world spawn...
+[12:51:13] [Server thread/INFO]: Loading 0 persistent chunks...
+[12:51:13] [Server thread/INFO]: Preparing spawn area: 100%
+[12:51:13] [Server thread/INFO]: Time elapsed: 2845 ms
+[12:51:13] [Server thread/INFO]: Done (3.048s)! For help, type "help"
+[12:51:13] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:51:13] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:51:13] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[12:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[12:51:18] [Server thread/INFO]: Death Breakdown selftest PASS: environment ok (minecraft:fall); mob + weapon ok; chat ok; packet ok; history + world save ok; hover capped (34 lines); broken config ok; 78 settings ok; nether ok; config ok (window 10s, history 5)
+[12:51:18] [Server thread/INFO]: Death Breakdown selftest PASS
+[12:51:26] [Server thread/INFO]: Stopping the server
+[12:51:26] [Server thread/INFO]: Stopping server
+[12:51:26] [Server thread/INFO]: Saving players
+[12:51:26] [Server thread/INFO]: Saving worlds
+[12:51:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:51:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:51:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:51:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[12:51:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:51:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:51:26] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+===================================================
+PASS: server started, mods loaded with no errors.

@@ -1,0 +1,6 @@
+PASS build+server+selftest+client+client-selftest (1.16.5-36.2.42)
+--- mod warnings/errors in the logs: 4 ---
+[12:44:40] [main/WARN]: Configuration file /home/runner/work/deathbreakdown/deathbreakdown/run/config/fml.toml is not correct. Correcting
+[12:44:54] [modloading-worker-0/WARN]: Configuration file /home/runner/work/deathbreakdown/deathbreakdown/run/config/forge-client.toml is not correct. Correcting
+[12:44:55] [modloading-worker-0/WARN]: Configuration file /home/runner/work/deathbreakdown/deathbreakdown/run/config/forge-common.toml is not correct. Correcting
+[12:45:10] [Server thread/WARN]: Configuration file /home/runner/work/deathbreakdown/deathbreakdown/run/saves/New World/serverconfig/forge-server.toml is not correct. Correcting
