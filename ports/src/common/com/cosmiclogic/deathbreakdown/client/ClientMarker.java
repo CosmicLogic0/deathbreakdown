@@ -1,6 +1,7 @@
 package com.cosmiclogic.deathbreakdown.client;
 
 import com.cosmiclogic.deathbreakdown.DeathBreakdown;
+import com.cosmiclogic.deathbreakdown.core.DeathSpot;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Palette;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -39,6 +40,8 @@ public final class ClientMarker {
         Spot(double x, double y, double z, String dim, long timeMs, String killer) {
             this.x = x; this.y = y; this.z = z; this.dim = dim; this.timeMs = timeMs; this.killer = killer;
         }
+        /** The same spot for the shared marker shape and HUD text (core DeathSpot, also used by the Paper plugin). */
+        DeathSpot shared() { return new DeathSpot(x, y, z, dim, timeMs, killer); }
     }
 
     static void onDeath(Minecraft mc, Recap r) {
@@ -53,12 +56,7 @@ public final class ClientMarker {
         return mc.level == null ? "" : mc.level.dimension().toString();
     }
 
-    static String dimensionName(String dim) {
-        if (dim.contains("the_nether")) return "the Nether";
-        if (dim.contains("the_end")) return "the End";
-        if (dim.contains("overworld")) return "the Overworld";
-        return "another dimension";
-    }
+    static String dimensionName(String dim) { return DeathSpot.dimensionName(dim); }
 
     /** A light timer thread: every tick it may ask the game thread to update the marker and HUD. Nothing runs without a death spot. */
     static synchronized void ensureTicker() {
@@ -101,18 +99,7 @@ public final class ClientMarker {
 
     private static void spawnMarker(Minecraft mc, Spot s, RecapConfig c) {
         ParticleOptions p = particle(c.markerParticle, c.palette().get(Palette.Slot.MARKER), (float) c.markerSize);
-        double step = Math.max(0.25, c.markerSpacing);
-        if (c.markerStyle.equals("beam")) {
-            for (double h = 0; h <= 32; h += step) add(mc, p, s.x, s.y + h, s.z);
-        } else {
-            double r = 0.8;
-            int n = Math.max(6, (int) Math.ceil(2 * Math.PI * r / step));
-            for (int i = 0; i < n; i++) {
-                double a = 2 * Math.PI * i / n;
-                add(mc, p, s.x + Math.cos(a) * r, s.y + 0.15, s.z + Math.sin(a) * r);
-            }
-            for (double h = 0.5; h <= 2.5; h += step) add(mc, p, s.x, s.y + h, s.z);
-        }
+        for (double[] pt : s.shared().markerPoints(c)) add(mc, p, pt[0], pt[1], pt[2]);
     }
 
     private static void add(Minecraft mc, ParticleOptions p, double x, double y, double z) {
@@ -165,35 +152,10 @@ public final class ClientMarker {
 
     /** {@code dist} -1 = the spot is in another dimension. */
     static List<String> hudText(Spot s, RecapConfig c, int dist, String arrow) {
-        List<String> out = new ArrayList<>();
-        long age = System.currentTimeMillis() - s.timeMs;
-        if (age > c.hudMinutes * 60_000L) return out;
-        String killer = s.killer.isEmpty() ? "Last death" : s.killer;
-        String where = dist < 0 ? "in " + dimensionName(s.dim) : dist + " blocks " + arrow;
-        String when = RecapText.ago(s.timeMs, System.currentTimeMillis());
-        String coords = String.format(Locale.ROOT, "%d, %d, %d", (int) Math.floor(s.x), (int) Math.floor(s.y), (int) Math.floor(s.z));
-        if (c.hudCompact) {
-            StringBuilder b = new StringBuilder("☠");
-            if (c.hudShowKiller) b.append(' ').append(killer);
-            if (c.hudShowDistance) b.append(" · ").append(where);
-            if (c.hudShowTime) b.append(" · ").append(when);
-            if (c.hudShowCoords) b.append(" · ").append(coords);
-            out.add(b.toString());
-            return out;
-        }
-        out.add("☠ " + (c.hudShowKiller ? killer : "Last death"));
-        if (c.hudShowDistance) out.add(where);
-        if (c.hudShowTime) out.add(when);
-        if (c.hudShowCoords) out.add(coords);
-        return out;
+        return s.shared().hudLines(c, dist, arrow, System.currentTimeMillis());
     }
 
-    /** An arrow pointing the way to go, from the angle between where you look and where the spot is. */
-    static String arrow(double deg) {
-        double a = ((deg % 360) + 360) % 360;
-        String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
-        return arrows[(int) Math.round(a / 45) % 8];
-    }
+    static String arrow(double deg) { return DeathSpot.arrow(deg); }
 
     /** Leaving a world: its death spot belongs to it. */
     static void clear() {

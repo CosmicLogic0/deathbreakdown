@@ -264,7 +264,7 @@ public final class Option {
         }
     }
 
-    static String fmt(double d) {
+    public static String fmt(double d) {
         String s = String.format(Locale.ROOT, "%.2f", d);
         while (s.contains(".") && (s.endsWith("0") || s.endsWith("."))) s = s.substring(0, s.length() - 1);
         return s;

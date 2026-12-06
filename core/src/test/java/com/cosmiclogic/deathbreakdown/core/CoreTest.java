@@ -516,6 +516,47 @@ public final class CoreTest {
         yes(text.contains("windowSeconds=20") && text.contains("markerStyle=off") && text.contains("colorDamage="), text);
     }
 
+    public static void testDeathSpotMarkerAndHud() {
+        long now = 1_000_000L;
+        DeathSpot s = new DeathSpot(10.5, 64, -3.2, "minecraft:overworld", now - 65_000, "Zombie (Iron Sword)");
+        RecapConfig c = new RecapConfig();
+        yes(!s.markerShows(c, 10, now), "marker off by default");
+        eq(0, s.markerPoints(c).size());
+        c.markerStyle = "particles";
+        yes(s.markerShows(c, 10, now), "shows when on and near");
+        yes(!s.markerShows(c, c.markerRange + 1, now), "hidden out of range");
+        int ring = s.markerPoints(c).size();
+        c.markerSpacing = 0.25;
+        yes(s.markerPoints(c).size() > ring, "smaller spacing = more particles");
+        c.markerStyle = "beam";
+        double top = 0;
+        for (double[] p : s.markerPoints(c)) top = Math.max(top, p[1]);
+        near(64 + 32, top);
+        c.markerMinutes = 1;
+        yes(!s.markerShows(c, 10, now), "gone after markerMinutes");
+        c.markerMinutes = 5;
+        yes(!s.markerShows(c, 1, now) && s.reached, "reached when next to it");
+        c.markerUntilReached = false;
+        yes(s.markerShows(c, 1, now), "stays if markerUntilReached is off");
+
+        java.util.List<String> lines = s.hudLines(new RecapConfig(), 12, "\u2197", now);
+        eq(3, lines.size());
+        eq("\u2620 Zombie (Iron Sword)", lines.get(0));
+        eq("12 blocks \u2197", lines.get(1));
+        RecapConfig k = new RecapConfig();
+        k.hudCompact = true; k.hudShowCoords = true;
+        lines = s.hudLines(k, -1, "", now);
+        eq(1, lines.size());
+        yes(lines.get(0).contains("in the Overworld") && lines.get(0).contains("10, 64, -4"), lines.get(0));
+        k.hudMinutes = 1;
+        eq(0, s.hudLines(k, 5, "", now).size());
+        eq("\u2191", DeathSpot.arrow(0));
+        eq("\u2192", DeathSpot.arrow(90));
+        eq("\u2190", DeathSpot.arrow(-90));
+        eq("the Nether", DeathSpot.dimensionName("world_nether"));
+        eq("the End", DeathSpot.dimensionName("minecraft:the_end"));
+    }
+
     public static void testOptionClicksWrap() {
         RecapConfig c = new RecapConfig();
         Option w = Option.get("windowSeconds");
