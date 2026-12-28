@@ -2,7 +2,7 @@
 // ../src/neoforge with //#if blocks, plus the plain-Java core. Build setup copied from villager-reroller ports/neoforge-26.
 plugins {
     id 'java'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 apply from: '../shared.gradle'
