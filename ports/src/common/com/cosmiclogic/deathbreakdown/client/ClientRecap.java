@@ -229,9 +229,18 @@ public final class ClientRecap {
         } else if (c.soundKind.equals("xp")) {
             ev = net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP;
         } else {
+            //#if MC >= 26.4
+            ev = net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN.value();
+            //#else
             ev = net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN;
+            //#endif
         }
+        //#if MC >= 26.4
+        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ev), 1.0F, vol));
+        //#else
         Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, 1.0F, vol));
+        //#endif
         ClientSelfTest.soundsPlayed++;
     }
 

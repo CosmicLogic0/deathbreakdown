@@ -216,7 +216,13 @@ public class ConfigScreen extends Screen {
         return true;
     }
 
-    //#if MC >= 26.1
+    //#if MC >= 26.4
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        draw(new Draw(g), g.mouseX(), g.mouseY());
+    }
+    //#elif MC >= 26.1
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
         super.extractRenderState(g, mx, my, pt);

@@ -25,9 +25,16 @@ import net.minecraftforge.client.event.GuiScreenEvent;
 final class ForgeClient {
     private ForgeClient() {}
 
+    //#if MC >= 26.4
+    static void init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
+        registerKey();
+        context.registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new ConfigScreen(parent)));
+    //#else
     static void init() {
         registerKey();
         registerConfigScreen();
+    //#endif
         registerHud();
         //#if MC >= 1.20.2
         ClientRecap.serverHasMod = () -> {
@@ -64,7 +71,9 @@ final class ForgeClient {
 
     /** "Config" button in the mod list opens Death Breakdown's settings. */
     private static void registerConfigScreen() {
-        //#if MC >= 1.19
+        //#if MC >= 26.4
+        // done in init: Forge 67+ only gives the loading context to the mod's constructor
+        //#elif MC >= 1.19
         net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new ConfigScreen(parent)));
         //#elif MC >= 1.18

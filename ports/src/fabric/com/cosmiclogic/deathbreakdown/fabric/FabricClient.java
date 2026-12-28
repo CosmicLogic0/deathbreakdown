@@ -51,7 +51,10 @@ public class FabricClient implements ClientModInitializer {
     }
 
     private static void registerHud() {
-        //#if MC >= 1.21.11
+        //#if MC >= 26.4
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(DeathBreakdown.MOD_ID, "death_hud"), ClientHud::render);
+        //#elif MC >= 1.21.11
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(DeathBreakdown.MOD_ID, "death_hud"), (g, delta) -> ClientHud.render(g));
         //#elif MC >= 1.20

@@ -133,7 +133,11 @@ public final class ClientSelfTest {
                 ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
                 int before = com.cosmiclogic.deathbreakdown.RecapCommand.directReplies;
                 try {
+                    //#if MC >= 26.4
+                    server.getCommands().performPrefixedCommand(sp.createCommandSourceStack(), "deathbreakdown help");
+                    //#else
                     server.getCommands().getDispatcher().execute("deathbreakdown help", sp.createCommandSourceStack());
+                    //#endif
                 } catch (Exception e) {
                     DeathBreakdown.LOG.error("Death Breakdown client selftest: /deathbreakdown help failed", e);
                 }

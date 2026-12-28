@@ -16,7 +16,11 @@ final class NeoForgeClient {
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
                 (c, parent) -> new com.cosmiclogic.deathbreakdown.client.ConfigScreen(parent));
         modBus.addListener((RegisterKeyMappingsEvent e) -> { for (net.minecraft.client.KeyMapping k : ClientRecap.KEYS) e.register(k); });
+        //#if MC >= 26.4
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHudEvent.Post e) ->
+        //#else
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Post e) ->
+        //#endif
                 com.cosmiclogic.deathbreakdown.client.ClientHud.render(e.getGuiGraphics()));
         NeoForge.EVENT_BUS.addListener((InputEvent.Key e) -> ClientRecap.onKey());
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> ClientRecap.onScreenInit(e.getScreen(), e::addListener));

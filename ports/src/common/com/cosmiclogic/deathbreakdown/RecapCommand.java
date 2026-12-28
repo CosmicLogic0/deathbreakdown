@@ -3,7 +3,6 @@ package com.cosmiclogic.deathbreakdown;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,8 +12,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+//#if MC >= 26.4
+import net.minecraft.commands.arguments.IntegerArgument;
+//#else
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+//#endif
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * /deathbreakdown (alias /db), for everyone:
@@ -36,13 +41,28 @@ public final class RecapCommand {
                 .executes(c -> show(c.getSource(), 1))
                 .then(Commands.literal("help").executes(c -> help(c.getSource())))
                 .then(Commands.literal("history").executes(c -> history(c.getSource())))
+                //#if MC >= 26.4
+                .then(Commands.literal("show").then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                        .executes(c -> show(c.getSource(), IntegerArgument.getInteger(c, "number")))))
+                //#else
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
+                //#endif
                 .then(Commands.literal("copy").executes(c -> copy(c.getSource())))
-                .then(Commands.literal("player").requires(s -> op(s, 2)).then(Commands.argument("target", EntityArgument.player())
+                .then(Commands.literal("player").requires(needs(2)).then(Commands.argument("target", EntityArgument.player())
                         .executes(c -> other(c.getSource(), EntityArgument.getPlayer(c, "target")))))
-                .then(Commands.literal("reload").requires(s -> op(s, 2)).executes(c -> reload(c.getSource())))
-                .then(Commands.literal("selftest").requires(s -> op(s, 4)).executes(c -> SelfTest.run(c.getSource())));
+                .then(Commands.literal("reload").requires(needs(2)).executes(c -> reload(c.getSource())))
+                .then(Commands.literal("selftest").requires(needs(4)).executes(c -> SelfTest.run(c.getSource())));
+    }
+
+    /** Who may use a command. 26.4 saves the command tree as data, so it only takes Minecraft's own permission checks. */
+    private static Predicate<CommandSourceStack> needs(int level) {
+        //#if MC >= 26.4
+        return Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+                new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.byId(level))));
+        //#else
+        return s -> op(s, level);
+        //#endif
     }
 
     static boolean op(CommandSourceStack s, int level) {

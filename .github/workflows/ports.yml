@@ -191,8 +191,11 @@ jobs:
           before=$(ls run/mods | wc -l)
           JAVA_HOME="$JAVA_HOME_25_X64" bash ci/get-testmod.sh "${{ matrix.mc }}" "$L" run/mods 2>&1 | tee testmod.log
           [ "$(ls run/mods | wc -l)" -gt "$before" ] && echo "own=yes" >> "$GITHUB_OUTPUT" || true
+          # 26.4 refuses software Vulkan, and its OpenGL window needs EGL on GitHub's virtual screen.
+          case "${{ matrix.mc }}" in 26.4*) sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libegl1 libegl-mesa0 > /dev/null; echo "SDL_VIDEO_FORCE_EGL=1" >> "$GITHUB_ENV" ;; esac
       - name: Client test (real game)
         id: client
+        timeout-minutes: 15
         if: always() && steps.jar.outputs.file != ''
         uses: headlesshq/mc-runtime-test@5.0.0
         with:

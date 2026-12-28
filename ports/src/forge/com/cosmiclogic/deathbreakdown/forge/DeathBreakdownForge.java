@@ -109,7 +109,11 @@ public class DeathBreakdownForge {
         MinecraftForge.EVENT_BUS.addListener(this::onLogin);
         MinecraftForge.EVENT_BUS.addListener(this::onCommands);
         //#endif
+        //#if MC >= 26.4
+        if (FMLEnvironment.dist == Dist.CLIENT) ForgeClient.init(context);
+        //#else
         if (FMLEnvironment.dist == Dist.CLIENT) ForgeClient.init();
+        //#endif
     }
 
     private static Entity living(LivingHurtEvent e) {
