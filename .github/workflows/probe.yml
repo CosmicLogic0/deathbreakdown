@@ -1,0 +1,22 @@
+# Temporary (branch api-probe only): prints method signatures of Minecraft 26.4.1 classes named in .github/probe-classes.txt.
+name: API probe
+on:
+  push:
+    branches: [api-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: |
+          V=26.4.1
+          M=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r ".versions[]|select(.id==\"$V\").url")
+          curl -fsSL -o c.jar "$(curl -fsSL "$M" | jq -r .downloads.client.url)"
+          unzip -l c.jar | awk '{print $4}' | grep '\.class$' > all.txt
+          while read -r k p; do
+            [ -z "$k" ] && continue
+            if [ "$k" = find ]; then echo "@@ find $p"; grep -E "$p" all.txt | grep -v '\$[0-9]' | head -60
+            else echo "@@ class $p"; javap -protected -cp c.jar "$p" | grep -v '^Compiled'; fi
+          done < .github/probe-classes.txt
