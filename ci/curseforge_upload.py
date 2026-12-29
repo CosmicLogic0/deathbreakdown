@@ -6,26 +6,23 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.2.0'
+VERSION = '1.3.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.2.0 "Make it yours"
+PLUGIN_CHANGELOG = """## 1.3.0 "What you had on"
 ### New
-- **`/db settings`:** every player picks their own settings in a clickable chat menu with pages (General, Colors, Death marker, Action bar, Sound), **[Preview]** and **[Reset to defaults]**. Everything can also be typed: `/db settings set <setting> <value>`.
-- **Colors:** presets (default, **colorblind**, high contrast, soft, mono) or any hex code like `#FF8800` for each color in chat, the hover, the marker and the action bar. Servers before 1.16 use the closest of the 16 chat colors. The book uses the colors you type in.
-- **Death marker:** particles or a beam at the spot where you died, only you see it. Pick the particle (dust, flame, end rod, happy villager, heart, portal, crit), size, spacing, how long it stays, the range, and whether it hides once you're back. Off by default.
-- **Action bar:** after you die, what killed you, how far the spot is and which way, and how long ago, with a choice of lines and a compact mode. Off by default.
-- **Sound** when the recap book opens (page, bell or XP) with a volume. Off by default.
-- **For server owners:** `player-defaults` in config.yml sets what players start with, and `player-settings` sets the limits (turn the marker, beam, action bar or sounds off; longest marker time, farthest range, fastest update, biggest particle). New permission `deathbreakdown.settings` (everyone by default).
+- **Your gear in the recap:** the armor you wore and what you held in both hands when you died, with enchantments and uses left, on its own page in the recap book.
+- It's also in the `[details]` hover, the copied text, and the chat version on 1.12.2 and 1.13.
+- The gear is saved with the death history. Deaths from before 1.3.0 have no gear.
+- New setting **Line: Gear** in `/db settings`, and `show.gear` in config.yml. On by default.
 
 ### Improved
-- Old config.yml files keep working, and the default look is exactly the same as 1.1.0.
-- A bad value in config.yml or a player's settings file gives a warning and uses the default; numbers outside the range are moved into it.
+- Old config.yml files keep working. Without the new line, the gear is shown.
 
 ### Fixed
-- Nothing that we know of was broken in 1.1.0. Every setting is now tested on all 10 Paper versions (it works, a bad value falls back, reset works).
+- Nothing was broken in 1.2.0 that we know of. The gear is tested on all 12 Paper versions.
 
 **Requires LogicLib Plugin 0.2.0 or newer.**
 """

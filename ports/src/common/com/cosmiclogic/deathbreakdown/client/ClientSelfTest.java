@@ -26,7 +26,7 @@ public final class ClientSelfTest {
     public static java.util.function.Supplier<String> loaderCheck = () -> null;
 
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
-    static volatile int soundsPlayed;
+    static volatile int soundsPlayed, gearDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
     private static ConfigScreen cs;
     private static final java.util.List<String> settingsFail = new java.util.ArrayList<>();
@@ -97,6 +97,8 @@ public final class ClientSelfTest {
                 ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.setHealth(20);
+                sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+                sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
                 hit(sp, 0, 8); // lava
             });
             finalAt = now + 1200; // after the hurt cooldown (10 ticks)
@@ -155,9 +157,9 @@ public final class ClientSelfTest {
             boolean extraOk = extra == null || extra.startsWith("ok");
             String missing = (extraOk ? "" : " loader-check(" + extra + ")") + (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open")
-                    + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
+                    + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
-            finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, help reply, "
+            finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear, reopened, help reply, "
                     + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
@@ -272,6 +274,19 @@ public final class ClientSelfTest {
             }
             default:
         }
+    }
+
+    /** The recap knows the helmet and torch the player died with, and their icons were drawn. */
+    private static boolean gearOk() {
+        java.util.List<com.cosmiclogic.deathbreakdown.core.Recap> h = ClientRecap.history();
+        if (h.isEmpty() || gearDrawn == 0) return false;
+        boolean helmet = false, torch = false;
+        for (com.cosmiclogic.deathbreakdown.core.Gear g : h.get(h.size() - 1).gear) {
+            boolean icon = !com.cosmiclogic.deathbreakdown.GearReader.icon(g).isEmpty();
+            helmet |= icon && g.id.equals("minecraft:iron_helmet") && g.maxDamage > 0;
+            torch |= icon && g.id.equals("minecraft:torch") && g.slot == com.cosmiclogic.deathbreakdown.core.Gear.Slot.OFFHAND;
+        }
+        return helmet && torch;
     }
 
     private static void hit(ServerPlayer sp, int i, float amount) {

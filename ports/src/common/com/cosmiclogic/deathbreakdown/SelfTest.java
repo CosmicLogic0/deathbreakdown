@@ -73,6 +73,28 @@ public final class SelfTest {
             check("Melee".equals(DamageLabels.label(ServerTracker.typeId(hit))), "mob id = " + ServerTracker.typeId(hit));
             report.append("mob + weapon ok; ");
 
+            // 1.3.0: the gear someone had on, with enchantments and durability
+            ItemStack helmet = new ItemStack(Items.IRON_HELMET);
+            helmet.setDamageValue(65);
+            //#if MC >= 1.21.2
+            helmet.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), 4);
+            //#elif MC >= 1.21
+            helmet.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), 4);
+            //#else
+            helmet.enchant(net.minecraft.world.item.enchantment.Enchantments.ALL_DAMAGE_PROTECTION, 4);
+            //#endif
+            zombie.setItemSlot(EquipmentSlot.HEAD, helmet);
+            List<com.cosmiclogic.deathbreakdown.core.Gear> gear = GearReader.read(zombie);
+            check(gear.size() == 2 && "Iron Helmet (Protection IV)".equals(gear.get(0).text()) && gear.get(0).damage == 65
+                    && gear.get(0).maxDamage > 100 && "minecraft:iron_sword".equals(gear.get(1).id), "gear = " + gear.size() + " "
+                    + (gear.isEmpty() ? "" : gear.get(0).text() + " " + gear.get(0).damage + "/" + gear.get(0).maxDamage));
+            check(!GearReader.icon(gear.get(0)).isEmpty(), "gear icon");
+            check(GearReader.icon(new com.cosmiclogic.deathbreakdown.core.Gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot.HEAD,
+                    "nomod:nothing", "x", 0, 0, null)).isEmpty(), "unknown item has no icon");
+            report.append("gear ok; ");
+
             HitLog log = new HitLog(DeathBreakdown.config.windowMs());
             UUID id = UUID.randomUUID();
             long now = System.currentTimeMillis();
@@ -80,7 +102,7 @@ public final class SelfTest {
                     ServerTracker.typeId(lava), 8, 0, 1.5F, 0, 0, 0, 6.5F, 13.5F, false));
             log.add(id, new Hit(now, ServerTracker.sourceName(hit), ServerTracker.weapon(hit), ServerTracker.kind(hit),
                     ServerTracker.typeId(hit), 20, 9, 2, 0, 0, 0, 9, 0, false));
-            Recap r = log.onDeath(id, "Tester", "Tester was slain by Zombie", now, null);
+            Recap r = log.onDeath(id, "Tester", "Tester was slain by Zombie", now, null, gear);
             check(r.hits.size() == 2 && r.finalBlow().finalBlow, "recap built");
 
             String chat = ServerTracker.chatSummary(r, true).getString();
@@ -89,6 +111,8 @@ public final class SelfTest {
 
             Recap back = RecapCodec.decode(RecapCodec.encode(r));
             check(back != null && back.hits.size() == 2 && "Iron Sword".equals(back.hits.get(1).weapon), "packet round trip");
+            check(RecapCodec.decode(RecapCodec.encodeDeath(r)).gear.size() == 2, "gear in the packet");
+            check(ServerTracker.hover(r, true).getString().contains("Wearing Iron Helmet (Protection IV)"), "gear in the hover");
             report.append("packet ok; ");
 
             // 1.1.0: death/replay flag, history, saving in the world folder, capped hover, tip, broken config, Nether

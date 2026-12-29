@@ -22,6 +22,7 @@ public final class ClientSelfTest112 {
     private static String savedText;
     private static boolean started, done, reopened, hurt, holding;
     private static int tries;
+    static volatile int gearDrawn;
     private static long startAt, hurtAt, lastLog;
 
     /** Invisible, doesn't pause: keeps the client test from ending before this test is done. */
@@ -79,6 +80,7 @@ public final class ClientSelfTest112 {
                     EntityPlayerMP sp = server.getPlayerList().getPlayers().get(0);
                     sp.setGameType(GameType.SURVIVAL);
                     sp.setHealth(20);
+                    sp.setItemStackToSlot(net.minecraft.inventory.EntityEquipmentSlot.HEAD, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_HELMET));
                     for (int i = 0; i < 6 && sp.isEntityAlive(); i++) {
                         sp.hurtResistantTime = 0;
                         sp.attackEntityFrom(i % 2 == 0 ? DamageSource.LAVA : DamageSource.FALL, 8);
@@ -109,7 +111,7 @@ public final class ClientSelfTest112 {
         if (reopened) {
             String missing = (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen")
-                    + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
+                    + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
                     + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
@@ -212,6 +214,13 @@ public final class ClientSelfTest112 {
                 return;
             default:
         }
+    }
+
+    private static boolean gearOk() {
+        java.util.List<com.cosmiclogic.deathbreakdown.core.Recap> h = ClientRecap112.history();
+        if (h.isEmpty() || gearDrawn == 0) return false;
+        for (com.cosmiclogic.deathbreakdown.core.Gear g : h.get(h.size() - 1).gear) if (g.id.equals("minecraft:iron_helmet")) return true;
+        return false;
     }
 
     private static void finish(String result) {

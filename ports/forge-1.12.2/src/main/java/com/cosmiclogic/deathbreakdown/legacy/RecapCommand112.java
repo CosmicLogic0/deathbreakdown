@@ -149,19 +149,30 @@ public class RecapCommand112 extends CommandBase {
             check("Melee".equals(DamageLabels.label(ServerEvents112.typeId(hit))), "mob id = " + ServerEvents112.typeId(hit));
             report.append("mob + weapon ok; ");
 
+            ItemStack helmet = new ItemStack(Items.IRON_HELMET);
+            helmet.setItemDamage(65);
+            helmet.addEnchantment(net.minecraft.init.Enchantments.PROTECTION, 4);
+            zombie.setItemStackToSlot(EntityEquipmentSlot.HEAD, helmet);
+            List<com.cosmiclogic.deathbreakdown.core.Gear> gear = ServerEvents112.gear(zombie);
+            check(gear.size() == 2 && "Iron Helmet (Protection IV)".equals(gear.get(0).text()) && gear.get(0).damage == 65
+                    && "minecraft:iron_sword".equals(gear.get(1).id), "gear = " + (gear.isEmpty() ? "none" : gear.get(0).text()));
+            check(!ServerEvents112.icon(gear.get(0)).isEmpty(), "gear icon");
+            report.append("gear ok; ");
+
             HitLog log = new HitLog(DeathBreakdown112.config.windowMs());
             UUID id = UUID.randomUUID();
             long now = System.currentTimeMillis();
             log.add(id, new Hit(now - 4000, "Lava", "", Hit.Kind.ENVIRONMENT, ServerEvents112.typeId(lava), 8, 0, 1.5F, 0, 0, 0, 6.5F, 13.5F, false));
             log.add(id, new Hit(now, ServerEvents112.sourceName(hit), ServerEvents112.weapon(hit), ServerEvents112.kind(hit),
                     ServerEvents112.typeId(hit), 20, 9, 2, 0, 0, 0, 9, 0, false));
-            Recap r = log.onDeath(id, "Tester", "Tester was slain by Zombie", now, null);
+            Recap r = log.onDeath(id, "Tester", "Tester was slain by Zombie", now, null, gear);
             check(r.hits.size() == 2 && r.finalBlow().finalBlow, "recap built");
             String chat = ServerEvents112.chatSummary(r, true).getUnformattedText();
             check(chat.startsWith("[" + DeathBreakdown112.NAME + "] Killed by Zombie (Iron Sword)"), "chat = " + chat);
             report.append("chat ok; ");
             Recap back = RecapCodec.decode(RecapCodec.encode(r));
             check(back != null && back.hits.size() == 2 && "Iron Sword".equals(back.hits.get(1).weapon), "packet round trip");
+            check(RecapCodec.decode(RecapCodec.encodeDeath(r)).gear.size() == 2, "gear in the packet");
             report.append("packet ok; config ok (window ").append(DeathBreakdown112.config.windowSeconds).append("s)");
 
             // 1.1.0: death/replay flag, history, saving in the world folder, capped hover, broken config, Nether

@@ -2,6 +2,7 @@ package com.cosmiclogic.deathbreakdown.client;
 
 import com.cosmiclogic.deathbreakdown.DeathBreakdown;
 import com.cosmiclogic.deathbreakdown.Txt;
+import com.cosmiclogic.deathbreakdown.core.Gear;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Option;
 import com.cosmiclogic.deathbreakdown.core.Palette;
@@ -378,7 +379,12 @@ public class ConfigScreen extends Screen {
     static final Recap SAMPLE = new Recap("You", "You were slain by Zombie", 4000, 10_000, Arrays.asList(
             new Hit(1000, "Fall", "", Hit.Kind.ENVIRONMENT, "fall", 3, 0, 0, 0, 0, 0, 3, 17, false),
             new Hit(2500, "Skeleton", "Bow", Hit.Kind.PROJECTILE, "arrow", 4, 1.5F, 0.4F, 0, 0, 0, 2.1F, 14.9F, false),
-            new Hit(4000, "Zombie", "Iron Sword", Hit.Kind.MOB, "mob", 9, 3.2F, 1.1F, 0, 0, 0, 14.9F, 0, true)));
+            new Hit(4000, "Zombie", "Iron Sword", Hit.Kind.MOB, "mob", 9, 3.2F, 1.1F, 0, 0, 0, 14.9F, 0, true)),
+            Arrays.asList(gear(Gear.Slot.HEAD, "helmet", 40), gear(Gear.Slot.CHEST, "chestplate", 150), gear(Gear.Slot.MAINHAND, "sword", 230)));
+
+    private static Gear gear(Gear.Slot slot, String kind, int damage) {
+        return new Gear(slot, "minecraft:iron_" + kind, "Iron " + kind, damage, 250, null);
+    }
 
     static final ClientMarker.Spot SAMPLE_SPOT = new ClientMarker.Spot(120, 64, -40, "overworld", System.currentTimeMillis() - 95_000, "Zombie (Iron Sword)");
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0 "What you had on"
+### New
+- **Your gear in the recap:** the armor you wore and what you held in both hands when you died, as a row of icons above the table with a durability bar. Hover an icon for its name, enchantments and uses left.
+- The gear is saved with your death history, so older deaths show what you had on back then. Deaths from before 1.3.0 have no gear row.
+- It's also in the chat hover (so players without the mod see it) and in the copied text.
+- **Gear** setting on the Recap screen page (`showGear`), on by default.
+
+### Improved
+- Compact mode hides the gear row too, so it still fits the most hits.
+- 1.3.0 and 1.2.0 work together: a player on the older version just doesn't see the gear.
+
+### Fixed
+- Nothing was broken in 1.2.0 that we know of. The gear row is tested in a real game on every version.
+
 ## 1.2.0 for Minecraft 26.4 and 26.4.1
 ### New
 - Ported to **26.4 and 26.4.1** on Forge, NeoForge and Fabric, with everything the 26.3 version has. The two can't join each other's worlds, so each has its own file.

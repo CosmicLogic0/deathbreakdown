@@ -2,6 +2,7 @@ package com.cosmiclogic.deathbreakdown.legacy;
 
 import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DamageMath;
+import com.cosmiclogic.deathbreakdown.core.Gear;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
@@ -16,6 +17,7 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.MobEffects;
+import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
@@ -66,7 +68,7 @@ public class ServerEvents112 {
         long now = System.currentTimeMillis();
         Hit fallback = new Hit(now, sourceName(src), weapon(src), kind(src), typeId(src), 0, 0, 0, 0, 0, 0, 0, 0, false);
         String msg = p.getCombatTracker().getDeathMessage().getUnformattedText();
-        Recap r = DeathBreakdown112.HITS.onDeath(p.getUniqueID(), p.getName(), msg, now, fallback);
+        Recap r = DeathBreakdown112.HITS.onDeath(p.getUniqueID(), p.getName(), msg, now, fallback, gear(p));
         send(p, r, true);
         saveHistory(p);
     }
@@ -121,6 +123,8 @@ public class ServerEvents112 {
         hover.appendSibling(col("\n" + r.deathMessage, p, Palette.Slot.INFO, TextFormatting.GRAY));
         String tip = DeathBreakdown112.config.showTip ? RecapText.tip(r) : "";
         if (!tip.isEmpty()) hover.appendSibling(col("\n" + tip, p, Palette.Slot.TIP, TextFormatting.YELLOW));
+        String gear = DeathBreakdown112.config.showGear ? RecapText.gearLine(r) : "";
+        if (!gear.isEmpty()) hover.appendSibling(col("\n" + gear, p, Palette.Slot.INFO, TextFormatting.GRAY));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }
@@ -160,6 +164,39 @@ public class ServerEvents112 {
         TextComponentString c = new TextComponentString(text);
         c.setStyle(new Style().setColor(f));
         return c;
+    }
+
+    // ---- the gear someone had on (1.3.0) ----
+
+    static List<Gear> gear(EntityLivingBase e) {
+        List<Gear> out = new java.util.ArrayList<Gear>();
+        try {
+            gear(out, Gear.Slot.HEAD, e.getItemStackFromSlot(EntityEquipmentSlot.HEAD));
+            gear(out, Gear.Slot.CHEST, e.getItemStackFromSlot(EntityEquipmentSlot.CHEST));
+            gear(out, Gear.Slot.LEGS, e.getItemStackFromSlot(EntityEquipmentSlot.LEGS));
+            gear(out, Gear.Slot.FEET, e.getItemStackFromSlot(EntityEquipmentSlot.FEET));
+            gear(out, Gear.Slot.MAINHAND, e.getItemStackFromSlot(EntityEquipmentSlot.MAINHAND));
+            gear(out, Gear.Slot.OFFHAND, e.getItemStackFromSlot(EntityEquipmentSlot.OFFHAND));
+        } catch (RuntimeException ex) {
+            DeathBreakdown112.LOG.warn("Couldn't read all of the gear: {}", ex.toString());
+        }
+        return out;
+    }
+
+    private static void gear(List<Gear> out, Gear.Slot slot, ItemStack s) {
+        if (s.isEmpty()) return;
+        List<String> ench = new java.util.ArrayList<String>();
+        for (java.util.Map.Entry<net.minecraft.enchantment.Enchantment, Integer> e : EnchantmentHelper.getEnchantments(s).entrySet()) {
+            ench.add(e.getKey().getTranslatedName(e.getValue()));
+        }
+        // getItemDamage is durability used up, or the variant (wool color) of items that can't break
+        out.add(new Gear(slot, String.valueOf(s.getItem().getRegistryName()), s.getDisplayName(), s.getItemDamage(), s.getMaxDamage(), ench));
+    }
+
+    /** The item for an icon, or an empty stack if this game doesn't have it. */
+    static ItemStack icon(Gear g) {
+        net.minecraft.item.Item item = net.minecraft.item.Item.getByNameOrId(g.id);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item, 1, g.maxDamage > 0 ? 0 : g.damage);
     }
 
     // ---- describing a damage source ----

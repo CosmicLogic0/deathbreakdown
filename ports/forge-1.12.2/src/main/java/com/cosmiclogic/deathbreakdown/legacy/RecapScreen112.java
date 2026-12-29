@@ -1,5 +1,6 @@
 package com.cosmiclogic.deathbreakdown.legacy;
 
+import com.cosmiclogic.deathbreakdown.core.Gear;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Palette;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -8,6 +9,8 @@ import com.cosmiclogic.deathbreakdown.core.RecapText;
 import com.cosmiclogic.deathbreakdown.core.RecapText.Col;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.item.ItemStack;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
@@ -39,6 +42,10 @@ public class RecapScreen112 extends GuiScreen {
     private int tableX, tableW, visibleRows, scroll, top, legendY;
     private List<String> summary, legend;
     private String tip;
+    private final List<Gear> gear;
+    private final List<ItemStack> gearIcons = new ArrayList<ItemStack>();
+    private int gearY;
+    private static final int GEAR_W = 20, GEAR_H = 22;
     private GuiButton copyButton;
     private long copiedAt;
 
@@ -54,6 +61,8 @@ public class RecapScreen112 extends GuiScreen {
         this.ROW_H = compact ? 10 : 12;
         this.cols = RecapText.columns(c);
         this.hearts = c.hearts;
+        this.gear = c.showGear && !compact ? recap.gear : new ArrayList<Gear>();
+        for (Gear g : gear) gearIcons.add(ServerEvents112.icon(g));
     }
 
     private boolean showMessage() { return cfg.showDeathMessage && !compact; }
@@ -81,7 +90,8 @@ public class RecapScreen112 extends GuiScreen {
             @Override public int of(String s) { return fontRenderer.getStringWidth(s); }
         }, legendMax)) legend.addAll(wrap(l, legendMax));
         int y0 = headerBottom();
-        top = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + 8;
+        gearY = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + 1;
+        top = gearY + (gear.isEmpty() ? 0 : GEAR_H) + 7;
 
         widths = new int[cols.size()];
         for (int i = 0; i < cols.size(); i++) {
@@ -152,6 +162,7 @@ public class RecapScreen112 extends GuiScreen {
         for (int i = 0; i < summary.size(); i++) drawCenteredString(fontRenderer, summary.get(i), width / 2, y0 + i * 10, pal.get(Palette.Slot.SUMMARY));
         if (!tip.isEmpty()) drawCenteredString(fontRenderer, tip, width / 2, y0 + summary.size() * 10, pal.get(Palette.Slot.TIP));
 
+        int gearHovered = drawGear(mx, my);
         int y = top;
         if (cfg.panelOpacity > 0) drawRect(tableX - 6, y - 6, tableX + tableW + 6, legendY - 2, Math.round(cfg.panelOpacity * 2.55F) << 24);
         drawRect(tableX - 2, y - 2, tableX + tableW + 2, y + ROW_H - 2, 0x60000000);
@@ -196,6 +207,33 @@ public class RecapScreen112 extends GuiScreen {
         super.drawScreen(mx, my, pt);
 
         if (hovered >= 0) drawHoveringText(RecapText.details(recap.hits.get(hovered), recap, hearts), mx, my);
+        else if (gearHovered >= 0) drawHoveringText(gear.get(gearHovered).lines(), mx, my);
+    }
+
+    /** The row of gear icons with a durability bar under each; returns the one the mouse is on, or -1. */
+    private int drawGear(int mx, int my) {
+        int hovered = -1, x = (width - gear.size() * GEAR_W) / 2;
+        for (int i = 0; i < gear.size(); i++, x += GEAR_W) {
+            Gear it = gear.get(i);
+            boolean over = mx >= x && mx < x + GEAR_W && my >= gearY && my < gearY + GEAR_H;
+            if (over) hovered = i;
+            drawRect(x + 1, gearY, x + 19, gearY + 20, over ? 0x60FFFFFF : 0x50000000);
+            ItemStack icon = gearIcons.get(i);
+            if (icon.isEmpty()) drawCenteredString(fontRenderer, "?", x + 10, gearY + 5, pal.get(Palette.Slot.MUTED));
+            else {
+                RenderHelper.enableGUIStandardItemLighting();
+                itemRender.renderItemAndEffectIntoGUI(icon, x + 2, gearY + 1);
+                RenderHelper.disableStandardItemLighting();
+            }
+            if (it.maxDamage > 0 && it.damage > 0) {
+                float left = it.usesLeft() / (float) it.maxDamage;
+                drawRect(x + 2, gearY + 18, x + 18, gearY + 19, 0xFF000000);
+                drawRect(x + 2, gearY + 18, x + 2 + Math.max(1, Math.round(16 * left)), gearY + 19,
+                        0xFF000000 | (left > 0.5F ? 0x55FF55 : left > 0.2F ? 0xFFAA00 : 0xFF5555));
+            }
+            ClientSelfTest112.gearDrawn++;
+        }
+        return hovered;
     }
 
     private void drawRow(int y, String[] text, int[] color, boolean finalBlow) {

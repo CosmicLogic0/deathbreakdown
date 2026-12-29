@@ -1,7 +1,9 @@
 package com.cosmiclogic.deathbreakdown.client;
 
 import com.cosmiclogic.deathbreakdown.DeathBreakdown;
+import com.cosmiclogic.deathbreakdown.GearReader;
 import com.cosmiclogic.deathbreakdown.Txt;
+import com.cosmiclogic.deathbreakdown.core.Gear;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Palette;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -11,6 +13,7 @@ import com.cosmiclogic.deathbreakdown.core.RecapText.Col;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 //#if MC >= 26.1
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#elif MC >= 1.20
@@ -27,6 +30,7 @@ import java.util.List;
 
 /**
  * The recap: one row per hit, oldest at the top, final blow highlighted at the bottom, totals underneath.
+ * Above the table: the armor and items you had on (hover for enchantments and durability).
  * Hover a row for every detail. Scroll if there are more rows than fit. &lt; and &gt; browse your last few deaths;
  * Copy puts the recap on the clipboard as text; Settings opens the options.
  */
@@ -48,6 +52,10 @@ public class RecapScreen extends Screen {
     private int tableX, tableW, visibleRows, scroll, top, legendY;
     private List<String> summary, legend;
     private String tip;
+    private final List<Gear> gear;
+    private final List<ItemStack> gearIcons = new ArrayList<>();
+    private int gearY;
+    private static final int GEAR_W = 20, GEAR_H = 22;
     private Button copyButton;
     private long copiedAt;
 
@@ -64,6 +72,8 @@ public class RecapScreen extends Screen {
         this.ROW_H = compact ? 10 : 12;
         this.cols = RecapText.columns(c);
         this.hearts = c.hearts;
+        this.gear = c.showGear && !compact ? recap.gear : new ArrayList<>();
+        for (Gear g : gear) gearIcons.add(GearReader.icon(g));
     }
 
     private boolean showMessage() { return cfg.showDeathMessage && !compact; }
@@ -116,7 +126,8 @@ public class RecapScreen extends Screen {
         int legendMax = Math.max(120, width - 20);
         if (cfg.showLegend && !compact) for (String l : RecapText.legendLines(font::width, legendMax)) legend.addAll(Draw.wrap(font, l, legendMax));
         int y0 = headerBottom();
-        top = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + 8;
+        gearY = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + 1;
+        top = gearY + (gear.isEmpty() ? 0 : GEAR_H) + 7;
 
         widths = new int[cols.size()];
         for (int i = 0; i < cols.size(); i++) {
@@ -207,6 +218,7 @@ public class RecapScreen extends Screen {
         for (int i = 0; i < summary.size(); i++) g.centered(font, summary.get(i), width / 2, y0 + i * 10, pal.get(Palette.Slot.SUMMARY));
         if (!tip.isEmpty()) g.centered(font, tip, width / 2, y0 + summary.size() * 10, pal.get(Palette.Slot.TIP));
 
+        int gearHovered = drawGear(g, mx, my);
         int y = top;
         if (cfg.panelOpacity > 0) {
             int a = Math.round(cfg.panelOpacity * 2.55F) << 24;
@@ -245,7 +257,33 @@ public class RecapScreen extends Screen {
             List<Component> lines = new ArrayList<>();
             for (String s : RecapText.details(h, recap, hearts)) lines.add(Txt.lit(s));
             g.tooltip(font, lines, mx, my);
+        } else if (gearHovered >= 0) {
+            List<Component> lines = new ArrayList<>();
+            for (String s : gear.get(gearHovered).lines()) lines.add(Txt.lit(s));
+            g.tooltip(font, lines, mx, my);
         }
+    }
+
+    /** The row of gear icons with a durability bar under each; returns the one the mouse is on, or -1. */
+    private int drawGear(Draw g, int mx, int my) {
+        int hovered = -1, x = (width - gear.size() * GEAR_W) / 2;
+        for (int i = 0; i < gear.size(); i++, x += GEAR_W) {
+            Gear it = gear.get(i);
+            boolean over = mx >= x && mx < x + GEAR_W && my >= gearY && my < gearY + GEAR_H;
+            if (over) hovered = i;
+            g.fill(x + 1, gearY, x + 19, gearY + 20, over ? 0x60FFFFFF : 0x50000000);
+            ItemStack icon = gearIcons.get(i);
+            if (icon.isEmpty()) g.centered(font, "?", x + 10, gearY + 5, pal.get(Palette.Slot.MUTED));
+            else g.item(icon, x + 2, gearY + 1);
+            if (it.maxDamage > 0 && it.damage > 0) {
+                float left = it.usesLeft() / (float) it.maxDamage;
+                g.fill(x + 2, gearY + 18, x + 18, gearY + 19, 0xFF000000);
+                g.fill(x + 2, gearY + 18, x + 2 + Math.max(1, Math.round(16 * left)), gearY + 19,
+                        0xFF000000 | (left > 0.5F ? 0x55FF55 : left > 0.2F ? 0xFFAA00 : 0xFF5555));
+            }
+            ClientSelfTest.gearDrawn++;
+        }
+        return hovered;
     }
 
     private interface IntStr { String get(int i); }

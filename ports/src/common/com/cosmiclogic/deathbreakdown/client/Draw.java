@@ -3,6 +3,7 @@ package com.cosmiclogic.deathbreakdown.client;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 //#if MC >= 26.1
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#elif MC >= 1.20
@@ -47,6 +48,17 @@ final class Draw {
         g.drawString(f, s, x, y, 0xFF000000 | rgb);
         //#else
         f.drawShadow(pose, s, x, y, 0xFF000000 | rgb);
+        //#endif
+    }
+
+    /** An item icon, 16 x 16. */
+    void item(ItemStack stack, int x, int y) {
+        //#if MC >= 26.1
+        g.item(stack, x, y);
+        //#elif MC >= 1.20
+        g.renderItem(stack, x, y);
+        //#else
+        net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(stack, x, y);
         //#endif
     }
 

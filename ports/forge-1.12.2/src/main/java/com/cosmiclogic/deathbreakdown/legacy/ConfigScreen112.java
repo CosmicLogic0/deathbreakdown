@@ -316,5 +316,11 @@ public class ConfigScreen112 extends GuiScreen {
     static final Recap SAMPLE = new Recap("You", "You were slain by Zombie", 4000, 10_000, Arrays.asList(
             new Hit(1000, "Fall", "", Hit.Kind.ENVIRONMENT, "fall", 3, 0, 0, 0, 0, 0, 3, 17, false),
             new Hit(2500, "Skeleton", "Bow", Hit.Kind.PROJECTILE, "arrow", 4, 1.5F, 0.4F, 0, 0, 0, 2.1F, 14.9F, false),
-            new Hit(4000, "Zombie", "Iron Sword", Hit.Kind.MOB, "mob", 9, 3.2F, 1.1F, 0, 0, 0, 14.9F, 0, true)));
+            new Hit(4000, "Zombie", "Iron Sword", Hit.Kind.MOB, "mob", 9, 3.2F, 1.1F, 0, 0, 0, 14.9F, 0, true)),
+            Arrays.asList(gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot.HEAD, "helmet", 40), gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot.CHEST, "chestplate", 150),
+                    gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot.MAINHAND, "sword", 230)));
+
+    private static com.cosmiclogic.deathbreakdown.core.Gear gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot slot, String kind, int damage) {
+        return new com.cosmiclogic.deathbreakdown.core.Gear(slot, "minecraft:iron_" + kind, "Iron " + kind, damage, 250, null);
+    }
 }
