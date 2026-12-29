@@ -11,12 +11,20 @@ case "$MC" in
   *) exit 0 ;;
 esac
 case "$LOADER" in forge) TASK=lexforge ;; *) TASK="$LOADER" ;; esac
+# The workflow keeps finished test mods in ./testmod-cache: the site their build plugin comes from is often down.
+CACHE="$(pwd)/testmod-cache"; mkdir -p "$CACHE"
+if ls "$CACHE"/*.jar >/dev/null 2>&1; then echo "test mod from the cache"; cp "$CACHE"/*.jar "$OUT/"; exit 0; fi
 SRC="$(mktemp -d)"
 git -C "$SRC" init -q
 git -C "$SRC" fetch -q --depth 1 https://github.com/headlesshq/mc-runtime-test-mod "$SHA"
 git -C "$SRC" checkout -q FETCH_HEAD
 cd "$SRC/$DIR"
 chmod +x gradlew
-./gradlew "${TASK}ShadowJar" --no-daemon
+for try in 1 2 3 4; do
+  ./gradlew "${TASK}ShadowJar" --no-daemon && break
+  [ "$try" = 4 ] && exit 1
+  echo "test mod build failed (try $try), waiting 60 s"; sleep 60
+done
+cp build/libs/*"-${TASK}-release.jar" "$CACHE/"
 cp build/libs/*"-${TASK}-release.jar" "$OUT/"
 ls -la "$OUT"
