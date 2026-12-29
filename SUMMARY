@@ -1,0 +1,4 @@
+forge-1.12.2: PASS build+server+selftest+client+client-selftest (1.12.2-14.23.5.2864)
+forge-1.16.5: PASS build+server+selftest+client+client-selftest (1.16.5-36.2.42)
+forge-26.4: FAIL build=failure server=skipped client=skipped (26.4-67.0.8)
+neoforge-1.21.1: PASS build+server+selftest+client+client-selftest (21.1.269)

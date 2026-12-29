@@ -1,0 +1,83 @@
+================ last 80 log lines ================
+[23:12:45] [main/ERROR] [minecraft/PropertyManager]: Failed to load properties from file: server.properties
+[23:12:45] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[23:12:45] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:12:45] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:12:45] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:12:45] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:12:45] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:12:45] [main/INFO] [minecraft/SimpleReloadableResourceManager]: Reloading ResourceManager: Default, forge-1.16.5-36.2.42-universal.jar, deathbreakdown-1.5.0+forge-1.16.5.jar
+[23:12:46] [Worker-Main-4/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[23:12:47] [Worker-Main-4/INFO] [minecraft/AdvancementList]: Loaded 927 advancements
+[23:12:47] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.16.5
+[23:12:47] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[23:12:47] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[23:12:47] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[23:12:47] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[23:12:47] [Server thread/INFO] [minecraft/NetworkSystem]: Using epoll channel type
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/forge-server.toml is not correct. Correcting
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringTileEntities was corrected from null to its default, false. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.logCascadingWorldGeneration was corrected from null to its default, true. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fixVanillaCascading was corrected from null to its default, false. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.dimensionUnloadQueueDelay was corrected from null to its default, 0. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.treatEmptyTagsAsAir was corrected from null to its default, false. 
+[23:12:48] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fixAdvancementLoading was corrected from null to its default, true. 
+[23:12:48] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[23:12:52] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[23:12:52] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 0%
+[23:12:53] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 0%
+[23:12:53] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 0%
+[23:12:54] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 0%
+[23:12:54] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 0%
+[23:12:55] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 0%
+[23:12:55] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 3%
+[23:12:56] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 5%
+[23:12:56] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 5%
+[23:12:57] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 9%
+[23:12:57] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 9%
+[23:12:58] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 14%
+[23:12:58] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 17%
+[23:12:59] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 19%
+[23:12:59] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 19%
+[23:13:00] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 23%
+[23:13:00] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 27%
+[23:13:01] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 27%
+[23:13:01] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 32%
+[23:13:02] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 34%
+[23:13:02] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 34%
+[23:13:03] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 42%
+[23:13:03] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 44%
+[23:13:04] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 46%
+[23:13:04] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 46%
+[23:13:05] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 55%
+[23:13:06] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 57%
+[23:13:06] [Worker-Main-6/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 57%
+[23:13:06] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 69%
+[23:13:07] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 74%
+[23:13:07] [Worker-Main-4/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 74%
+[23:13:08] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 89%
+[23:13:08] [Worker-Main-5/INFO] [minecraft/LoggingChunkStatusListener]: Preparing spawn area: 89%
+[23:13:08] [Server thread/INFO] [minecraft/LoggingChunkStatusListener]: Time elapsed: 16026 ms
+[23:13:08] [Server thread/INFO] [minecraft/DedicatedServer]: Done (20.666s)! For help, type "help"
+[23:13:14] [Server thread/INFO] [Death Breakdown/]: Death Breakdown selftest PASS: environment ok (fall); mob + weapon ok; gear ok; chat ok; packet ok; stats ok; history + world save ok; filter ok; hover capped (34 lines); broken config ok; 80 settings ok; nether ok; config ok (window 10s, history 5)
+[23:13:14] [Server thread/INFO] [minecraft/DedicatedServer]: Death Breakdown selftest PASS
+[23:13:22] [Server thread/INFO] [minecraft/DedicatedServer]: Stopping the server
+[23:13:22] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[23:13:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[23:13:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[23:13:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[23:13:22] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:13:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[23:13:22] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:13:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[23:13:22] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:13:23] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:13:23] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:13:23] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+===================================================
+PASS: server started, mods loaded with no errors.

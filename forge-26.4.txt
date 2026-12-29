@@ -1,0 +1,5 @@
+FAIL build=failure server=skipped client=skipped (26.4-67.0.8)
+SelfTest.java:150 cannot find symbol | symbol:   method getDispatcher() | com.mojang.brigadier.CommandDispatcher<CommandSourceStack> cmds = out.getServer().getCommands().getDispatcher();
+RecapCommand.java:52 incompatible types: SuggestionContext cannot be converted to CommandSourceStack |  | net.minecraft.commands.suggestions.SuggestionContext.suggest(causes(c.getSource()), b)))
+--- mod warnings/errors in the logs: 0 ---
+
