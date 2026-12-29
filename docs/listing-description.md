@@ -88,9 +88,9 @@ Change the key in Options → Controls → Key Binds.
 | `/db reload` | Reload the config and show anything that was wrong in it (ops) |
 
 ## 📦 Requirements
-- **Forge:** Minecraft 1.12.2 to 26.3
-- **NeoForge:** Minecraft 1.20.1 to 26.3
-- **Fabric:** Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3, with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) (required). [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) is optional: it adds the Config button.
+- **Forge:** Minecraft 1.12.2 to 26.4.1
+- **NeoForge:** Minecraft 1.20.1 to 26.4.1
+- **Fabric:** Minecraft 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1, with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) (required). [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) is optional: it adds the Config button.
 - **Paper:** get the plugin version here: [Death Breakdown Plugin](https://www.curseforge.com/minecraft/bukkit-plugins/death-breakdown-plugin)
 - Pick the file for your Minecraft version and loader on the Files tab.
 - Install it on the **client** for the recap screen, and on the **server** so the server can record your hits. Singleplayer just works.

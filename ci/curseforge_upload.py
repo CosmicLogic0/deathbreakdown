@@ -47,6 +47,10 @@ MOD_FILES = [
     ('neoforge-26.2', ['NeoForge'], ['26.2'], 25),
     ('forge-26.3', ['Forge'], ['26.3'], 25),
     ('neoforge-26.3', ['NeoForge'], ['26.3'], 25),
+    ('forge-26.4', ['Forge'], ['26.4'], 25),
+    ('neoforge-26.4', ['NeoForge'], ['26.4'], 25),
+    ('forge-26.4.1', ['Forge'], ['26.4.1'], 25),
+    ('neoforge-26.4.1', ['NeoForge'], ['26.4.1'], 25),
     # Fabric (1.2.0+): Fabric API is a Required Dependency on each of these files
     ('fabric-1.16.5', ['Fabric'], ['1.16.5'], 8),
     ('fabric-1.18.2', ['Fabric'], ['1.18.2'], 17),
@@ -57,8 +61,10 @@ MOD_FILES = [
     ('fabric-26.1.2', ['Fabric'], ['26.1.2'], 25),
     ('fabric-26.2', ['Fabric'], ['26.2'], 25),
     ('fabric-26.3', ['Fabric'], ['26.3'], 25),
+    ('fabric-26.4', ['Fabric'], ['26.4'], 25),
+    ('fabric-26.4.1', ['Fabric'], ['26.4.1'], 25),
 ]
-PAPER_VERSIONS = ['1.12.2', '1.16.5', '1.18.2', '1.19.2', '1.20.1', '1.21.1', '1.21.11', '26.1.2', '26.2', '26.3']
+PAPER_VERSIONS = ['1.12.2', '1.16.5', '1.18.2', '1.19.2', '1.20.1', '1.21.1', '1.21.11', '26.1.2', '26.2', '26.3', '26.4', '26.4.1']
 
 
 def get(url):
@@ -166,7 +172,7 @@ def main():
             bk_names = sorted({x[1] for x in bv if x[3] == 'Bukkit' and (x[1].startswith('1.12') or x[1].startswith('1.16'))})
             print('  Bukkit-type tags for 1.12/1.16: ' + ', '.join(bk_names))
             meta = {'changelog': PLUGIN_CHANGELOG, 'changelogType': 'markdown',
-                    'displayName': f'Death Breakdown Plugin {VERSION} (Paper 1.12.2-26.3)', 'gameVersions': ids,
+                    'displayName': f'Death Breakdown Plugin {VERSION} (Paper 1.12.2-26.4.1)', 'gameVersions': ids,
                     'releaseType': 'release',
                     'relations': {'projects': [{'slug': 'logiclib-plugin', 'type': 'requiredDependency'}]}}
             plan.append((host, PLUGIN_ID, ppath, meta, names))

@@ -16,6 +16,6 @@ who or what hit you, the damage type, the damage, how much your armor and enchan
 | `docs/` | CurseForge page text |
 | `art/` | Icons and the script that draws them |
 
-Targets: Minecraft 26.3, 26.2, 26.1, 1.21.11, 1.21.1, 1.20.1, 1.19.2, 1.18.2, 1.16.5, 1.12.2.
+Targets: Minecraft 26.4.1, 26.4, 26.3, 26.2, 26.1, 1.21.11, 1.21.1, 1.20.1, 1.19.2, 1.18.2, 1.16.5, 1.12.2.
 
 MIT license.
