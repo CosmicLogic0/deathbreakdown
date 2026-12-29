@@ -6,23 +6,24 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.5.0'
+VERSION = '1.6.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.5.0 "Only the creepers"
+PLUGIN_CHANGELOG = """## 1.6.0 "What would have helped"
 ### New
-- **Filter your death history by cause:** `/db history creeper` lists only the deaths by creepers. It looks at the killer, the weapon and the kind of damage, so `lava`, `sword`, `explosions` and `players` work too, and press Tab to pick from what killed you.
+- **What would have helped:** the tip under the recap now works out which protection would have made the biggest difference, and how much: "Fire Protection IV would have stopped 4.8❤ more." It uses the game's own numbers for a full set and only counts what your gear didn't already stop.
+- It picks between Fire, Blast and Projectile Protection, Feather Falling, plain Protection, and simply wearing iron armor if you had none on.
+- It's in the book, the chat version and the copied text. The `show-tip` setting turns it off.
 
 ### Improved
-- **Tab complete** now suggests the `/db` commands you can use, instead of player names.
-- The numbers in a filtered list are the same as in the full one, so `/db show 4` always opens the same death.
+- When nothing would have made a real difference (the void, starving, tiny hits), you still get the old tip, like "Lava did 89% of the damage." The copied text has both.
 
 ### Fixed
-- Nothing was broken in 1.4.0 that we know of. The filter is tested on all 12 Paper versions.
+- Nothing was broken in 1.5.0 that we know of. The tip is tested on all 12 Paper versions.
 
-**Requires LogicLib Plugin 0.2.0 or newer.**
+**Requires LogicLib Plugin 0.3.0 or newer.**
 """
 
 # (file, loaders, minecraft versions, java)

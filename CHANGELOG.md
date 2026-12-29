@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0 "What would have helped"
+### New
+- **What would have helped:** the tip under the recap now works out which protection would have made the biggest difference, and how much: "Fire Protection IV would have stopped 4.8❤ more." It uses the game's own numbers for a full set and only counts what your gear didn't already stop.
+- It picks between Fire, Blast and Projectile Protection, Feather Falling, plain Protection, and simply wearing iron armor if you had none on.
+
+### Improved
+- When nothing would have made a real difference (the void, starving, tiny hits), you still get the old tip, like "Lava did 89% of the damage." The copied text has both.
+
+### Fixed
+- Nothing was broken in 1.5.0 that we know of. The tip is tested in a real game on every version.
+
 ## 1.5.0 "Only the creepers"
 ### New
 - **Filter your death history by cause:** `/db history creeper` lists only the deaths by creepers. It looks at the killer, the weapon and the kind of damage, so `lava`, `sword`, `explosions` and `players` work too, and press Tab to pick from what killed you.

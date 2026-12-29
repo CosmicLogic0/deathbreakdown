@@ -329,7 +329,7 @@ public class ConfigScreen extends Screen {
         ty += 10;
         if (c.showDeathMessage && !c.compact) { g.centered(font, cut(SAMPLE.deathMessage, w - 4), x + w / 2, ty, pal.get(Palette.Slot.INFO)); ty += 10; }
         if (c.showSummary) { g.centered(font, cut(RecapText.summary(SAMPLE, c.hearts), w - 4), x + w / 2, ty, pal.get(Palette.Slot.SUMMARY)); ty += 10; }
-        if (c.showTip && !c.compact) { g.centered(font, cut(RecapText.tip(SAMPLE), w - 4), x + w / 2, ty, pal.get(Palette.Slot.TIP)); ty += 10; }
+        if (c.showTip && !c.compact) { g.centered(font, cut(RecapText.tip(SAMPLE, c.hearts), w - 4), x + w / 2, ty, pal.get(Palette.Slot.TIP)); ty += 10; }
         if (c.showDeathCount && !c.compact && h >= 124) { g.centered(font, cut(RecapText.countLine(SAMPLE), w - 4), x + w / 2, ty, pal.get(Palette.Slot.INFO)); ty += 10; }
         if (c.showGear && !c.compact && h >= 114) {
             int gx = x + (w - SAMPLE.gear.size() * 20) / 2;

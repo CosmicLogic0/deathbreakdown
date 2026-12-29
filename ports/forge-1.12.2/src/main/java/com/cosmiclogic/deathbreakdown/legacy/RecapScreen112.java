@@ -107,7 +107,7 @@ public class RecapScreen112 extends GuiScreen {
         ClientSelfTest112.sawRecapScreen = true;
         summary = cfg.showSummary ? wrap(RecapText.summary(recap, hearts), Math.max(200, width - 40)) : new ArrayList<String>();
         if (summary.size() > 2) summary = summary.subList(0, 2);
-        tip = cfg.showTip && !compact ? RecapText.tip(recap) : "";
+        tip = cfg.showTip && !compact ? RecapText.tip(recap, hearts) : "";
         count = cfg.showDeathCount && !compact ? fontRenderer.trimStringToWidth(RecapText.countLine(recap), width - 10) : "";
         legend = new ArrayList<String>();
         final int legendMax = Math.max(120, width - 20);

@@ -197,7 +197,13 @@ public final class SelfTest {
             report.append("nether ok; ");
 
             check(DeathBreakdown.config.windowSeconds >= 1, "config loaded");
-            check(!RecapText.tip(r).isEmpty() || r.hits.size() < 2, "tip");
+            check(!RecapText.fact(r).isEmpty() || r.hits.size() < 2, "tip");
+            // 1.6.0: what would have helped, with this version's own damage names
+            java.util.List<Hit> burnt = new java.util.ArrayList<>();
+            burnt.add(new Hit(1, "Lava", "", Hit.Kind.ENVIRONMENT, "lava", 20, 8, 0, 0, 0, 0, 12, 0, true));
+            String help = RecapText.tip(new Recap("x", "", 1, 10_000, burnt), true);
+            check("Fire Protection IV would have stopped 4.8\u2764 more.".equals(help), "tip for lava: " + help);
+            report.append("tip ok; ");
             report.append("config ok (window ").append(DeathBreakdown.config.windowSeconds).append("s, history ")
                     .append(DeathBreakdown.config.historySize).append(")");
 

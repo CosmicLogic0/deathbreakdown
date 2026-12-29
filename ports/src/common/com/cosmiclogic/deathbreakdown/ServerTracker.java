@@ -152,7 +152,7 @@ public final class ServerTracker {
         Palette p = DeathBreakdown.config.palette();
         MutableComponent hover = Txt.col(DeathBreakdown.NAME, p, Palette.Slot.TITLE, ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD);
         hover.append(Txt.col("\n" + r.deathMessage, p, Palette.Slot.INFO, ChatFormatting.GRAY));
-        String tip = DeathBreakdown.config.showTip ? RecapText.tip(r) : "";
+        String tip = DeathBreakdown.config.showTip ? RecapText.tip(r, DeathBreakdown.config.hearts) : "";
         if (!tip.isEmpty()) hover.append(Txt.col("\n" + tip, p, Palette.Slot.TIP, ChatFormatting.YELLOW));
         String count = DeathBreakdown.config.showDeathCount ? RecapText.countLine(r) : "";
         if (!count.isEmpty()) hover.append(Txt.col("\n" + count, p, Palette.Slot.INFO, ChatFormatting.GRAY));

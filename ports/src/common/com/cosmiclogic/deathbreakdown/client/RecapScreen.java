@@ -134,7 +134,7 @@ public class RecapScreen extends Screen {
         ClientSelfTest.sawRecapScreen = true;
         summary = cfg.showSummary ? Draw.wrap(font, RecapText.summary(recap, hearts), Math.max(200, width - 40)) : new ArrayList<>();
         if (summary.size() > 2) summary = summary.subList(0, 2);
-        tip = cfg.showTip && !compact ? RecapText.tip(recap) : "";
+        tip = cfg.showTip && !compact ? RecapText.tip(recap, hearts) : "";
         count = cfg.showDeathCount && !compact ? RecapText.countLine(recap) : "";
         if (font.width(count) > width - 10) count = font.plainSubstrByWidth(count, width - 10);
         legend = new ArrayList<>();

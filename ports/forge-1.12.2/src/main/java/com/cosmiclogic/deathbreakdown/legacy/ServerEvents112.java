@@ -128,7 +128,7 @@ public class ServerEvents112 {
         Palette p = DeathBreakdown112.config.palette();
         TextComponentString hover = col(DeathBreakdown112.NAME, p, Palette.Slot.TITLE, TextFormatting.GOLD);
         hover.appendSibling(col("\n" + r.deathMessage, p, Palette.Slot.INFO, TextFormatting.GRAY));
-        String tip = DeathBreakdown112.config.showTip ? RecapText.tip(r) : "";
+        String tip = DeathBreakdown112.config.showTip ? RecapText.tip(r, DeathBreakdown112.config.hearts) : "";
         if (!tip.isEmpty()) hover.appendSibling(col("\n" + tip, p, Palette.Slot.TIP, TextFormatting.YELLOW));
         String count = DeathBreakdown112.config.showDeathCount ? RecapText.countLine(r) : "";
         if (!count.isEmpty()) hover.appendSibling(col("\n" + count, p, Palette.Slot.INFO, TextFormatting.GRAY));
