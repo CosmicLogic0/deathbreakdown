@@ -51,7 +51,7 @@ public class RecapScreen extends Screen {
     private int[] widths;
     private int tableX, tableW, visibleRows, scroll, top, legendY;
     private List<String> summary, legend;
-    private String tip;
+    private String tip, count;
     private final List<Gear> gear;
     private final List<ItemStack> gearIcons = new ArrayList<>();
     private int gearY;
@@ -122,11 +122,13 @@ public class RecapScreen extends Screen {
         summary = cfg.showSummary ? Draw.wrap(font, RecapText.summary(recap, hearts), Math.max(200, width - 40)) : new ArrayList<>();
         if (summary.size() > 2) summary = summary.subList(0, 2);
         tip = cfg.showTip && !compact ? RecapText.tip(recap) : "";
+        count = cfg.showDeathCount && !compact ? RecapText.countLine(recap) : "";
+        if (font.width(count) > width - 10) count = font.plainSubstrByWidth(count, width - 10);
         legend = new ArrayList<>();
         int legendMax = Math.max(120, width - 20);
         if (cfg.showLegend && !compact) for (String l : RecapText.legendLines(font::width, legendMax)) legend.addAll(Draw.wrap(font, l, legendMax));
         int y0 = headerBottom();
-        gearY = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + 1;
+        gearY = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + (count.isEmpty() ? 0 : 10) + 1;
         top = gearY + (gear.isEmpty() ? 0 : GEAR_H) + 7;
 
         widths = new int[cols.size()];
@@ -217,6 +219,10 @@ public class RecapScreen extends Screen {
         int y0 = headerBottom();
         for (int i = 0; i < summary.size(); i++) g.centered(font, summary.get(i), width / 2, y0 + i * 10, pal.get(Palette.Slot.SUMMARY));
         if (!tip.isEmpty()) g.centered(font, tip, width / 2, y0 + summary.size() * 10, pal.get(Palette.Slot.TIP));
+        if (!count.isEmpty()) {
+            g.centered(font, count, width / 2, gearY - 11, pal.get(Palette.Slot.INFO));
+            ClientSelfTest.countDrawn++;
+        }
 
         int gearHovered = drawGear(g, mx, my);
         int y = top;

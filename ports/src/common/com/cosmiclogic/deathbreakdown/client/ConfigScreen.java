@@ -330,6 +330,7 @@ public class ConfigScreen extends Screen {
         if (c.showDeathMessage && !c.compact) { g.centered(font, cut(SAMPLE.deathMessage, w - 4), x + w / 2, ty, pal.get(Palette.Slot.INFO)); ty += 10; }
         if (c.showSummary) { g.centered(font, cut(RecapText.summary(SAMPLE, c.hearts), w - 4), x + w / 2, ty, pal.get(Palette.Slot.SUMMARY)); ty += 10; }
         if (c.showTip && !c.compact) { g.centered(font, cut(RecapText.tip(SAMPLE), w - 4), x + w / 2, ty, pal.get(Palette.Slot.TIP)); ty += 10; }
+        if (c.showDeathCount && !c.compact && h >= 124) { g.centered(font, cut(RecapText.countLine(SAMPLE), w - 4), x + w / 2, ty, pal.get(Palette.Slot.INFO)); ty += 10; }
         if (c.showGear && !c.compact && h >= 114) {
             int gx = x + (w - SAMPLE.gear.size() * 20) / 2;
             for (Gear it : SAMPLE.gear) {
@@ -390,6 +391,12 @@ public class ConfigScreen extends Screen {
             new Hit(2500, "Skeleton", "Bow", Hit.Kind.PROJECTILE, "arrow", 4, 1.5F, 0.4F, 0, 0, 0, 2.1F, 14.9F, false),
             new Hit(4000, "Zombie", "Iron Sword", Hit.Kind.MOB, "mob", 9, 3.2F, 1.1F, 0, 0, 0, 14.9F, 0, true)),
             Arrays.asList(gear(Gear.Slot.HEAD, "helmet", 40), gear(Gear.Slot.CHEST, "chestplate", 150), gear(Gear.Slot.MAINHAND, "sword", 230)));
+
+    static {
+        SAMPLE.deathNumber = 12;
+        SAMPLE.sessionDeaths = 3;
+        SAMPLE.killerDeaths = 5;
+    }
 
     private static Gear gear(Gear.Slot slot, String kind, int damage) {
         return new Gear(slot, "minecraft:iron_" + kind, "Iron " + kind, damage, 250, null);

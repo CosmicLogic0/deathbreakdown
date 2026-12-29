@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0 "Keeping count"
+### New
+- **Death stats:** `/db stats` shows your total deaths, your deaths since you joined, and your top 5 killers with how often each one got you.
+- **Death count in the recap:** "Death number 12, 3 since you joined. Zombie killed you 5 times." It's in the recap screen, the chat hover and the copied text.
+- The numbers are saved in the world folder next to the death history, so they're still there after a restart. Your saved deaths from before 1.4.0 are counted too (up to the number your history keeps).
+- **Death count** setting on the Recap screen page (`showDeathCount`), on by default.
+
+### Improved
+- Compact mode hides the death count, like the tip and the gear.
+- Works together with 1.2.0 and 1.3.0 on the other side: they just don't show the count.
+
+### Fixed
+- Nothing was broken in 1.3.0 that we know of. The stats are tested in a real game on every version.
+
 ## 1.3.0 "What you had on"
 ### New
 - **Your gear in the recap:** the armor you wore and what you held in both hands when you died, as a row of icons above the table with a durability bar. Hover an icon for its name, enchantments and uses left.

@@ -35,6 +35,7 @@ public final class DeathBreakdown {
     public static Platform platform;
     public static volatile RecapConfig config = new RecapConfig();
     public static final HitLog HITS = new HitLog(10_000L);
+    public static final com.cosmiclogic.deathbreakdown.core.DeathStats STATS = new com.cosmiclogic.deathbreakdown.core.DeathStats();
 
     private DeathBreakdown() {}
 

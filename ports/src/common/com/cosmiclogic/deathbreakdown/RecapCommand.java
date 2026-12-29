@@ -25,6 +25,7 @@ import java.util.function.Predicate;
  * /deathbreakdown (alias /db), for everyone:
  *   (nothing)       your last recap again        history          your last few deaths, click one to open it
  *   show <n>        open one from the history    copy             copy your last recap as text
+ *   stats           how often you died, and the top killers
  *   help            what all this does
  * For ops: player <name> (someone else's last recap, level 2), reload (level 2), selftest (CI, level 4).
  */
@@ -48,6 +49,7 @@ public final class RecapCommand {
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 //#endif
+                .then(Commands.literal("stats").executes(c -> stats(c.getSource())))
                 .then(Commands.literal("copy").executes(c -> copy(c.getSource())))
                 .then(Commands.literal("player").requires(needs(2)).then(Commands.argument("target", EntityArgument.player())
                         .executes(c -> other(c.getSource(), EntityArgument.getPlayer(c, "target")))))
@@ -141,6 +143,15 @@ public final class RecapCommand {
         return h.size();
     }
 
+    private static int stats(CommandSourceStack s) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        com.cosmiclogic.deathbreakdown.core.DeathStats.Counts c = DeathBreakdown.STATS.of(p.getUUID());
+        send(s, Txt.lit("Your deaths").withStyle(ChatFormatting.GOLD));
+        for (String l : c.lines()) send(s, Txt.lit(l).withStyle(ChatFormatting.GRAY));
+        return 1;
+    }
+
     private static int copy(CommandSourceStack s) {
         ServerPlayer p = player(s);
         if (p == null) return 0;
@@ -187,6 +198,7 @@ public final class RecapCommand {
         line(s, "/deathbreakdown", "or /db: your last death recap again (with the mod: press K)");
         line(s, "/db history", "your last " + DeathBreakdown.config.historySize + " deaths, click one to open it");
         line(s, "/db show <number>", "open one from the history (1 = newest)");
+        line(s, "/db stats", "how often you died, and what killed you the most");
         line(s, "/db copy", "copy your last recap as text");
         if (op) {
             line(s, "/db player <name>", "see another player's last recap");

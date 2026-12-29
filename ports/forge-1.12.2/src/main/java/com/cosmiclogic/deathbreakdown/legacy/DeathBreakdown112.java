@@ -26,7 +26,7 @@ import java.io.File;
  * Death Breakdown for Forge 1.12.2. Players without the mod can join (acceptableRemoteVersions = "*"):
  * they get the chat recap; players with it get the recap screen.
  */
-@Mod(modid = DeathBreakdown112.MOD_ID, name = DeathBreakdown112.NAME, version = "1.3.0",
+@Mod(modid = DeathBreakdown112.MOD_ID, name = DeathBreakdown112.NAME, version = "1.4.0",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         guiFactory = "com.cosmiclogic.deathbreakdown.legacy.GuiFactory112")
 public class DeathBreakdown112 {
@@ -34,6 +34,7 @@ public class DeathBreakdown112 {
     public static final String NAME = "Death Breakdown";
     public static final Logger LOG = LogManager.getLogger(NAME);
     public static final HitLog HITS = new HitLog(10_000L);
+    public static final com.cosmiclogic.deathbreakdown.core.DeathStats STATS = new com.cosmiclogic.deathbreakdown.core.DeathStats();
     public static volatile RecapConfig config = new RecapConfig();
     static SimpleNetworkWrapper NET;
     private static File configFile;

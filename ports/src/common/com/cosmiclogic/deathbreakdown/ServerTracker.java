@@ -2,6 +2,7 @@ package com.cosmiclogic.deathbreakdown;
 
 import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DamageMath;
+import com.cosmiclogic.deathbreakdown.core.DeathStats;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
@@ -82,6 +83,7 @@ public final class ServerTracker {
         Hit fallback = new Hit(now, sourceName(src), weapon(src), kind(src), typeId(src), 0, 0, 0, 0, 0, 0, 0, 0, false);
         String msg = p.getCombatTracker().getDeathMessage().getString();
         Recap r = DeathBreakdown.HITS.onDeath(p.getUUID(), p.getName().getString(), msg, now, fallback, GearReader.read(p));
+        DeathBreakdown.STATS.onDeath(p.getUUID(), r); // before sending: the recap says which death this was
         send(p, r, true);
         saveHistory(p);
     }
@@ -102,20 +104,24 @@ public final class ServerTracker {
     }
 
     public static void onLogin(ServerPlayer p) {
-        if (!DeathBreakdown.config.saveHistory) return;
-        File dir = storeDir(p);
-        if (dir != null) DeathBreakdown.HITS.restore(p.getUUID(), RecapStore.load(dir, p.getUUID()));
+        File dir = DeathBreakdown.config.saveHistory ? storeDir(p) : null;
+        List<Recap> saved = dir == null ? new java.util.ArrayList<>() : RecapStore.load(dir, p.getUUID());
+        DeathBreakdown.HITS.restore(p.getUUID(), saved);
+        DeathBreakdown.STATS.join(p.getUUID(), dir, saved);
     }
 
     public static void onLogout(ServerPlayer p) {
         DeathBreakdown.HITS.forget(p.getUUID());
+        DeathBreakdown.STATS.forget(p.getUUID()); // read again from the world folder next time
     }
 
     /** Keeps the player's recent recaps in the world folder (deathbreakdown/<uuid>.txt) so they survive restarts. */
     static void saveHistory(ServerPlayer p) {
         if (!DeathBreakdown.config.saveHistory) return;
         File dir = storeDir(p);
-        if (dir != null && !RecapStore.save(dir, p.getUUID(), DeathBreakdown.HITS.history(p.getUUID()))) {
+        if (dir == null) return;
+        boolean stats = DeathStats.save(dir, p.getUUID(), DeathBreakdown.STATS.snapshot(p.getUUID()));
+        if (!RecapStore.save(dir, p.getUUID(), DeathBreakdown.HITS.history(p.getUUID())) || !stats) {
             DeathBreakdown.LOG.warn("Couldn't save death history to {}", dir);
         }
     }
@@ -148,6 +154,8 @@ public final class ServerTracker {
         hover.append(Txt.col("\n" + r.deathMessage, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         String tip = DeathBreakdown.config.showTip ? RecapText.tip(r) : "";
         if (!tip.isEmpty()) hover.append(Txt.col("\n" + tip, p, Palette.Slot.TIP, ChatFormatting.YELLOW));
+        String count = DeathBreakdown.config.showDeathCount ? RecapText.countLine(r) : "";
+        if (!count.isEmpty()) hover.append(Txt.col("\n" + count, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         String gear = DeathBreakdown.config.showGear ? RecapText.gearLine(r) : "";
         if (!gear.isEmpty()) hover.append(Txt.col("\n" + gear, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         boolean header = true;

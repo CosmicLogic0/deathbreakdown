@@ -26,7 +26,7 @@ public final class ClientSelfTest {
     public static java.util.function.Supplier<String> loaderCheck = () -> null;
 
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
-    static volatile int soundsPlayed, gearDrawn;
+    static volatile int soundsPlayed, gearDrawn, countDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
     private static ConfigScreen cs;
     private static final java.util.List<String> settingsFail = new java.util.ArrayList<>();
@@ -157,9 +157,9 @@ public final class ClientSelfTest {
             boolean extraOk = extra == null || extra.startsWith("ok");
             String missing = (extraOk ? "" : " loader-check(" + extra + ")") + (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open")
-                    + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
+                    + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countOk() ? "" : " death-count(" + countDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
-            finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear, reopened, help reply, "
+            finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
                     + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
@@ -287,6 +287,12 @@ public final class ClientSelfTest {
             torch |= icon && g.id.equals("minecraft:torch") && g.slot == com.cosmiclogic.deathbreakdown.core.Gear.Slot.OFFHAND;
         }
         return helmet && torch;
+    }
+
+    /** The recap from the server says which death this was, and the line was drawn. */
+    private static boolean countOk() {
+        com.cosmiclogic.deathbreakdown.core.Recap r = ClientRecap.last();
+        return r != null && r.deathNumber >= 1 && r.sessionDeaths == 1 && countDrawn > 0;
     }
 
     private static void hit(ServerPlayer sp, int i, float amount) {

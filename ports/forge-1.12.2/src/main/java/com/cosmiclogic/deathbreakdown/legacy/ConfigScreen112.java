@@ -285,6 +285,7 @@ public class ConfigScreen112 extends GuiScreen {
         if (c.showDeathMessage && !c.compact) { drawCenteredString(fontRenderer, fontRenderer.trimStringToWidth(SAMPLE.deathMessage, w - 4), x + w / 2, ty, pal.get(Palette.Slot.INFO)); ty += 10; }
         if (c.showSummary) { drawCenteredString(fontRenderer, fontRenderer.trimStringToWidth(RecapText.summary(SAMPLE, c.hearts), w - 4), x + w / 2, ty, pal.get(Palette.Slot.SUMMARY)); ty += 10; }
         if (c.showTip && !c.compact) { drawCenteredString(fontRenderer, fontRenderer.trimStringToWidth(RecapText.tip(SAMPLE), w - 4), x + w / 2, ty, pal.get(Palette.Slot.TIP)); ty += 10; }
+        if (c.showDeathCount && !c.compact && h >= 124) { drawCenteredString(fontRenderer, fontRenderer.trimStringToWidth(RecapText.countLine(SAMPLE), w - 4), x + w / 2, ty, pal.get(Palette.Slot.INFO)); ty += 10; }
         if (c.showGear && !c.compact && h >= 114) {
             int gx = x + (w - SAMPLE.gear.size() * 20) / 2;
             for (com.cosmiclogic.deathbreakdown.core.Gear it : SAMPLE.gear) {
@@ -330,6 +331,12 @@ public class ConfigScreen112 extends GuiScreen {
             new Hit(4000, "Zombie", "Iron Sword", Hit.Kind.MOB, "mob", 9, 3.2F, 1.1F, 0, 0, 0, 14.9F, 0, true)),
             Arrays.asList(gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot.HEAD, "helmet", 40), gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot.CHEST, "chestplate", 150),
                     gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot.MAINHAND, "sword", 230)));
+
+    static {
+        SAMPLE.deathNumber = 12;
+        SAMPLE.sessionDeaths = 3;
+        SAMPLE.killerDeaths = 5;
+    }
 
     private static com.cosmiclogic.deathbreakdown.core.Gear gear(com.cosmiclogic.deathbreakdown.core.Gear.Slot slot, String kind, int damage) {
         return new com.cosmiclogic.deathbreakdown.core.Gear(slot, "minecraft:iron_" + kind, "Iron " + kind, damage, 250, null);

@@ -132,6 +132,16 @@ public final class SelfTest {
             List<Recap> loaded = RecapStore.load(dir, tmp);
             check(loaded.size() == 3 && "death 2".equals(loaded.get(0).deathMessage), "history loaded back");
             check(RecapStore.fileFor(dir, tmp).delete(), "test file removed");
+            // 1.4.0: death stats, saved next to the history
+            com.cosmiclogic.deathbreakdown.core.DeathStats st = new com.cosmiclogic.deathbreakdown.core.DeathStats();
+            st.join(tmp, dir, h); // no stats file yet: starts from the saved recaps
+            st.onDeath(tmp, r);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.save(dir, tmp, st.snapshot(tmp)), "stats saved");
+            st.join(tmp, dir, null);
+            check(st.of(tmp).total == 4 && st.of(tmp).session == 0 && st.of(tmp).by("Lava") == 3, "stats loaded back: " + st.of(tmp).lines());
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "stats file removed");
+            check(ServerTracker.hover(r, true).getString().contains("Death number 4, 1 since you joined.") == DeathBreakdown.config.showDeathCount, "death count in the hover");
+            report.append("stats ok; ");
             report.append("history + world save ok; ");
 
             List<Hit> many = new java.util.ArrayList<>();

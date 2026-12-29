@@ -22,7 +22,7 @@ public final class ClientSelfTest112 {
     private static String savedText;
     private static boolean started, done, reopened, hurt, holding;
     private static int tries;
-    static volatile int gearDrawn;
+    static volatile int gearDrawn, countDrawn;
     private static long startAt, hurtAt, lastLog;
 
     /** Invisible, doesn't pause: keeps the client test from ending before this test is done. */
@@ -111,7 +111,7 @@ public final class ClientSelfTest112 {
         if (reopened) {
             String missing = (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen")
-                    + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
+                    + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countDrawn > 0 && ClientRecap112.last() != null && ClientRecap112.last().deathNumber >= 1 ? "" : " death-count(" + countDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
                     + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "

@@ -29,7 +29,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history|show <n>|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history|stats|show <n>|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -37,8 +37,8 @@ public class RecapCommand112 extends CommandBase {
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, net.minecraft.util.math.BlockPos pos) {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, sender.canUseCommand(2, getName())
-                    ? new String[]{"help", "history", "show", "copy", "player", "reload"}
-                    : new String[]{"help", "history", "show", "copy"});
+                    ? new String[]{"help", "history", "stats", "show", "copy", "player", "reload"}
+                    : new String[]{"help", "history", "stats", "show", "copy"});
         }
         if (args.length == 2 && args[0].equals("player")) return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         return Collections.emptyList();
@@ -80,6 +80,11 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         EntityPlayerMP p = (EntityPlayerMP) sender.getCommandSenderEntity();
+        if (sub.equals("stats")) {
+            say(p, "Your deaths", net.minecraft.util.text.TextFormatting.GOLD);
+            for (String l : DeathBreakdown112.STATS.of(p.getUniqueID()).lines()) say(p, l, net.minecraft.util.text.TextFormatting.GRAY);
+            return;
+        }
         List<Recap> h = DeathBreakdown112.HITS.history(p.getUniqueID());
         if (h.isEmpty()) {
             p.sendMessage(new TextComponentString("No death recap yet. It appears here after you die (/deathbreakdown help)."));
@@ -121,6 +126,7 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/deathbreakdown (or /db) - your last death recap (with the mod: press K)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db history - your last " + DeathBreakdown112.config.historySize + " deaths, click one to open it", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db show <number> - open one from the history (1 = newest)", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db stats - how often you died, and what killed you the most", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
         if (op) {
             say(s, "/db player <name> - another player's last recap", net.minecraft.util.text.TextFormatting.GRAY);
@@ -191,6 +197,15 @@ public class RecapCommand112 extends CommandBase {
             check(com.cosmiclogic.deathbreakdown.core.RecapStore.save(dir, tmp, h), "history saved in " + dir);
             check(com.cosmiclogic.deathbreakdown.core.RecapStore.load(dir, tmp).size() == 3, "history loaded back");
             check(com.cosmiclogic.deathbreakdown.core.RecapStore.fileFor(dir, tmp).delete(), "test file removed");
+            com.cosmiclogic.deathbreakdown.core.DeathStats st = new com.cosmiclogic.deathbreakdown.core.DeathStats();
+            st.join(tmp, dir, h);
+            st.onDeath(tmp, r);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.save(dir, tmp, st.snapshot(tmp)), "stats saved");
+            st.join(tmp, dir, null);
+            check(st.of(tmp).total == 4 && st.of(tmp).session == 0 && st.of(tmp).by("Lava") == 3, "stats loaded back: " + st.of(tmp).lines());
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "stats file removed");
+            check(ServerEvents112.hover(r, true).getUnformattedText().contains("Death number 4, 1 since you joined.") == DeathBreakdown112.config.showDeathCount, "death count in the hover");
+            report.append("stats ok; ");
             report.append("history + world save ok; ");
 
             List<Hit> many = new java.util.ArrayList<Hit>();
