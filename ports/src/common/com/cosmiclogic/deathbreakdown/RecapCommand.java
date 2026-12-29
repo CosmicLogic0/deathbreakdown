@@ -1,5 +1,6 @@
 package com.cosmiclogic.deathbreakdown;
 
+import com.cosmiclogic.deathbreakdown.core.DeathFilter;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
 import com.mojang.brigadier.CommandDispatcher;
@@ -14,8 +15,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 //#if MC >= 26.4
 import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 //#else
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 //#endif
 
 import java.util.List;
@@ -24,6 +27,7 @@ import java.util.function.Predicate;
 /**
  * /deathbreakdown (alias /db), for everyone:
  *   (nothing)       your last recap again        history          your last few deaths, click one to open it
+ *   history <cause> only the deaths by that cause, like creeper
  *   show <n>        open one from the history    copy             copy your last recap as text
  *   stats           how often you died, and the top killers
  *   help            what all this does
@@ -41,11 +45,19 @@ public final class RecapCommand {
         return Commands.literal(name)
                 .executes(c -> show(c.getSource(), 1))
                 .then(Commands.literal("help").executes(c -> help(c.getSource())))
-                .then(Commands.literal("history").executes(c -> history(c.getSource())))
                 //#if MC >= 26.4
+                .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
+                        .then(Commands.argument("cause", StringArgument.greedyString())
+                                .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->
+                                        net.minecraft.commands.suggestions.SuggestionContext.suggest(causes(c.getSource()), b)))
+                                .executes(c -> history(c.getSource(), StringArgument.getString(c, "cause")))))
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgument.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 //#else
+                .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
+                        .then(Commands.argument("cause", StringArgumentType.greedyString())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(causes(c.getSource()), b))
+                                .executes(c -> history(c.getSource(), StringArgumentType.getString(c, "cause")))))
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 //#endif
@@ -125,7 +137,14 @@ public final class RecapCommand {
         return 1;
     }
 
-    private static int history(CommandSourceStack s) {
+    /** What killed this player in the saved history, for tab complete. */
+    private static List<String> causes(CommandSourceStack s) {
+        Entity e = s == null ? null : s.getEntity();
+        return e == null ? new java.util.ArrayList<>() : DeathFilter.causes(DeathBreakdown.HITS.history(e.getUUID()));
+    }
+
+    /** {@code cause} "" = all of them. The numbers stay those of the whole history, so /db show opens the right one. */
+    private static int history(CommandSourceStack s, String cause) {
         ServerPlayer p = player(s);
         if (p == null) return 0;
         List<Recap> h = DeathBreakdown.HITS.history(p.getUUID());
@@ -134,13 +153,19 @@ public final class RecapCommand {
             return 0;
         }
         long now = System.currentTimeMillis();
-        send(s, Txt.lit("Your last " + h.size() + (h.size() == 1 ? " death" : " deaths") + " (click to open):").withStyle(ChatFormatting.GOLD));
-        for (int i = 0; i < h.size(); i++) {
+        List<Integer> shown = DeathFilter.newestFirst(h, cause);
+        String title = DeathFilter.title(shown.size(), h.size(), cause);
+        if (shown.isEmpty()) {
+            send(s, Txt.lit(title + ".").withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        send(s, Txt.lit(title + " (click to open):").withStyle(ChatFormatting.GOLD));
+        for (int i : shown) {
             Recap r = h.get(h.size() - 1 - i);
             String line = (i + 1) + ". " + RecapText.ago(r.timeMs, now) + ": " + RecapText.summary(r, DeathBreakdown.config.hearts);
             send(s, Txt.hoverClick(line, RecapText.WHITE, Txt.lit("Open this recap"), "/deathbreakdown show " + (i + 1)));
         }
-        return h.size();
+        return shown.size();
     }
 
     private static int stats(CommandSourceStack s) {
@@ -197,6 +222,7 @@ public final class RecapCommand {
         send(s, Txt.lit(DeathBreakdown.NAME + ": see exactly what killed you.").withStyle(ChatFormatting.GOLD));
         line(s, "/deathbreakdown", "or /db: your last death recap again (with the mod: press K)");
         line(s, "/db history", "your last " + DeathBreakdown.config.historySize + " deaths, click one to open it");
+        line(s, "/db history <cause>", "only those deaths, like /db history creeper");
         line(s, "/db show <number>", "open one from the history (1 = newest)");
         line(s, "/db stats", "how often you died, and what killed you the most");
         line(s, "/db copy", "copy your last recap as text");

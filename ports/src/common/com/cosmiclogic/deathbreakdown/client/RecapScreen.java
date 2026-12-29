@@ -3,6 +3,7 @@ package com.cosmiclogic.deathbreakdown.client;
 import com.cosmiclogic.deathbreakdown.DeathBreakdown;
 import com.cosmiclogic.deathbreakdown.GearReader;
 import com.cosmiclogic.deathbreakdown.Txt;
+import com.cosmiclogic.deathbreakdown.core.DeathFilter;
 import com.cosmiclogic.deathbreakdown.core.Gear;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Palette;
@@ -31,7 +32,8 @@ import java.util.List;
 /**
  * The recap: one row per hit, oldest at the top, final blow highlighted at the bottom, totals underneath.
  * Above the table: the armor and items you had on (hover for enchantments and durability).
- * Hover a row for every detail. Scroll if there are more rows than fit. &lt; and &gt; browse your last few deaths;
+ * Hover a row for every detail. Scroll if there are more rows than fit. &lt; and &gt; browse your last few deaths,
+ * the button next to them shows only the deaths by one killer;
  * Copy puts the recap on the clipboard as text; Settings opens the options.
  */
 public class RecapScreen extends Screen {
@@ -40,6 +42,9 @@ public class RecapScreen extends Screen {
     private static final String SKULL = "☠ ";
 
     private final Screen parent;
+    private final List<Recap> all;
+    /** Only the deaths by this killer (1.5.0); null = all of them. */
+    private final String cause;
     private final List<Recap> history;
     private final int index; // into history, newest = size - 1
     private final Recap recap;
@@ -60,9 +65,17 @@ public class RecapScreen extends Screen {
     private long copiedAt;
 
     public RecapScreen(Screen parent, List<Recap> history, int index) {
+        this(parent, history, null, index);
+    }
+
+    /** {@code index} counts within the deaths by {@code cause}. */
+    RecapScreen(Screen parent, List<Recap> all, String cause, int index) {
         super(Txt.lit(DeathBreakdown.NAME));
         this.parent = parent;
-        this.history = history;
+        this.all = all;
+        List<Recap> some = DeathFilter.by(all, cause);
+        this.cause = some.isEmpty() ? null : cause;
+        this.history = some.isEmpty() ? all : some;
         this.index = Math.max(0, Math.min(history.size() - 1, index));
         this.recap = history.get(this.index);
         RecapConfig c = DeathBreakdown.config;
@@ -166,11 +179,29 @@ public class RecapScreen extends Screen {
             if (index > 0) add(ClientRecap.button("<", 6, 4, 20, 20, () -> go(index - 1)));
             if (index < history.size() - 1) add(ClientRecap.button(">", width - 26, 4, 20, 20, () -> go(index + 1)));
         }
+        if (DeathFilter.causes(all).size() > 1) {
+            int fw = Math.max(50, Math.min(120, width / 2 - 80));
+            String label = cause == null ? "All deaths" : "Only: " + cause;
+            if (font.width(label) > fw - 8) label = font.plainSubstrByWidth(label, fw - 8 - font.width("...")) + "...";
+            add(ClientRecap.button(label, 28, 4, fw, 20, this::nextFilter));
+        }
     }
 
     private void go(int i) {
-        ClientRecap.setScreen(minecraft, new RecapScreen(parent, history, i));
+        ClientRecap.setScreen(minecraft, new RecapScreen(parent, all, cause, i));
     }
+
+    /** All deaths, then only those by each killer in turn, then all again (still showing the same death). */
+    void nextFilter() {
+        String next = DeathFilter.next(all, cause);
+        int at = next == null ? all.indexOf(recap) : all.size() - 1; // the newest one by that killer
+        ClientRecap.setScreen(minecraft, new RecapScreen(parent, all, next, at));
+    }
+
+    /** "Creeper 2" = only creepers, 2 deaths (for the client selftest). */
+    String filterState() { return (cause == null ? "all" : cause) + " " + history.size(); }
+
+    private boolean showWhich() { return history.size() > 1 || cause != null; }
 
     private void copy() {
         ClientRecap.copyToClipboard(RecapText.plainText(recap, hearts));
@@ -201,7 +232,7 @@ public class RecapScreen extends Screen {
     /** Where the summary starts: under the title, the "Death n of m" line and the death message (when shown). */
     private int headerBottom() {
         int y = 20;
-        if (history.size() > 1) y += 10;
+        if (showWhich()) y += 10;
         if (showMessage()) y += 10;
         return y + 2;
     }
@@ -209,8 +240,9 @@ public class RecapScreen extends Screen {
     private void draw(Draw g, int mx, int my) {
         g.centered(font, title.getString(), width / 2, 8, pal.get(Palette.Slot.TITLE));
         int hy = 20;
-        if (history.size() > 1) {
-            String which = "Death " + (history.size() - index) + " of " + history.size() + " · "
+        if (showWhich()) {
+            if (cause != null) ClientSelfTest.filterDrawn++;
+            String which = "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " · "
                     + RecapText.ago(recap.timeMs, System.currentTimeMillis());
             g.centered(font, which, width / 2, hy, pal.get(Palette.Slot.MUTED));
             hy += 10;

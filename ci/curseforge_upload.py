@@ -6,23 +6,21 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.4.0'
+VERSION = '1.5.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.4.0 "Keeping count"
+PLUGIN_CHANGELOG = """## 1.5.0 "Only the creepers"
 ### New
-- **Death stats:** `/db stats` shows your total deaths, your deaths since you joined, and your top 5 killers with how often each one got you.
-- **Death count in the recap:** "Death number 12, 3 since you joined. Zombie killed you 5 times." It's in the book, the `[details]` hover and the copied text.
-- The numbers are saved in plugins/DeathBreakdown/history, so they survive restarts. Saved deaths from before 1.4.0 are counted too (up to the number your history keeps).
-- New setting **Line: Death count** in `/db settings`, and `show.death-count` in config.yml. On by default.
+- **Filter your death history by cause:** `/db history creeper` lists only the deaths by creepers. It looks at the killer, the weapon and the kind of damage, so `lava`, `sword`, `explosions` and `players` work too, and press Tab to pick from what killed you.
 
 ### Improved
-- Old config.yml files keep working. Without the new line, the death count is shown.
+- **Tab complete** now suggests the `/db` commands you can use, instead of player names.
+- The numbers in a filtered list are the same as in the full one, so `/db show 4` always opens the same death.
 
 ### Fixed
-- Nothing was broken in 1.3.0 that we know of. The stats are tested on all 12 Paper versions.
+- Nothing was broken in 1.4.0 that we know of. The filter is tested on all 12 Paper versions.
 
 **Requires LogicLib Plugin 0.2.0 or newer.**
 """

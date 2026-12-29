@@ -1,5 +1,6 @@
 package com.cosmiclogic.deathbreakdown.legacy;
 
+import com.cosmiclogic.deathbreakdown.core.DeathFilter;
 import com.cosmiclogic.deathbreakdown.core.Gear;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Palette;
@@ -26,10 +27,13 @@ import java.util.List;
 public class RecapScreen112 extends GuiScreen {
     private static final int PAD = 8;
     private final int ROW_H;
-    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4;
+    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5;
     private static final String SKULL = "☠ ";
 
     private final GuiScreen parent;
+    private final List<Recap> all;
+    /** Only the deaths by this killer (1.5.0); null = all of them. */
+    private final String cause;
     private final List<Recap> history;
     private final int index;
     private final Recap recap;
@@ -50,8 +54,16 @@ public class RecapScreen112 extends GuiScreen {
     private long copiedAt;
 
     public RecapScreen112(GuiScreen parent, List<Recap> history, int index) {
+        this(parent, history, null, index);
+    }
+
+    /** {@code index} counts within the deaths by {@code cause}. */
+    RecapScreen112(GuiScreen parent, List<Recap> all, String cause, int index) {
         this.parent = parent;
-        this.history = history;
+        this.all = all;
+        List<Recap> some = DeathFilter.by(all, cause);
+        this.cause = some.isEmpty() ? null : cause;
+        this.history = some.isEmpty() ? all : some;
         this.index = Math.max(0, Math.min(history.size() - 1, index));
         this.recap = history.get(this.index);
         RecapConfig c = DeathBreakdown112.config;
@@ -67,9 +79,21 @@ public class RecapScreen112 extends GuiScreen {
 
     private boolean showMessage() { return cfg.showDeathMessage && !compact; }
 
+    private boolean showWhich() { return history.size() > 1 || cause != null; }
+
+    /** All deaths, then only those by each killer in turn, then all again (still showing the same death). */
+    void nextFilter() {
+        String next = DeathFilter.next(all, cause);
+        int at = next == null ? all.indexOf(recap) : all.size() - 1; // the newest one by that killer
+        mc.displayGuiScreen(new RecapScreen112(parent, all, next, at));
+    }
+
+    /** "Creeper 2" = only creepers, 2 deaths (for the client selftest). */
+    String filterState() { return (cause == null ? "all" : cause) + " " + history.size(); }
+
     private int headerBottom() {
         int y = 20;
-        if (history.size() > 1) y += 10;
+        if (showWhich()) y += 10;
         if (showMessage()) y += 10;
         return y + 2;
     }
@@ -127,6 +151,12 @@ public class RecapScreen112 extends GuiScreen {
             if (index > 0) buttonList.add(new GuiButton(PREV, 6, 4, 20, 20, "<"));
             if (index < history.size() - 1) buttonList.add(new GuiButton(NEXT, width - 26, 4, 20, 20, ">"));
         }
+        if (DeathFilter.causes(all).size() > 1) {
+            int fw = Math.max(50, Math.min(120, width / 2 - 80));
+            String label = cause == null ? "All deaths" : "Only: " + cause;
+            if (fontRenderer.getStringWidth(label) > fw - 8) label = fontRenderer.trimStringToWidth(label, fw - 8 - fontRenderer.getStringWidth("...")) + "...";
+            buttonList.add(new GuiButton(FILTER, 28, 4, fw, 20, label));
+        }
     }
 
     private String total(Col c) {
@@ -153,8 +183,9 @@ public class RecapScreen112 extends GuiScreen {
         drawDefaultBackground();
         drawCenteredString(fontRenderer, DeathBreakdown112.NAME, width / 2, 8, pal.get(Palette.Slot.TITLE));
         int hy = 20;
-        if (history.size() > 1) {
-            drawCenteredString(fontRenderer, "Death " + (history.size() - index) + " of " + history.size() + " - "
+        if (showWhich()) {
+            if (cause != null) ClientSelfTest112.filterDrawn++;
+            drawCenteredString(fontRenderer, "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " - "
                     + RecapText.ago(recap.timeMs, System.currentTimeMillis()), width / 2, hy, pal.get(Palette.Slot.MUTED));
             hy += 10;
         }
@@ -275,8 +306,9 @@ public class RecapScreen112 extends GuiScreen {
                 copiedAt = System.currentTimeMillis();
                 break;
             case SETTINGS: mc.displayGuiScreen(new ConfigScreen112(this)); break;
-            case PREV: mc.displayGuiScreen(new RecapScreen112(parent, history, index - 1)); break;
-            case NEXT: mc.displayGuiScreen(new RecapScreen112(parent, history, index + 1)); break;
+            case PREV: mc.displayGuiScreen(new RecapScreen112(parent, all, cause, index - 1)); break;
+            case NEXT: mc.displayGuiScreen(new RecapScreen112(parent, all, cause, index + 1)); break;
+            case FILTER: nextFilter(); break;
             default: break;
         }
     }

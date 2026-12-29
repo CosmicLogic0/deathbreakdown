@@ -160,7 +160,7 @@ public final class ClientSelfTest {
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countOk() ? "" : " death-count(" + countDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
@@ -267,6 +267,22 @@ public final class ClientSelfTest {
             case 6: {
                 if (ClientMarker.hudFrames > hudBefore || ++waitTicks > 60) { // a slow machine runs up to 10 ticks before it draws one frame
                     if (ClientMarker.hudFrames <= hudBefore) settingsFail.add("hud");
+                    java.util.List<com.cosmiclogic.deathbreakdown.core.Recap> three = new java.util.ArrayList<>();
+                    three.add(fake("Creeper", 1));
+                    three.add(fake("Lava", 2));
+                    three.add(fake("Creeper", 3));
+                    ClientRecap.setScreen(mc, new RecapScreen(new Hold(), three, 2));
+                    pressFilter(mc, "all 3", "Creeper 2");
+                    waitTicks = 0;
+                    phase = 7;
+                }
+                return;
+            }
+            case 7: { // 1.5.0: the filter button, once the filtered recap has been drawn
+                if (filterDrawn > 0 || ++waitTicks > 60) {
+                    if (filterDrawn == 0) settingsFail.add("filter-draw");
+                    pressFilter(mc, "Creeper 2", "Lava 1");
+                    pressFilter(mc, "Lava 1", "all 3");
                     ClientRecap.setScreen(mc, new Hold());
                     phase = 99;
                 }
@@ -274,6 +290,25 @@ public final class ClientSelfTest {
             }
             default:
         }
+    }
+
+    /** Times the "Death 1 of 2 by Creeper" line was drawn. */
+    static int filterDrawn;
+
+    private static com.cosmiclogic.deathbreakdown.core.Recap fake(String killer, long t) {
+        java.util.List<com.cosmiclogic.deathbreakdown.core.Hit> h = new java.util.ArrayList<>();
+        h.add(new com.cosmiclogic.deathbreakdown.core.Hit(t, killer, "", com.cosmiclogic.deathbreakdown.core.Hit.Kind.MOB, "mob_attack", 5, 0, 0, 0, 0, 0, 5, 0, true));
+        return new com.cosmiclogic.deathbreakdown.core.Recap("Steve", "x", t, 10_000, h);
+    }
+
+    private static void pressFilter(Minecraft mc, String before, String after) {
+        String was = filterState(mc);
+        if (ClientRecap.screen(mc) instanceof RecapScreen) ((RecapScreen) ClientRecap.screen(mc)).nextFilter();
+        if (!was.equals(before) || !filterState(mc).equals(after)) settingsFail.add("filter:" + was + ">" + filterState(mc) + " wanted " + before + ">" + after);
+    }
+
+    private static String filterState(Minecraft mc) {
+        return ClientRecap.screen(mc) instanceof RecapScreen ? ((RecapScreen) ClientRecap.screen(mc)).filterState() : "no recap";
     }
 
     /** The recap knows the helmet and torch the player died with, and their icons were drawn. */

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0 "Only the creepers"
+### New
+- **Filter your death history by cause:** `/db history creeper` lists only the deaths by creepers. It looks at the killer, the weapon and the kind of damage, so `lava`, `sword`, `explosions` and `players` work too, and press Tab to pick from what killed you.
+- **Filter button in the recap screen:** next to the **<** arrow. Click it to go from all deaths to only the ones by each killer; the arrows then stay within those.
+
+### Improved
+- The numbers in a filtered list are the same as in the full one, so `/db show 4` always opens the same death.
+
+### Fixed
+- Nothing was broken in 1.4.0 that we know of. The filter is tested in a real game on every version.
+
 ## 1.4.0 "Keeping count"
 ### New
 - **Death stats:** `/db stats` shows your total deaths, your deaths since you joined, and your top 5 killers with how often each one got you.

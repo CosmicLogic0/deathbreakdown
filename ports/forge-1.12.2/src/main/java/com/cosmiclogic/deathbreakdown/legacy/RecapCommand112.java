@@ -1,6 +1,7 @@
 package com.cosmiclogic.deathbreakdown.legacy;
 
 import com.cosmiclogic.deathbreakdown.core.DamageLabels;
+import com.cosmiclogic.deathbreakdown.core.DeathFilter;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.HitLog;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -29,7 +30,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history|stats|show <n>|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -40,8 +41,24 @@ public class RecapCommand112 extends CommandBase {
                     ? new String[]{"help", "history", "stats", "show", "copy", "player", "reload"}
                     : new String[]{"help", "history", "stats", "show", "copy"});
         }
+        if (args.length >= 2 && args[0].equals("history") && sender.getCommandSenderEntity() != null) {
+            // names can have spaces: complete the word being typed
+            java.util.Set<String> out = new java.util.LinkedHashSet<String>();
+            String typed = join(args, args.length - 1).toLowerCase(java.util.Locale.ROOT);
+            for (String c : DeathFilter.causes(DeathBreakdown112.HITS.history(sender.getCommandSenderEntity().getUniqueID()))) {
+                if (typed.isEmpty() || c.toLowerCase(java.util.Locale.ROOT).startsWith(typed + " ")) out.add(typed.isEmpty() ? c : c.substring(typed.length() + 1));
+            }
+            return getListOfStringsMatchingLastWord(args, out);
+        }
         if (args.length == 2 && args[0].equals("player")) return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         return Collections.emptyList();
+    }
+
+    /** The words after the first one, up to (not including) {@code end}. */
+    private static String join(String[] args, int end) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 1; i < end; i++) b.append(i > 1 ? " " : "").append(args[i]);
+        return b.toString();
     }
 
     private static void say(ICommandSender s, String text, net.minecraft.util.text.TextFormatting f) {
@@ -92,8 +109,12 @@ public class RecapCommand112 extends CommandBase {
         }
         if (sub.equals("history")) {
             long now = System.currentTimeMillis();
-            say(p, "Your last " + h.size() + (h.size() == 1 ? " death" : " deaths") + " (click to open):", net.minecraft.util.text.TextFormatting.GOLD);
-            for (int i = 0; i < h.size(); i++) {
+            String cause = join(args, args.length);
+            List<Integer> shown = DeathFilter.newestFirst(h, cause);
+            String title = DeathFilter.title(shown.size(), h.size(), cause);
+            if (shown.isEmpty()) { say(p, title + ".", net.minecraft.util.text.TextFormatting.GRAY); return; }
+            say(p, title + " (click to open):", net.minecraft.util.text.TextFormatting.GOLD);
+            for (int i : shown) {
                 Recap r = h.get(h.size() - 1 - i);
                 TextComponentString line = ServerEvents112.color((i + 1) + ". " + RecapText.ago(r.timeMs, now) + ": "
                         + RecapText.summary(r, DeathBreakdown112.config.hearts), net.minecraft.util.text.TextFormatting.WHITE);
@@ -125,6 +146,7 @@ public class RecapCommand112 extends CommandBase {
         say(s, "Death Breakdown: see exactly what killed you.", net.minecraft.util.text.TextFormatting.GOLD);
         say(s, "/deathbreakdown (or /db) - your last death recap (with the mod: press K)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db history - your last " + DeathBreakdown112.config.historySize + " deaths, click one to open it", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db history <cause> - only those deaths, like /db history creeper", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db show <number> - open one from the history (1 = newest)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db stats - how often you died, and what killed you the most", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
@@ -207,6 +229,10 @@ public class RecapCommand112 extends CommandBase {
             check(ServerEvents112.hover(r, true).getUnformattedText().contains("Death number 4, 1 since you joined.") == DeathBreakdown112.config.showDeathCount, "death count in the hover");
             report.append("stats ok; ");
             report.append("history + world save ok; ");
+            check(DeathFilter.newestFirst(h, "lava").size() == 3 && DeathFilter.newestFirst(h, "creepers").isEmpty()
+                    && DeathFilter.matches(r, r.finalBlow().source), "death filter");
+            check("iron sword".equals(join(new String[]{"history", "iron", "sword"}, 3)), "filter words");
+            report.append("filter ok; ");
 
             List<Hit> many = new java.util.ArrayList<Hit>();
             for (int i = 0; i < 30; i++) many.add(new Hit(now - 3000 + i * 100, "Bee", "", Hit.Kind.MOB, "sting", 1, 0, 0, 0, 0, 0, 1, 20 - i * 0.5F, i == 29));

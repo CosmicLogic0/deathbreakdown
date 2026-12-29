@@ -143,6 +143,16 @@ public final class SelfTest {
             check(ServerTracker.hover(r, true).getString().contains("Death number 4, 1 since you joined.") == DeathBreakdown.config.showDeathCount, "death count in the hover");
             report.append("stats ok; ");
             report.append("history + world save ok; ");
+            // 1.5.0: /db history <cause>
+            check(com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "lava").size() == 3
+                    && com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "creepers").isEmpty()
+                    && com.cosmiclogic.deathbreakdown.core.DeathFilter.matches(r, r.finalBlow().source), "death filter");
+            com.mojang.brigadier.CommandDispatcher<CommandSourceStack> cmds = out.getServer().getCommands().getDispatcher();
+            for (String line : new String[]{"db history", "db history iron sword", "deathbreakdown history creeper"}) {
+                com.mojang.brigadier.ParseResults<CommandSourceStack> parsed = cmds.parse(line, out);
+                check(!parsed.getReader().canRead() && parsed.getContext().getCommand() != null, "command works: /" + line);
+            }
+            report.append("filter ok; ");
 
             List<Hit> many = new java.util.ArrayList<>();
             for (int i = 0; i < 30; i++) many.add(new Hit(now - 3000 + i * 100, "Bee", "", Hit.Kind.MOB, "sting", 1, 0, 0, 0, 0, 0, 1, 20 - i * 0.5F, i == 29));
