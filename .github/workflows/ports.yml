@@ -182,12 +182,6 @@ jobs:
       - name: Turn on the client selftest (a real death in the single-player world)
         if: always() && steps.jar.outputs.file != ''
         run: mkdir -p run/config && echo "CI only" > run/config/deathbreakdown-ci-selftest.txt
-      - uses: actions/cache/restore@v4
-        id: tmc
-        if: always() && steps.jar.outputs.file != '' && startsWith(matrix.mc, '26.4')
-        with:
-          path: testmod-cache
-          key: testmod-${{ matrix.mc }}-${{ matrix.loader || 'fabric' }}-${{ hashFiles('**/ci/get-testmod.sh') }}
       - name: Client test mod (built from source where it has no release yet)
         id: tm
         if: always() && steps.jar.outputs.file != ''
@@ -199,12 +193,6 @@ jobs:
           [ "$(ls run/mods | wc -l)" -gt "$before" ] && echo "own=yes" >> "$GITHUB_OUTPUT" || true
           # 26.4 refuses software Vulkan, and its OpenGL window needs EGL on GitHub's virtual screen.
           case "${{ matrix.mc }}" in 26.4*) sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libegl1 libegl-mesa0 > /dev/null; echo "SDL_VIDEO_FORCE_EGL=1" >> "$GITHUB_ENV" ;; esac
-      - uses: actions/cache/save@v4
-        if: always() && steps.tm.outputs.own == 'yes' && steps.tmc.outputs.cache-hit != 'true'
-        continue-on-error: true
-        with:
-          path: testmod-cache
-          key: testmod-${{ matrix.mc }}-${{ matrix.loader || 'fabric' }}-${{ hashFiles('**/ci/get-testmod.sh') }}
       - name: Client test (real game)
         id: client
         timeout-minutes: 15
