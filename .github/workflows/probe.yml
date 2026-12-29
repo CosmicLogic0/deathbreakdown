@@ -11,23 +11,5 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25 }
       - run: |
-          set +e +o pipefail
-          V=26.4.1
-          M=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r ".versions[]|select(.id==\"$V\").url")
-          mkdir j; curl -fsSL -o j/c.jar "$(curl -fsSL "$M" | jq -r .downloads.client.url)"
-          F=$(curl -s https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml | grep -o "<version>$V-[^<]*</version>" | sed "s/<[^>]*>//g" | sort -V | tail -1)
-          for a in forge javafmllanguage fmlcore fmlloader; do for s in -universal ""; do curl -fsSL -o j/$a$s.jar https://maven.minecraftforge.net/net/minecraftforge/$a/$F/$a-$F$s.jar || rm -f j/$a$s.jar; done; done
-          N=$(curl -s https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -oE "<version>$V\.[0-9]+(-beta)?</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
-          curl -fsSL -o j/neo.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/$N/neoforge-$N-universal.jar
-          A=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oE "<version>[^<]*\+$V</version>" | sed 's/<[^>]*>//g' | tail -1)
-          curl -fsSL -o fa.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$A/fabric-api-$A.jar; unzip -qo fa.jar 'META-INF/jars/*' -d fa; cp fa/META-INF/jars/*.jar j/
-          echo "Forge $F, NeoForge $N, Fabric API $A"; ls j | head -80
-          CP=$(ls j/*.jar | paste -sd:); for x in j/*.jar; do unzip -Z1 $x; done | grep '\.class$' | sort -u > all.txt
-          while read -r k p; do
-            [ -z "$k" ] && continue
-            case "$k" in
-              find) echo "@@ find $p"; grep -E "$p" all.txt | grep -vE '\$[0-9]' | head -60 ;;
-              class) echo "@@ class $p"; javap -protected -cp "$CP" "$p" 2>&1 | grep -v '^Compiled' ;;
-              calls) echo "@@ calls $p"; javap -p -c -cp "$CP" "${p%% *}" 2>&1 | grep -E "${p#* }" | head -80 ;;
-            esac
-          done < .github/probe-classes.txt
+          mkdir -p m; for v in 26.4.1 26.4; do for l in fabric forge neoforge; do bash ci/get-testmod.sh $v $l m || echo "::error::$v $l"; done; done
+          unzip -l m/mc-runtime-test-26.4.1-lexforge.jar; unzip -p m/mc-runtime-test-26.4.1-lexforge.jar META-INF/MANIFEST.MF META-INF/mods.toml
