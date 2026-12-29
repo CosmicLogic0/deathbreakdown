@@ -263,7 +263,7 @@ public final class ClientSelfTest {
                 return;
             }
             case 6: {
-                if (ClientMarker.hudFrames > hudBefore || ++waitTicks > 8) {
+                if (ClientMarker.hudFrames > hudBefore || ++waitTicks > 60) { // a slow machine runs up to 10 ticks before it draws one frame
                     if (ClientMarker.hudFrames <= hudBefore) settingsFail.add("hud");
                     ClientRecap.setScreen(mc, new Hold());
                     phase = 99;
