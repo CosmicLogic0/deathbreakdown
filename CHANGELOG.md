@@ -1,8 +1,11 @@
 # Changelog
 
+## 1.2.0 for Minecraft 26.4 and 26.4.1
+### New
+- Ported to **26.4 and 26.4.1** on Forge, NeoForge and Fabric, with everything the 26.3 version has. The two can't join each other's worlds, so each has its own file.
+
 ## 1.2.0 "Make it yours"
 ### New
-- **Minecraft 26.4 and 26.4.1** on Forge, NeoForge and Fabric. The two versions can't join each other's worlds, so each has its own file.
 - **Fabric:** Death Breakdown now runs on Fabric 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3, with everything the Forge and NeoForge versions have. Needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). With [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) installed, its Config button opens the settings.
 - **Colors:** every color the mod draws can be changed. Pick a preset (default, **colorblind** (made with colors that people with color blindness can tell apart), high contrast, soft, mono) or type a hex code like `#FF8800` for any single color.
 - **Death marker:** marks the spot where you died with particles or a beam (a line straight up). Pick the particle (dust, flame, end rod, happy villager, heart, portal, crit), its size, the spacing, how long it stays, how far away you can see it, and whether it hides once you get back. Off by default.
