@@ -138,8 +138,8 @@ public final class RecapCommand {
     }
 
     /** What killed this player in the saved history, for tab complete. */
-    private static List<String> causes(CommandSourceStack s) {
-        Entity e = s == null ? null : s.getEntity();
+    private static List<String> causes(Object source) { // 26.4 hands suggestions a wider type than CommandSourceStack
+        Entity e = source instanceof CommandSourceStack ? ((CommandSourceStack) source).getEntity() : null;
         return e == null ? new java.util.ArrayList<>() : DeathFilter.causes(DeathBreakdown.HITS.history(e.getUUID()));
     }
 
