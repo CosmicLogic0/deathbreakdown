@@ -147,11 +147,18 @@ public final class SelfTest {
             check(com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "lava").size() == 3
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "creepers").isEmpty()
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.matches(r, r.finalBlow().source), "death filter");
-            com.mojang.brigadier.CommandDispatcher<CommandSourceStack> cmds = out.getServer().getCommands().getDispatcher();
             for (String line : new String[]{"db history", "db history iron sword", "deathbreakdown history creeper"}) {
-                com.mojang.brigadier.ParseResults<CommandSourceStack> parsed = cmds.parse(line, out);
+                //#if MC >= 26.4
+                check(out.getServer().getCommands().parseBox().parse(line, net.minecraft.commands.ParseContext.of(out))
+                        .unpack().getTopContext().getCommand() != null, "command works: /" + line);
+                //#else
+                com.mojang.brigadier.ParseResults<CommandSourceStack> parsed = out.getServer().getCommands().getDispatcher().parse(line, out);
                 check(!parsed.getReader().canRead() && parsed.getContext().getCommand() != null, "command works: /" + line);
+                //#endif
             }
+            //#if MC >= 26.4
+            check(net.minecraft.commands.suggestions.SuggestionContext.class.isAssignableFrom(CommandSourceStack.class), "tab complete knows the player");
+            //#endif
             report.append("filter ok; ");
 
             List<Hit> many = new java.util.ArrayList<>();
