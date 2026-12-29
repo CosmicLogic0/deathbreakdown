@@ -1,8 +1,9 @@
-class net.minecraft.commands.arguments.StringArgument
-class net.minecraft.commands.arguments.IntegerArgument
-class net.minecraft.client.multiplayer.ClientPacketListener
-class net.minecraft.client.multiplayer.ClientSuggestionProvider
-class net.minecraft.world.scores.PlayerTeam
-class net.minecraft.client.renderer.entity.EntityRenderer
-class net.minecraft.gizmos.Gizmos
-class net.minecraft.client.renderer.LevelRenderer
+calls net.minecraft.client.multiplayer.ClientPacketListener (private|protected).*(Command|Box|Sugg)|handleCommands|CommandBox|ParseBox|SuggestionBox
+calls net.minecraft.client.gui.components.CommandSuggestions getSuggestionsProvider|Box|(private|protected).*;|commands
+find ^net/minecraft/client/.*(Command|Suggest|ParseBox)
+find ^net/minecraft/commands/[A-Z]
+class net.minecraft.commands.SuggestionBox
+class net.minecraft.client.player.LocalPlayer
+class net.minecraft.client.multiplayer.ClientCommands
+class net.minecraft.client.multiplayer.ClientSuggestionContext
+class net.minecraft.client.multiplayer.SuggestionContextImpl
