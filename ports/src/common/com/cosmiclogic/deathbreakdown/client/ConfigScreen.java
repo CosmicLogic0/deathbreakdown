@@ -330,6 +330,15 @@ public class ConfigScreen extends Screen {
         if (c.showDeathMessage && !c.compact) { g.centered(font, cut(SAMPLE.deathMessage, w - 4), x + w / 2, ty, pal.get(Palette.Slot.INFO)); ty += 10; }
         if (c.showSummary) { g.centered(font, cut(RecapText.summary(SAMPLE, c.hearts), w - 4), x + w / 2, ty, pal.get(Palette.Slot.SUMMARY)); ty += 10; }
         if (c.showTip && !c.compact) { g.centered(font, cut(RecapText.tip(SAMPLE), w - 4), x + w / 2, ty, pal.get(Palette.Slot.TIP)); ty += 10; }
+        if (c.showGear && !c.compact && h >= 114) {
+            int gx = x + (w - SAMPLE.gear.size() * 20) / 2;
+            for (Gear it : SAMPLE.gear) {
+                g.fill(gx + 1, ty - 1, gx + 19, ty + 17, 0x50FFFFFF);
+                g.item(com.cosmiclogic.deathbreakdown.GearReader.icon(it), gx + 2, ty);
+                gx += 20;
+            }
+            ty += 20;
+        }
         List<RecapText.Col> cols = new ArrayList<>(RecapText.columns(c));
         int rh = c.compact ? 10 : 12;
         int[] cw = new int[cols.size()];

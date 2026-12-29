@@ -66,14 +66,20 @@ public final class GearReader {
         //#endif
     }
 
+    private static final java.util.Map<String, ItemStack> ICONS = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** The item for an icon, or an empty stack if this game doesn't have it (a mod only the server has). */
     public static ItemStack icon(Gear g) {
+        return ICONS.computeIfAbsent(g.id, GearReader::find);
+    }
+
+    private static ItemStack find(String id) {
         //#if MC >= 1.19.3
         for (Item item : BuiltInRegistries.ITEM) {
         //#else
         for (Item item : Registry.ITEM) {
         //#endif
-            if (id(item).equals(g.id)) return new ItemStack(item);
+            if (id(item).equals(id)) return new ItemStack(item);
         }
         return ItemStack.EMPTY;
     }
