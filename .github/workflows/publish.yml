@@ -11,8 +11,14 @@ on:
         description: 'Dry run (check only)'
         default: 'true'
       only:
-        description: 'all, or plugin (plugin file only)'
+        description: 'all, plugin (plugin file only), or mod files by id, space separated (e.g. forge-26.4 fabric-26.4)'
         default: 'all'
+      results:
+        description: 'Branch with the tested mod jars'
+        default: 'port-results'
+      retag_plugin_file:
+        description: 'CurseForge id of an already uploaded plugin file: only update its Minecraft versions, upload nothing'
+        default: ''
       plugin_run:
         description: 'Plugin repo run id whose jar passed every Paper test'
         default: '47645937093'
@@ -27,15 +33,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Get the tested mod jars (must be an all-PASS run)
+        env:
+          RESULTS: ${{ inputs.results }}
         run: |
-          git fetch --depth=1 origin port-results
-          git show origin/port-results:SUMMARY | tee summary.txt
+          git fetch --depth=1 origin "$RESULTS:refs/remotes/origin/$RESULTS"
+          git show "origin/$RESULTS:SUMMARY" | tee summary.txt
           # Every combo must have a result. Release-day rule: ones that didn't pass are left out (SKIP) and added later.
           test "$(wc -l < summary.txt)" -eq "$(grep -cE '^[a-z]' .github/ports.txt)"
           SKIP=$(grep -v ': PASS ' summary.txt | cut -d: -f1 | sed 's/^neoforge120-/neoforge-/' | tr '\n' ' ' || true)
           echo "not passing (not shipped): ${SKIP:-none}"; echo "SKIP=$SKIP" >> "$GITHUB_ENV"
-          echo "jars from commit $(git show origin/port-results:COMMIT), run $(git show origin/port-results:RUN)"
-          mkdir jars && git archive origin/port-results jars | tar -x
+          echo "jars from commit $(git show "origin/$RESULTS:COMMIT"), run $(git show "origin/$RESULTS:RUN")"
+          mkdir jars && git archive "origin/$RESULTS" jars | tar -x
           ls -la jars
       - name: Get the tested plugin jar
         env:
@@ -52,4 +60,5 @@ jobs:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
           ONLY: ${{ inputs.only }}
+          RETAG_PLUGIN_FILE: ${{ inputs.retag_plugin_file }}
         run: python3 ci/curseforge_upload.py

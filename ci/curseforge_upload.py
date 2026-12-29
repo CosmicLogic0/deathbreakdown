@@ -90,6 +90,19 @@ def is_mc(v):
     return v[2].startswith('minecraft') or v[3].lower().startswith('minecraft') or v[2].startswith('bukkit') or v[3].lower().startswith('bukkit')
 
 
+def retag(host, project, meta):
+    # CurseForge "update-file": changes an already uploaded file's details, not the jar.
+    boundary = uuid.uuid4().hex
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n\r\n{json.dumps(meta)}\r\n--{boundary}--\r\n').encode()
+    r = urllib.request.Request(f'https://{host}/api/projects/{project}/update-file', data=body, method='POST',
+                               headers={'X-Api-Token': TOKEN, 'User-Agent': 'deathbreakdown-publish',
+                                        'Content-Type': f'multipart/form-data; boundary={boundary}'})
+    try:
+        return urllib.request.urlopen(r, timeout=300).read().decode(errors='replace')
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f'update failed {e.code}: {e.read().decode(errors="replace")[:500]}')
+
+
 def upload(host, project, path, meta):
     boundary = uuid.uuid4().hex
     data = open(path, 'rb').read()
@@ -131,7 +144,12 @@ def main():
     mc = versions('minecraft.curseforge.com')
     # Release-day rule: a combo that didn't pass (listed in SKIP by the workflow) is left out and added later.
     skip = set(os.environ.get('SKIP', '').split())
-    for name, loaders, mcs, java in ([] if os.environ.get('ONLY') == 'plugin' else MOD_FILES):
+    only = os.environ.get('ONLY', 'all').split() or ['all']
+    fileid = os.environ.get('RETAG_PLUGIN_FILE', '').strip()
+    unknown = set(only) - {'all', 'plugin'} - {m[0] for m in MOD_FILES}
+    if unknown: raise SystemExit(f'unknown ids in only: {sorted(unknown)}')
+    for name, loaders, mcs, java in MOD_FILES:
+        if fileid or ('all' not in only and name not in only): continue
         path = f'jars/deathbreakdown-{VERSION}+{name}.jar'
         if name in skip: print(f'  NOT SHIPPED (did not pass): {name}'); continue
         if not os.path.exists(path): problems.append(f'missing {path}'); continue
@@ -146,7 +164,8 @@ def main():
         plan.append(('minecraft.curseforge.com', MOD_ID, path, meta, names))
 
     ppath = 'plugin/deathbreakdown-paper.jar'
-    if os.path.exists(ppath):
+    if not fileid and 'all' not in only and 'plugin' not in only: pass  # just the chosen mod files
+    elif os.path.exists(ppath):
         host, bv = None, None
         for h in ['dev.bukkit.org', 'bukkit.curseforge.com']:
             try:
@@ -186,6 +205,12 @@ def main():
               + (f'\n  relations: {meta["relations"]}' if 'relations' in meta else ''))
     if problems:
         print('PROBLEMS:\n- ' + '\n- '.join(problems)); sys.exit(1)
+    if fileid:
+        host, project, _, meta, names = plan[0]
+        meta = {'fileID': int(fileid), 'displayName': meta['displayName'], 'gameVersions': meta['gameVersions']}
+        print(f'{"WOULD UPDATE" if DRY else "UPDATE"} file {fileid} of project {project}: {meta}')
+        if not DRY: print('updated:', retag(host, project, meta))
+        return
     if DRY:
         print(f'DRY RUN OK: {len(plan)} files ready'); return
     for host, project, path, meta, names in plan:
