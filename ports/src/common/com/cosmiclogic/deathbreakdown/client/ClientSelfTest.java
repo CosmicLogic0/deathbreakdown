@@ -166,6 +166,14 @@ public final class ClientSelfTest {
         }
     }
 
+    private static long waitStart;
+
+    /** More than 60 ticks and 8 seconds: a slow machine catches up many ticks at once, but the marker runs on real time. */
+    private static boolean waitedLong() {
+        if (++waitTicks == 1) waitStart = System.currentTimeMillis();
+        return waitTicks > 60 && System.currentTimeMillis() - waitStart > 8000;
+    }
+
     /**
      * The 1.2.0 settings, one step per tick so every page gets drawn: each setting changes when clicked, Reset to
      * defaults puts everything back, Cancel keeps the old settings, Save applies and writes them; then the sound,
@@ -248,14 +256,14 @@ public final class ClientSelfTest {
                     partBefore = ClientMarker.particlesSpawned;
                     waitTicks = 0;
                     phase = 5;
-                } else if (++waitTicks > 60) {
+                } else if (waitedLong()) {
                     settingsFail.add("marker-particles");
                     phase = 5;
                 }
                 return;
             }
             case 5: {
-                if (ClientMarker.particlesSpawned > partBefore + 20 || ++waitTicks > 60) {
+                if (ClientMarker.particlesSpawned > partBefore + 20 || waitedLong()) {
                     if (ClientMarker.particlesSpawned <= partBefore) settingsFail.add("marker-beam");
                     hudBefore = ClientMarker.hudFrames;
                     ClientRecap.setScreen(mc, null); // the HUD only shows in game, with no screen open
@@ -265,7 +273,7 @@ public final class ClientSelfTest {
                 return;
             }
             case 6: {
-                if (ClientMarker.hudFrames > hudBefore || ++waitTicks > 60) { // a slow machine runs up to 10 ticks before it draws one frame
+                if (ClientMarker.hudFrames > hudBefore || waitedLong()) { // a slow machine runs up to 10 ticks before it draws one frame
                     if (ClientMarker.hudFrames <= hudBefore) settingsFail.add("hud");
                     java.util.List<com.cosmiclogic.deathbreakdown.core.Recap> three = new java.util.ArrayList<>();
                     three.add(fake("Creeper", 1));
@@ -279,7 +287,7 @@ public final class ClientSelfTest {
                 return;
             }
             case 7: { // 1.5.0: the filter button, once the filtered recap has been drawn
-                if (filterDrawn > 0 || ++waitTicks > 60) {
+                if (filterDrawn > 0 || waitedLong()) {
                     if (filterDrawn == 0) settingsFail.add("filter-draw");
                     pressFilter(mc, "Creeper 2", "Lava 1");
                     pressFilter(mc, "Lava 1", "all 3");

@@ -159,6 +159,7 @@ jobs:
           elif [ -f run.sh ]; then CMD="bash run.sh nogui"; else CMD="java -jar $(ls forge-*.jar | grep -v installer | head -1) nogui"; fi
           echo "start: $CMD"
           cd ..
+          set -o pipefail   # without it the result of tee counts, and a failed test passed
           bash ci/server-test.sh server "Death Breakdown loaded on $NAME" -- $CMD 2>&1 | tee server-test.log
           test -f server/config/deathbreakdown.properties
       - name: Client test files

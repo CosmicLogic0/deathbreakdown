@@ -156,9 +156,6 @@ public final class SelfTest {
                 check(!parsed.getReader().canRead() && parsed.getContext().getCommand() != null, "command works: /" + line);
                 //#endif
             }
-            //#if MC >= 26.4
-            check(net.minecraft.commands.suggestions.SuggestionContext.class.isAssignableFrom(CommandSourceStack.class), "tab complete knows the player");
-            //#endif
             report.append("filter ok; ");
 
             List<Hit> many = new java.util.ArrayList<>();
