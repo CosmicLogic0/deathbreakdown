@@ -32,10 +32,16 @@ Every hit shows how much **armor** stopped and how much **enchantments** stopped
 `/deathbreakdown` (or `/db`) reopens your last recap anytime.
 
 ### 📜 Your last few deaths *(new in 1.1.0)*
-Each player's **last 5 deaths** are kept, even after they leave or the server restarts (`plugins/DeathBreakdown/history`). `/db history` lists them; click one to open it.
+Each player's **last 5 deaths** are kept, even after they leave or the server restarts (`plugins/DeathBreakdown/history`). `/db history` lists them; click one to open it. Filter them by what killed you: `/db history creeper`.
 
-### 💡 A tip for every death *(new in 1.1.0)*
-One short line in the hover and the book, like *"Lava did 80% of the damage."*
+### 🎒 What you had on *(new in 1.3.0)*
+The armor they wore and what they held, with enchantments and durability, in the hover, the book and the copied text.
+
+### 📊 Your death stats *(new in 1.4.0)*
+*"Death number 12, 3 since you joined. Zombie killed you 5 times."* `/db stats` shows a player's totals and top 5 killers.
+
+### 💡 What would have helped *(new in 1.6.0)*
+In the hover and the book. It works out which protection would have made the biggest difference: *"Fire Protection IV would have stopped 4.8❤ more."* If nothing would have, you get one line that sums it up instead: *"Lava did 80% of the damage."*
 
 ### 📋 Copy it *(new in 1.1.0)*
 Click **[copy]** (or `/db copy`) to put the recap on your clipboard as text, for Discord or a bug report. Copy links need Minecraft 1.15+; on older servers `/db copy` prints the text instead.
@@ -64,6 +70,8 @@ Settings live in `plugins/DeathBreakdown/config.yml`: the time window, hearts or
 | `/db chat` | The chat summary again, with [details] |
 | `/db history` | Your last deaths, click one to open it |
 | `/db show <number>` | Open one from the history (1 = newest) |
+| `/db history <cause>` | Only deaths by that cause, like `creeper`, `lava` or `players` |
+| `/db stats` | Your total deaths and top killers |
 | `/db copy` | Copy your last recap as text |
 | `/db settings` | Your own colors, death marker, action bar and sound (`deathbreakdown.settings`, everyone) |
 | `/db help` | All of this, in game |

@@ -36,10 +36,16 @@ See your health after every hit, and a one-line summary like *"Killed by Skeleto
 Press **K** to reopen your last recap, or use the **☠ Death Breakdown** button on the death screen.
 
 ### 📜 Your last few deaths *(new in 1.1.0)*
-Your **last 5 deaths** are kept, even after you leave, reload or restart. Flip through them with **<** and **>**, or list them with `/db history` and click one.
+Your **last 5 deaths** are kept, even after you leave, reload or restart. Flip through them with **<** and **>**, or list them with `/db history` and click one. Filter them by what killed you: `/db history creeper`, or the filter button in the recap screen.
 
-### 💡 A tip for every death *(new in 1.1.0)*
-One short line that sums it up: *"Lava did 80% of the damage."* or *"Your gear stopped 60% of the damage."*
+### 🎒 What you had on *(new in 1.3.0)*
+Your armor and both hands as a row of icons, with durability bars. Hover an icon for its enchantments and uses left.
+
+### 📊 Your death stats *(new in 1.4.0)*
+*"Death number 12, 3 since you joined. Zombie killed you 5 times."* `/db stats` shows your totals and your top 5 killers.
+
+### 💡 What would have helped *(new in 1.6.0)*
+It works out which protection would have made the biggest difference: *"Fire Protection IV would have stopped 4.8❤ more."* If nothing would have, you get one line that sums it up instead: *"Lava did 80% of the damage."* or *"Your gear stopped 60% of the damage."*
 
 ### 📋 Copy it *(new in 1.1.0)*
 The **Copy** button puts the whole recap on your clipboard as text, ready for Discord or a bug report.
@@ -82,6 +88,8 @@ Change the key in Options → Controls → Key Binds.
 | `/db` (or `/deathbreakdown`) | Your last recap |
 | `/db history` | Your last deaths, click one to open it |
 | `/db show <number>` | Open one from the history (1 = newest) |
+| `/db history <cause>` | Only deaths by that cause, like `creeper`, `lava` or `players` |
+| `/db stats` | Your total deaths and top killers |
 | `/db copy` | Copy your last recap as text |
 | `/db help` | All of this, in game |
 | `/db player <name>` | Another player's last recap (ops) |
