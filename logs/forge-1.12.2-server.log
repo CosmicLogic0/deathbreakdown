@@ -1,0 +1,83 @@
+================ last 80 log lines ================
+[21:01:41] [main/WARN] [FML]: The coremod FMLCorePlugin (net.minecraftforge.fml.relauncher.FMLCorePlugin) is not signed!
+[21:01:41] [main/WARN] [FML]: The coremod FMLForgePlugin (net.minecraftforge.classloading.FMLForgePlugin) is not signed!
+[21:01:41] [main/INFO] [FML]: Searching /home/runner/work/deathbreakdown/deathbreakdown/server/./mods for mods
+[21:01:41] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[21:01:41] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[21:01:41] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[21:01:41] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[21:01:41] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[21:01:42] [main/ERROR] [FML]: FML appears to be missing any signature data. This is not a good thing
+[21:01:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[21:01:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[21:01:42] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[21:01:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[21:01:42] [main/INFO] [LaunchWrapper]: Launching wrapped minecraft {net.minecraft.server.MinecraftServer}
+[21:01:44] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.12.2
+[21:01:44] [Server thread/INFO] [FML]: MinecraftForge v14.23.5.2864 Initialized
+[21:01:44] [Server thread/INFO] [FML]: Starts to replace vanilla recipe ingredients with ore ingredients.
+[21:01:44] [Server thread/INFO] [FML]: Invalid recipe found with multiple oredict ingredients in the same ingredient...
+[21:01:44] [Server thread/INFO] [FML]: Replaced 1227 ore ingredients
+[21:01:44] [Server thread/INFO] [FML]: Config directory created successfully
+[21:01:45] [Server thread/INFO] [FML]: Searching /home/runner/work/deathbreakdown/deathbreakdown/server/./mods for mods
+[21:01:45] [Server thread/INFO] [FML]: Forge Mod Loader has identified 5 mods to load
+[21:01:45] [Server thread/WARN] [FML]: Missing English translation for FML: assets/fml/lang/en_us.lang
+[21:01:45] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, FML, forge, deathbreakdown] at CLIENT
+[21:01:45] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, FML, forge, deathbreakdown] at SERVER
+[21:01:45] [Server thread/INFO] [FML]: Processing ObjectHolder annotations
+[21:01:45] [Server thread/INFO] [FML]: Found 1168 ObjectHolder annotations
+[21:01:45] [Server thread/INFO] [FML]: Identifying ItemStackHolder annotations
+[21:01:45] [Server thread/INFO] [FML]: Found 0 ItemStackHolder annotations
+[21:01:45] [Server thread/INFO] [FML]: Configured a dormant chunk cache size of 0
+[21:01:45] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[21:01:45] [Server thread/INFO] [Death Breakdown]: Death Breakdown loaded on Forge
+[21:01:45] [Server thread/INFO] [FML]: Applying holder lookups
+[21:01:45] [Server thread/INFO] [FML]: Holder lookups applied
+[21:01:45] [Server thread/INFO] [FML]: Applying holder lookups
+[21:01:45] [Server thread/INFO] [FML]: Holder lookups applied
+[21:01:45] [Server thread/INFO] [FML]: Applying holder lookups
+[21:01:45] [Server thread/INFO] [FML]: Holder lookups applied
+[21:01:45] [Server thread/INFO] [FML]: Applying holder lookups
+[21:01:45] [Server thread/INFO] [FML]: Holder lookups applied
+[21:01:45] [Server thread/INFO] [FML]: Injecting itemstacks
+[21:01:45] [Server thread/INFO] [FML]: Itemstack injection complete
+[21:01:45] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[21:01:45] [Server thread/WARN] [minecraft/PropertyManager]: server.properties does not exist
+[21:01:45] [Server thread/INFO] [minecraft/PropertyManager]: Generating new properties file
+[21:01:45] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[21:01:45] [Server thread/INFO] [minecraft/DedicatedServer]: Generating keypair
+[21:01:46] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[21:01:46] [Server thread/INFO] [minecraft/NetworkSystem]: Using epoll channel type
+[21:01:46] [Server thread/INFO] [FML]: Applying holder lookups
+[21:01:46] [Server thread/INFO] [FML]: Holder lookups applied
+[21:01:46] [Server thread/INFO] [FML]: Injecting itemstacks
+[21:01:46] [Server thread/INFO] [FML]: Itemstack injection complete
+[21:01:46] [Server thread/INFO] [FML]: Forge Mod Loader has successfully loaded 5 mods
+[21:01:46] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[21:01:46] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Found status: AHEAD Target: null
+[21:01:46] [Server thread/INFO] [FML]: Loading dimension 0 (world) (net.minecraft.server.dedicated.DedicatedServer@57ee12cd)
+[21:01:46] [Server thread/INFO] [minecraft/AdvancementList]: Loaded 488 advancements
+[21:01:46] [Server thread/INFO] [FML]: Loading dimension -1 (world) (net.minecraft.server.dedicated.DedicatedServer@57ee12cd)
+[21:01:46] [Server thread/INFO] [FML]: Loading dimension 1 (world) (net.minecraft.server.dedicated.DedicatedServer@57ee12cd)
+[21:01:46] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for level 0
+[21:01:47] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 17%
+[21:01:48] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 35%
+[21:01:49] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 58%
+[21:01:50] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing spawn area: 84%
+[21:01:51] [Server thread/INFO] [minecraft/DedicatedServer]: Done (5.163s)! For help, type "help" or "?"
+[21:01:51] [Server thread/INFO] [FML]: Unloading dimension -1
+[21:01:51] [Server thread/INFO] [FML]: Unloading dimension 1
+[21:01:57] [Server thread/INFO] [FML]: Loading dimension -1 (world) (net.minecraft.server.dedicated.DedicatedServer@57ee12cd)
+[21:01:57] [Server thread/INFO] [Death Breakdown]: Death Breakdown selftest PASS: environment ok (fall); mob + weapon ok; gear ok; drops ok; chat ok; health ok; packet ok; config ok (window 10s)stats ok; close call ok; share ok; history + world save ok; filter ok; hover capped (35 lines); broken config ok; 90 settings ok; nether ok; 
+[21:01:57] [Server thread/INFO] [minecraft/DedicatedServer]: Death Breakdown selftest PASS
+[21:01:57] [Server thread/INFO] [FML]: Unloading dimension -1
+[21:02:05] [Server thread/INFO] [minecraft/DedicatedServer]: Stopping the server
+[21:02:05] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[21:02:05] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[21:02:05] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[21:02:05] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'world'/overworld
+[21:02:05] [Server thread/INFO] [FML]: Unloading dimension 0
+[21:02:05] [Server Shutdown Thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[21:02:05] [Server Shutdown Thread/INFO] [minecraft/MinecraftServer]: Saving players
+===================================================
+PASS: server started, mods loaded with no errors.

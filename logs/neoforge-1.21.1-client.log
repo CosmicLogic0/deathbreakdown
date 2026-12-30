@@ -1,0 +1,771 @@
+[20:47:53] [main/INFO]: ModLauncher running: args [--username, Offline, --version, neoforge-21.1.269, --gameDir, /home/runner/work/deathbreakdown/deathbreakdown/run, --assetsDir, /home/runner/.minecraft/assets, --assetIndex, 17, --uuid, 22689332a7fd41919600b0fe1135ee34, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, , --xuid, , --userType, msa, --versionType, release, --quickPlayPath, /home/runner/.minecraft/quickPlay/java/1798663667432.json, --fml.neoForgeVersion, 21.1.269, --fml.fmlVersion, 4.0.46, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, --launchTarget, forgeclient]
+[20:47:53] [main/INFO]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[20:47:53] [main/INFO]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[20:47:54] [main/INFO]: Loading ImmediateWindowProvider fmlearlywindow
+[20:47:54] [main/INFO]: Trying GL version 4.6
+[20:47:58] [main/INFO]: Requested GL version 4.6 got version 4.6
+[20:47:58] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.minecraft/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar%23162!/ Service=ModLauncher Env=CLIENT
+[20:47:58] [pool-2-thread-1/INFO]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[20:47:58] [main/INFO]: Found mod file "client-1.21.1-20240808.144430-srg.jar" [locator: production client provider +net.neoforged:neoforge:21.1.269:client]
+[20:47:58] [main/INFO]: Found mod file "neoforge-21.1.269-universal.jar" [locator: PathBasedLocator[name=neoforge, paths=[/home/runner/.minecraft/libraries/net/neoforged/neoforge/21.1.269/neoforge-21.1.269-universal.jar]], reader: mod manifest]
+[20:47:58] [main/INFO]: Found mod file "deathbreakdown-1.11.0+neoforge-1.21.1.jar" [locator: {mods folder locator at /home/runner/work/deathbreakdown/deathbreakdown/run/mods}, reader: mod manifest]
+[20:47:58] [main/INFO]: Found mod file "mc-runtime-test-1.21.1-neoforge-latest.jar" [locator: {mods folder locator at /home/runner/work/deathbreakdown/deathbreakdown/run/mods}, reader: mod manifest]
+[20:47:58] [main/INFO]: Found 2 dependencies adding them to mods collection
+[20:47:58] [main/INFO]: Found gamelibrary file "mixinextras-neoforge-0.5.5.jar" [parent: neoforge-21.1.269-universal.jar, locator: jarinjar, reader: mod manifest]
+[20:47:58] [main/INFO]: Found library file "net.neoforged.neoforge-coremods-21.1.269.jar" [parent: neoforge-21.1.269-universal.jar, locator: jarinjar, reader: mod manifest]
+[20:47:58] [main/INFO]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Death Breakdown 1.11.0 (deathbreakdown)
+		MC-Runtime-Test 1.21.1-5.1.0 (mc_runtime_test)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.269 (neoforge)
+[20:47:59] [main/INFO]: Launching target 'forgeclient' with arguments [--version, neoforge-21.1.269, --gameDir, /home/runner/work/deathbreakdown/deathbreakdown/run, --assetsDir, /home/runner/.minecraft/assets, --uuid, 22689332a7fd41919600b0fe1135ee34, --username, Offline, --assetIndex, 17, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, , --xuid, , --userType, msa, --versionType, release, --quickPlayPath, /home/runner/.minecraft/quickPlay/java/1798663667432.json]
+[20:47:59] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[30Dec2026 20:48:01.790] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 229 Datafixer optimizations took 407 milliseconds
+[30Dec2026 20:48:07.189] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/.minecraft/libraries/net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar%23178!/assets/.mcassetsroot' uses unexpected schema
+[30Dec2026 20:48:07.190] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/.minecraft/libraries/net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar%23178!/data/.mcassetsroot' uses unexpected schema
+[30Dec2026 20:48:07.211] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[30Dec2026 20:48:07.225] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Offline
+[30Dec2026 20:48:07.335] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.3+5
+[30Dec2026 20:48:07.729] [Download-2/ERROR] [net.minecraft.client.Minecraft/]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:59) ~[authlib-6.0.54.jar%2397!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:150) ~[authlib-6.0.54.jar%2397!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.lambda$new$2(Minecraft.java:431) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:100) ~[authlib-6.0.54.jar%2397!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:57) ~[authlib-6.0.54.jar%2397!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:121) ~[authlib-6.0.54.jar%2397!/:?]
+	... 5 more
+[30Dec2026 20:48:07.837] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.269, for MC 1.21.1
+[30Dec2026 20:48:07.839] [modloading-worker-0/INFO] [Death Breakdown/]: Death Breakdown loaded on NeoForge
+[30Dec2026 20:48:08.743] [Render thread/INFO] [net.neoforged.neoforge.gametest.GameTestHooks/]: Enabled Gametest Namespaces: []
+[30Dec2026 20:48:08.894] [Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23103!/:?]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23103!/:?]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23103!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23153!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/runner/.minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/runner/.minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/runner/.minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/runner/.minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/runner/.minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/runner/.minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/.minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/.minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/runner/.minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/runner/.minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/.minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/runner/.minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/runner/.minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/runner/.minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/runner/.minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/runner/.minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/runner/.minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/runner/.minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/runner/.minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/.minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/runner/.minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/runner/.minecraft/libraries/net/neoforged/fancymodloader/earlydisplay/4.0.46/earlydisplay-4.0.46.jar:/home/runner/.minecraft/libraries/net/neoforged/fancymodloader/loader/4.0.46/loader-4.0.46.jar:/home/runner/.minecraft/libraries/net/neoforged/accesstransformers/at-modlauncher/10.0.1/at-modlauncher-10.0.1.jar:/home/runner/.minecraft/libraries/net/neoforged/accesstransformers/10.0.1/accesstransformers-10.0.1.jar:/home/runner/.minecraft/libraries/net/neoforged/bus/8.0.5/bus-8.0.5.jar:/home/runner/.minecraft/libraries/net/neoforged/coremods/7.0.3/coremods-7.0.3.jar:/home/runner/.minecraft/libraries/cpw/mods/modlauncher/11.0.5/modlauncher-11.0.5.jar:/home/runner/.minecraft/libraries/net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/toml/3.8.3/toml-3.8.3.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/core/3.8.3/core-3.8.3.jar:/home/runner/.minecraft/libraries/net/neoforged/JarJarSelector/0.4.1/JarJarSelector-0.4.1.jar:/home/runner/.minecraft/libraries/net/neoforged/JarJarMetadata/0.4.1/JarJarMetadata-0.4.1.jar:/home/runner/.minecraft/libraries/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar:/home/runner/.minecraft/libraries/net/jodah/typetools/0.6.3/typetools-0.6.3.jar:/home/runner/.minecraft/libraries/net/minecrell/terminalconsoleappender/1.3.0/terminalconsoleappender-1.3.0.jar:/home/runner/.minecraft/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.minecraft/libraries/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar:/home/runner/.minecraft/libraries/cpw/mods/bootstraplauncher/2.0.2/bootstraplauncher-2.0.2.jar:/home/runner/.minecraft/libraries/cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/runner/.minecraft/libraries/net/neoforged/JarJarFileSystems/0.4.1/JarJarFileSystems-0.4.1.jar:/home/runner/.minecraft/libraries/org/antlr/antlr4-runtime/4.13.1/antlr4-runtime-4.13.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/srgutils/0.4.15/srgutils-0.4.15.jar:/home/runner/.minecraft/libraries/org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.jar:/home/runner/.minecraft/libraries/org/jline/jline-reader/3.20.0/jline-reader-3.20.0.jar:/home/runner/.minecraft/libraries/com/machinezoo/noexception/noexception/1.7.1/noexception-1.7.1.jar:/home/runner/.minecraft/libraries/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.minecraft/libraries/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar:/home/runner/.minecraft/libraries/org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar:/home/runner/.minecraft/libraries/com/google/errorprone/error_prone_annotations/2.18.0/error_prone_annotations-2.18.0.jar:/home/runner/.minecraft/libraries/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar:/home/runner/.minecraft/libraries/org/jline/jline-terminal/3.20.0/jline-terminal-3.20.0.jar:/home/runner/.minecraft/versions/neoforge-21.1.269/neoforge-21.1.269.jar:/home/runner/work/deathbreakdown/deathbreakdown/HeadlessMC/cache/patches/1/21/ea2d0c7d537e8d9c72264288806568ac7c3dc6b2266632afbd572db2043a6ee1/a76203c9f5d4e935770bfb01f684c9d38b9a234c16159ec0f49d930df0a27c18/log4j/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23103!/:?]
+	... 20 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23103!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23103!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23103!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23153!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23103!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23103!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23103!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23153!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/runner/.minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/runner/.minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/runner/.minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/runner/.minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/runner/.minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/runner/.minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/.minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/.minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/runner/.minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/runner/.minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/.minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/runner/.minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/runner/.minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/runner/.minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/runner/.minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/runner/.minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/runner/.minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/runner/.minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/runner/.minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/.minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/runner/.minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/runner/.minecraft/libraries/net/neoforged/fancymodloader/earlydisplay/4.0.46/earlydisplay-4.0.46.jar:/home/runner/.minecraft/libraries/net/neoforged/fancymodloader/loader/4.0.46/loader-4.0.46.jar:/home/runner/.minecraft/libraries/net/neoforged/accesstransformers/at-modlauncher/10.0.1/at-modlauncher-10.0.1.jar:/home/runner/.minecraft/libraries/net/neoforged/accesstransformers/10.0.1/accesstransformers-10.0.1.jar:/home/runner/.minecraft/libraries/net/neoforged/bus/8.0.5/bus-8.0.5.jar:/home/runner/.minecraft/libraries/net/neoforged/coremods/7.0.3/coremods-7.0.3.jar:/home/runner/.minecraft/libraries/cpw/mods/modlauncher/11.0.5/modlauncher-11.0.5.jar:/home/runner/.minecraft/libraries/net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/toml/3.8.3/toml-3.8.3.jar:/home/runner/.minecraft/libraries/com/electronwill/night-config/core/3.8.3/core-3.8.3.jar:/home/runner/.minecraft/libraries/net/neoforged/JarJarSelector/0.4.1/JarJarSelector-0.4.1.jar:/home/runner/.minecraft/libraries/net/neoforged/JarJarMetadata/0.4.1/JarJarMetadata-0.4.1.jar:/home/runner/.minecraft/libraries/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar:/home/runner/.minecraft/libraries/net/jodah/typetools/0.6.3/typetools-0.6.3.jar:/home/runner/.minecraft/libraries/net/minecrell/terminalconsoleappender/1.3.0/terminalconsoleappender-1.3.0.jar:/home/runner/.minecraft/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.minecraft/libraries/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar:/home/runner/.minecraft/libraries/cpw/mods/bootstraplauncher/2.0.2/bootstraplauncher-2.0.2.jar:/home/runner/.minecraft/libraries/cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/runner/.minecraft/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/runner/.minecraft/libraries/net/neoforged/JarJarFileSystems/0.4.1/JarJarFileSystems-0.4.1.jar:/home/runner/.minecraft/libraries/org/antlr/antlr4-runtime/4.13.1/antlr4-runtime-4.13.1.jar:/home/runner/.minecraft/libraries/net/minecraftforge/srgutils/0.4.15/srgutils-0.4.15.jar:/home/runner/.minecraft/libraries/org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.jar:/home/runner/.minecraft/libraries/org/jline/jline-reader/3.20.0/jline-reader-3.20.0.jar:/home/runner/.minecraft/libraries/com/machinezoo/noexception/noexception/1.7.1/noexception-1.7.1.jar:/home/runner/.minecraft/libraries/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.minecraft/libraries/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar:/home/runner/.minecraft/libraries/org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar:/home/runner/.minecraft/libraries/com/google/errorprone/error_prone_annotations/2.18.0/error_prone_annotations-2.18.0.jar:/home/runner/.minecraft/libraries/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar:/home/runner/.minecraft/libraries/org/jline/jline-terminal/3.20.0/jline-terminal-3.20.0.jar:/home/runner/.minecraft/versions/neoforge-21.1.269/neoforge-21.1.269.jar:/home/runner/work/deathbreakdown/deathbreakdown/HeadlessMC/cache/patches/1/21/ea2d0c7d537e8d9c72264288806568ac7c3dc6b2266632afbd572db2043a6ee1/a76203c9f5d4e935770bfb01f684c9d38b9a234c16159ec0f49d930df0a27c18/log4j/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23119!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23103!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23103!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23103!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.46.jar%23148!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23153!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23153!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+[30Dec2026 20:48:08.922] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/deathbreakdown, mod/mc_runtime_test, mod/neoforge
+[30Dec2026 20:48:08.996] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:08.997] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.000] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.000] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.001] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.002] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.002] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.002] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.002] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.002] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.002] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.002] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.003] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.003] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.003] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.004] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.004] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.004] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.004] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.004] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.015] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
+[30Dec2026 20:48:09.449] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
+[30Dec2026 20:48:09.536] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.538] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.539] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.539] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.539] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.697] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.697] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.697] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.697] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.697] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.698] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.749] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.750] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.755] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.755] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.806] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.806] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.854] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.854] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.910] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.910] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:09.961] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:09.961] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.015] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.015] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.060] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.060] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.140] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.140] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.192] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.192] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.222] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.225] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.251] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.251] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.359] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.359] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.360] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.360] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.399] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.399] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.457] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.457] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.509] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.509] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.551] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.551] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.611] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.611] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.660] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.660] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.732] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.732] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.752] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.752] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.803] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.803] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.855] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.855] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.905] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.905] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:10.955] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:10.956] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.011] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.011] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.061] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.061] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.116] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.116] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.159] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.160] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.211] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.211] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.263] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.263] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.301] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.301] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.354] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.354] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.405] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.405] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.463] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.463] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.498] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.498] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.564] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.564] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.610] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.610] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.660] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.660] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.713] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.713] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.762] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.763] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.812] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.812] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.897] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:11.897] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:11.917] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[30Dec2026 20:48:11.917] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[30Dec2026 20:48:11.936] [Render thread/ERROR] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:107) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:99) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:128) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:42) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.46/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.46.jar%23148!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23153!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23153!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+[30Dec2026 20:48:12.118] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[30Dec2026 20:48:12.140] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[30Dec2026 20:48:12.141] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[30Dec2026 20:48:12.142] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[30Dec2026 20:48:12.144] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[30Dec2026 20:48:12.152] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[30Dec2026 20:48:12.153] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[30Dec2026 20:48:12.154] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[30Dec2026 20:48:12.154] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[30Dec2026 20:48:12.418] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[30Dec2026 20:48:12.424] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[30Dec2026 20:48:12.425] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[30Dec2026 20:48:12.425] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[30Dec2026 20:48:12.425] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[30Dec2026 20:48:12.535] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[30Dec2026 20:48:12.665] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[30Dec2026 20:48:12.666] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.666] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.GenericMessageScreen@590dea35
+[30Dec2026 20:48:12.702] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest: waiting for the world
+[30Dec2026 20:48:12.716] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.716] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.720] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.720] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.723] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.723] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.726] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.726] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.729] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.729] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.731] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.731] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.732] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.732] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.733] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.733] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.734] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.734] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.735] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.735] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.801] [IO-Worker-1/INFO] [com.mojang.realmsclient.client.RealmsClient/]: Could not authorize you against Realms server: javax.ws.rs.BadRequestException: Invalid session
+[30Dec2026 20:48:12.801] [IO-Worker-1/ERROR] [com.mojang.realmsclient.RealmsAvailability/]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'javax.ws.rs.BadRequestException: Invalid session'
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:447) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:232) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:51) ~[client-1.21.1-20240808.144430-srg.jar%23178!/:?]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+[30Dec2026 20:48:12.822] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest state: player=false server=false screen=TitleScreen holding=false hurt=false final=false packet=false summary=false button=false recap=false
+[30Dec2026 20:48:12.823] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.823] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.824] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.824] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.855] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.855] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.905] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.906] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:12.956] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:12.956] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.006] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.006] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.056] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.056] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.106] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.106] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.156] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.157] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.207] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.207] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.257] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.257] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.307] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.307] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.357] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.358] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.408] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.408] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.458] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.458] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.508] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.508] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.558] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.559] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.609] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.609] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.659] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.659] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.794] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.794] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.794] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.794] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.810] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.811] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.861] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.861] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.911] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.911] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:13.961] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:13.961] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.011] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.012] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.062] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.062] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.112] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.112] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.162] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.162] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.212] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.213] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.263] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.263] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.313] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.313] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.363] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.363] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.413] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.413] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.464] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.464] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.514] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.514] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.564] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.564] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.614] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.614] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:14.648] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for overlay to disappear...
+[30Dec2026 20:48:14.648] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.TitleScreen@37c74e4e
+[30Dec2026 20:48:15.521] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest state: player=false server=false screen=GenericMessageScreen holding=false hurt=false final=false packet=false summary=false button=false recap=false
+[30Dec2026 20:48:16.290] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1290 recipes
+[30Dec2026 20:48:16.557] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1399 advancements
+[30Dec2026 20:48:17.158] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.worldselection.CreateWorldScreen@382e7f70
+[30Dec2026 20:48:17.493] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.21.1
+[30Dec2026 20:48:17.493] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[30Dec2026 20:48:27.005] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[30Dec2026 20:48:27.280] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[30Dec2026 20:48:27.759] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[30Dec2026 20:48:28.216] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[30Dec2026 20:48:28.615] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[30Dec2026 20:48:29.188] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[30Dec2026 20:48:29.650] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[30Dec2026 20:48:30.183] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[30Dec2026 20:48:30.722] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[30Dec2026 20:48:31.145] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[30Dec2026 20:48:31.686] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[30Dec2026 20:48:32.174] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[30Dec2026 20:48:32.574] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[30Dec2026 20:48:32.618] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 12, from 10
+[30Dec2026 20:48:32.619] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 12, from 0
+[30Dec2026 20:48:32.873] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.874] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.875] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.875] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.880] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.881] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.881] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.882] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.882] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:32.885] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.041] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 5948 ms
+[30Dec2026 20:48:33.041] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest state: player=false server=true screen=LevelLoadingScreen holding=false hurt=false final=false packet=false summary=false button=false recap=false
+[30Dec2026 20:48:33.041] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.045] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.045] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.046] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.046] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.047] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.047] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.048] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.048] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.055] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.135] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.136] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.241] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.242] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.371] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.372] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.372] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.632] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.633] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.711] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.712] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.713] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.714] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.717] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting for player to load... screen: net.minecraft.client.gui.screens.LevelLoadingScreen@8f2513c
+[30Dec2026 20:48:33.729] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Offline[local:E:8ff786c0] logged in with entity id 51 at (47.5, 109.0, 35.5)
+[30Dec2026 20:48:33.762] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Offline joined the game
+[30Dec2026 20:48:34.574] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2 advancements
+[30Dec2026 20:48:34.616] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:34.648] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.683] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest state: player=true server=true screen=ReceivingLevelScreen holding=false hurt=false final=false packet=false summary=false button=false recap=false
+[30Dec2026 20:48:35.692] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.702] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.716] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.724] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.734] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.741] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.750] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.762] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.772] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:35.780] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.006] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.017] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.024] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.031] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.040] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.044] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.272] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.282] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.297] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.312] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.322] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.331] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.922] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@510579b9
+[30Dec2026 20:48:36.929] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 75 ticks before testing...
+[30Dec2026 20:48:36.938] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 74 ticks before testing...
+[30Dec2026 20:48:36.948] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 73 ticks before testing...
+[30Dec2026 20:48:36.951] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 72 ticks before testing...
+[30Dec2026 20:48:36.955] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 71 ticks before testing...
+[30Dec2026 20:48:36.959] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 70 ticks before testing...
+[30Dec2026 20:48:36.962] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 69 ticks before testing...
+[30Dec2026 20:48:36.966] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 68 ticks before testing...
+[30Dec2026 20:48:36.969] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 67 ticks before testing...
+[30Dec2026 20:48:37.062] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.069] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.263] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.269] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.273] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.277] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.478] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.484] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.492] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.498] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.503] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.709] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest state: player=true server=true screen=Hold holding=true hurt=false final=false packet=false summary=false button=false recap=false
+[30Dec2026 20:48:37.711] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.720] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.726] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.737] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.923] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.927] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.930] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.932] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:37.935] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.111] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.115] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.119] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.339] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.344] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.349] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.356] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.363] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.577] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest: hurting the player
+[30Dec2026 20:48:38.578] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.581] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.584] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.587] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.589] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.654] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Offline has made the advancement [Suit Up]
+[30Dec2026 20:48:38.773] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Offline has made the advancement [Suit Up]
+[30Dec2026 20:48:38.793] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 10 advancements
+[30Dec2026 20:48:38.798] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.810] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.814] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:38.818] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.114] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.117] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.121] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.124] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.127] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.130] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.418] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.424] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.467] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.476] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.485] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.487] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.769] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest state: player=true server=true screen=Hold holding=true hurt=true final=false packet=false summary=false button=false recap=false
+[30Dec2026 20:48:39.769] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] In the last 10 seconds: 1 hit, 4❤ lost, 2.4❤ healed. You have 8.4❤ left.
+[30Dec2026 20:48:39.770] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT]  Lava: 1 hit, -4❤
+[30Dec2026 20:48:39.770] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT]  You have Night Vision II (1:59).
+[30Dec2026 20:48:39.771] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT]  Fire Protection IV would have stopped 3.2❤ more.
+[30Dec2026 20:48:39.783] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.789] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.796] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.802] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.807] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.813] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.819] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.819] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Offline hit the ground too hard
+[30Dec2026 20:48:39.825] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@10b40e87
+[30Dec2026 20:48:39.834] [Server thread/INFO] [Death Breakdown/]: Death Breakdown client selftest: health after the hits 0.0
+[30Dec2026 20:48:40.060] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Death Breakdown] Killed by Fall: 24❤ in 2 hits. Press K to see it again.
+[30Dec2026 20:48:40.065] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Offline hit the ground too hard
+[30Dec2026 20:48:40.096] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: net.minecraft.client.gui.screens.ReceivingLevelScreen@1c5123ca
+[30Dec2026 20:48:40.102] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 99 ticks before testing...
+[30Dec2026 20:48:40.106] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 98 ticks before testing...
+[30Dec2026 20:48:40.108] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 97 ticks before testing...
+[30Dec2026 20:48:40.113] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 96 ticks before testing...
+[30Dec2026 20:48:40.278] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@3ad6ecc5
+[30Dec2026 20:48:40.287] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@3ad6ecc5
+[30Dec2026 20:48:40.291] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ClientSelfTest$Hold@3ad6ecc5
+[30Dec2026 20:48:40.570] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Death Breakdown] Offline shared a death: Killed by Fall: 24❤ in 2 hits. [Open]
+[30Dec2026 20:48:40.589] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.599] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.606] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.610] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.614] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.621] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.628] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.636] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@46756a5b
+[30Dec2026 20:48:40.864] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Death Breakdown: see exactly what killed you.
+[30Dec2026 20:48:40.865] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /deathbreakdown - or /db: your last death recap again (with the mod: press K)
+[30Dec2026 20:48:40.866] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db history - your last 5 deaths, click one to open it
+[30Dec2026 20:48:40.866] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db history <cause> - only those deaths, like /db history creeper
+[30Dec2026 20:48:40.866] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db show <number> - open one from the history (1 = newest)
+[30Dec2026 20:48:40.866] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db items - everything you dropped when you died (add a number for an older death)
+[30Dec2026 20:48:40.867] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db health - how your health went up and down before you died (add a number for an older death)
+[30Dec2026 20:48:40.867] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db effects - the potion effects you had when you died, and the ones that had just run out
+[30Dec2026 20:48:40.867] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db now - while you're alive: what just hit you, what your gear stopped and how long you'd last
+[30Dec2026 20:48:40.867] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db close - your last close call again
+[30Dec2026 20:48:40.867] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db stats - how often you died, what killed you the most, and your close calls
+[30Dec2026 20:48:40.868] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db copy - copy your last recap as text
+[30Dec2026 20:48:40.868] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db share - show your last death to everyone (add a player's name, or a number for an older death)
+[30Dec2026 20:48:40.868] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] /db shared - the deaths others shared, click one to open it (off and on: hide them or not)
+[30Dec2026 20:48:40.868] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Death Breakdown] Close call! 1❤ left after Zombie. [What happened]
+[30Dec2026 20:48:40.869] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Your last close call, just now: 1❤ left after Zombie.
+[30Dec2026 20:48:40.872] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] In 10 seconds: 1 hit, 2.5❤ lost. You had 1❤ left.
+[30Dec2026 20:48:40.872] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT]  Zombie: 1 hit, -2.5❤
+[30Dec2026 20:48:40.872] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT]  Iron armor would have stopped 1.3❤.
+[30Dec2026 20:48:40.927] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ConfigScreen@46270641
+[30Dec2026 20:48:40.940] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ConfigScreen@46270641
+[30Dec2026 20:48:40.950] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ConfigScreen@46270641
+[30Dec2026 20:48:40.965] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ConfigScreen@46270641
+[30Dec2026 20:48:40.972] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ConfigScreen@46270641
+[30Dec2026 20:48:40.976] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.ConfigScreen@46270641
+[30Dec2026 20:48:41.220] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@3a96b5a1
+[30Dec2026 20:48:41.221] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@3a96b5a1
+[30Dec2026 20:48:41.222] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@3a96b5a1
+[30Dec2026 20:48:41.222] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@3a96b5a1
+[30Dec2026 20:48:41.223] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@3a96b5a1
+[30Dec2026 20:48:41.223] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@3a96b5a1
+[30Dec2026 20:48:41.242] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[30Dec2026 20:48:41.282] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[30Dec2026 20:48:41.304] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[30Dec2026 20:48:41.304] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[30Dec2026 20:48:41.506] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 78 ticks before testing...
+[30Dec2026 20:48:41.513] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 77 ticks before testing...
+[30Dec2026 20:48:41.523] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 76 ticks before testing...
+[30Dec2026 20:48:41.530] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 75 ticks before testing...
+[30Dec2026 20:48:41.537] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 74 ticks before testing...
+[30Dec2026 20:48:41.700] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@54d8c998
+[30Dec2026 20:48:41.704] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@54d8c998
+[30Dec2026 20:48:41.708] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@54d8c998
+[30Dec2026 20:48:41.712] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.RecapScreen@54d8c998
+[30Dec2026 20:48:41.960] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest state: player=true server=true screen=RecapScreen holding=true hurt=true final=true packet=true summary=true button=true recap=true
+[30Dec2026 20:48:41.969] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.DropsScreen@6e530ccc
+[30Dec2026 20:48:41.973] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.DropsScreen@6e530ccc
+[30Dec2026 20:48:41.977] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.DropsScreen@6e530ccc
+[30Dec2026 20:48:41.981] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.DropsScreen@6e530ccc
+[30Dec2026 20:48:41.985] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.DropsScreen@6e530ccc
+[30Dec2026 20:48:41.989] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.DropsScreen@6e530ccc
+[30Dec2026 20:48:42.212] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.221] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.232] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.239] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.498] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.508] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.513] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.517] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.521] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.528] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Screen not yet null: com.cosmiclogic.deathbreakdown.client.HealthScreen@dffa7ce
+[30Dec2026 20:48:42.770] [Render thread/INFO] [Death Breakdown/]: Death Breakdown client selftest PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call, sharing a death (1 in history, 861 particles, 1 HUD frames)
+[30Dec2026 20:48:42.776] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 53 ticks before testing...
+[30Dec2026 20:48:42.788] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 52 ticks before testing...
+[30Dec2026 20:48:42.800] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 51 ticks before testing...
+[30Dec2026 20:48:42.812] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 50 ticks before testing...
+[30Dec2026 20:48:42.822] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 49 ticks before testing...
+[30Dec2026 20:48:42.919] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 48 ticks before testing...
+[30Dec2026 20:48:42.925] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 47 ticks before testing...
+[30Dec2026 20:48:42.930] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 46 ticks before testing...
+[30Dec2026 20:48:42.934] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 45 ticks before testing...
+[30Dec2026 20:48:43.019] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 44 ticks before testing...
+[30Dec2026 20:48:43.029] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 43 ticks before testing...
+[30Dec2026 20:48:43.126] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 42 ticks before testing...
+[30Dec2026 20:48:43.149] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 41 ticks before testing...
+[30Dec2026 20:48:43.246] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 40 ticks before testing...
+[30Dec2026 20:48:43.256] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 39 ticks before testing...
+[30Dec2026 20:48:43.351] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 38 ticks before testing...
+[30Dec2026 20:48:43.358] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 37 ticks before testing...
+[30Dec2026 20:48:43.446] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 36 ticks before testing...
+[30Dec2026 20:48:43.452] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 35 ticks before testing...
+[30Dec2026 20:48:43.569] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 34 ticks before testing...
+[30Dec2026 20:48:43.581] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 33 ticks before testing...
+[30Dec2026 20:48:43.589] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 32 ticks before testing...
+[30Dec2026 20:48:43.693] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 31 ticks before testing...
+[30Dec2026 20:48:43.698] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 30 ticks before testing...
+[30Dec2026 20:48:43.885] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 29 ticks before testing...
+[30Dec2026 20:48:43.899] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 28 ticks before testing...
+[30Dec2026 20:48:43.913] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 27 ticks before testing...
+[30Dec2026 20:48:43.934] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 26 ticks before testing...
+[30Dec2026 20:48:44.071] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 25 ticks before testing...
+[30Dec2026 20:48:44.088] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 24 ticks before testing...
+[30Dec2026 20:48:44.105] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 23 ticks before testing...
+[30Dec2026 20:48:44.116] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 22 ticks before testing...
+[30Dec2026 20:48:44.217] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 21 ticks before testing...
+[30Dec2026 20:48:44.222] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 20 ticks before testing...
+[30Dec2026 20:48:44.227] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 19 ticks before testing...
+[30Dec2026 20:48:44.324] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 18 ticks before testing...
+[30Dec2026 20:48:44.329] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 17 ticks before testing...
+[30Dec2026 20:48:44.411] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 16 ticks before testing...
+[30Dec2026 20:48:44.417] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 15 ticks before testing...
+[30Dec2026 20:48:44.502] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 14 ticks before testing...
+[30Dec2026 20:48:44.580] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 13 ticks before testing...
+[30Dec2026 20:48:44.585] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 12 ticks before testing...
+[30Dec2026 20:48:44.663] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 11 ticks before testing...
+[30Dec2026 20:48:44.669] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 10 ticks before testing...
+[30Dec2026 20:48:44.751] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 9 ticks before testing...
+[30Dec2026 20:48:44.829] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 8 ticks before testing...
+[30Dec2026 20:48:44.841] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 7 ticks before testing...
+[30Dec2026 20:48:44.923] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 6 ticks before testing...
+[30Dec2026 20:48:44.931] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 5 ticks before testing...
+[30Dec2026 20:48:45.015] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 4 ticks before testing...
+[30Dec2026 20:48:45.020] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 3 ticks before testing...
+[30Dec2026 20:48:45.113] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 2 ticks before testing...
+[30Dec2026 20:48:45.117] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Waiting 1 ticks before testing...
+[30Dec2026 20:48:45.198] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Running game tests...
+[30Dec2026 20:48:45.202] [Server thread/INFO] [me.earth.mc_runtime_test.McGameTestRunner/]: TestFunctions: []
+[30Dec2026 20:48:45.203] [Render thread/INFO] [net.minecraft.client.Minecraft/]: No tests found, Successfully finished.
+[30Dec2026 20:48:45.240] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[30Dec2026 20:48:45.242] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[30Dec2026 20:48:45.248] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[30Dec2026 20:48:46.209] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[30Dec2026 20:48:46.454] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[30Dec2026 20:48:46.457] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[30Dec2026 20:48:46.461] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[30Dec2026 20:48:46.461] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[30Dec2026 20:48:46.461] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[30Dec2026 20:48:46.461] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
+[30Dec2026 20:48:46.660] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
