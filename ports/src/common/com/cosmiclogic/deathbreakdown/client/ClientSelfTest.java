@@ -152,6 +152,17 @@ public final class ClientSelfTest {
             hurtAt = now;
             return;
         }
+        // The test tool clicks "Respawn" at once, sometimes before the recap could open by itself: die once more.
+        if (sawDeathPacket && !sawRecapScreen && ClientRecap.screen(mc) == null && ++tries <= 26) {
+            DeathBreakdown.LOG.info("Death Breakdown client selftest: respawned too soon, dying again");
+            ClientRecap.setScreen(mc, new Hold());
+            hurt = false;
+            finalHit = false;
+            mended = false;
+            sawDeathPacket = false;
+            hurtAt = now + 1500;
+            return;
+        }
         if (sawRecapScreen && !reopened) {
             reopened = true;
             ClientRecap.setScreen(mc, null);
