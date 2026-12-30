@@ -164,7 +164,7 @@ public final class ClientSelfTest112 {
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
                     + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, /db now, close call, sharing a death, all deaths with search and pins, statistics ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
-                    + Extras112.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
+                    + Extras112.hudFrames + " HUD frames, server found by its channel: " + ClientRecap112.serverSaidSo(mc) + ")" : "FAIL: missing" + missing);
         }
     }
 
