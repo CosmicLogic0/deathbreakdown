@@ -30,7 +30,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|health [n]|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -38,8 +38,8 @@ public class RecapCommand112 extends CommandBase {
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, net.minecraft.util.math.BlockPos pos) {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, sender.canUseCommand(2, getName())
-                    ? new String[]{"help", "history", "stats", "show", "items", "copy", "player", "reload"}
-                    : new String[]{"help", "history", "stats", "show", "items", "copy"});
+                    ? new String[]{"help", "history", "stats", "show", "items", "health", "copy", "player", "reload"}
+                    : new String[]{"help", "history", "stats", "show", "items", "health", "copy"});
         }
         if (args.length >= 2 && args[0].equals("history") && sender.getCommandSenderEntity() != null) {
             // names can have spaces: complete the word being typed
@@ -132,7 +132,7 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         int n = 1;
-        if (sub.equals("show") || sub.equals("items")) {
+        if (sub.equals("show") || sub.equals("items") || sub.equals("health")) {
             try { n = Integer.parseInt(args.length > 1 ? args[1] : "1"); } catch (NumberFormatException ignored) {}
             if (n < 1 || n > h.size()) {
                 p.sendMessage(new TextComponentString("You have " + h.size() + (h.size() == 1 ? " death" : " deaths") + " saved. /deathbreakdown history lists them."));
@@ -144,7 +144,29 @@ public class RecapCommand112 extends CommandBase {
             say(p, line.isEmpty() ? "You didn't drop anything that time." : line, line.isEmpty() ? net.minecraft.util.text.TextFormatting.GRAY : net.minecraft.util.text.TextFormatting.WHITE);
             return;
         }
+        if (sub.equals("health")) { // 1.8.0: the health graph in chat, one row a second
+            Recap r = h.get(h.size() - n);
+            boolean hearts = DeathBreakdown112.config.hearts;
+            List<com.cosmiclogic.deathbreakdown.core.HealthLine.Row> rows = com.cosmiclogic.deathbreakdown.core.HealthLine.rows(r, hearts);
+            if (rows.isEmpty()) {
+                say(p, "That death is from before Death Breakdown 1.8.0, so its health wasn't saved.", net.minecraft.util.text.TextFormatting.GRAY);
+                return;
+            }
+            say(p, "Your health before you died", net.minecraft.util.text.TextFormatting.GOLD);
+            for (com.cosmiclogic.deathbreakdown.core.HealthLine.Row row : rows) p.sendMessage(healthRow(row, hearts));
+            say(p, com.cosmiclogic.deathbreakdown.core.HealthLine.sentence(r, hearts), net.minecraft.util.text.TextFormatting.GRAY);
+            return;
+        }
         ServerEvents112.send(p, h.get(h.size() - n), false);
+    }
+
+    static TextComponentString healthRow(com.cosmiclogic.deathbreakdown.core.HealthLine.Row row, boolean hearts) {
+        TextComponentString out = ServerEvents112.color(row.bar(), net.minecraft.util.text.TextFormatting.RED);
+        out.appendSibling(ServerEvents112.color(row.empty(), net.minecraft.util.text.TextFormatting.DARK_GRAY));
+        out.appendSibling(ServerEvents112.color(" " + row.time, net.minecraft.util.text.TextFormatting.GRAY));
+        out.appendSibling(ServerEvents112.color("  " + row.amount(hearts), net.minecraft.util.text.TextFormatting.WHITE));
+        if (!row.events.isEmpty()) out.appendSibling(ServerEvents112.color("  " + row.events, net.minecraft.util.text.TextFormatting.YELLOW));
+        return out;
     }
 
     private static void help(ICommandSender s, boolean op) {
@@ -154,6 +176,7 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/db history <cause> - only those deaths, like /db history creeper", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db show <number> - open one from the history (1 = newest)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db items - everything you dropped when you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db health - how your health went up and down before you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db stats - how often you died, and what killed you the most", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
         if (op) {
@@ -211,6 +234,8 @@ public class RecapCommand112 extends CommandBase {
             log.add(id, new Hit(now - 4000, "Lava", "", Hit.Kind.ENVIRONMENT, ServerEvents112.typeId(lava), 8, 0, 1.5F, 0, 0, 0, 6.5F, 13.5F, false));
             log.add(id, new Hit(now, ServerEvents112.sourceName(hit), ServerEvents112.weapon(hit), ServerEvents112.kind(hit),
                     ServerEvents112.typeId(hit), 20, 9, 2, 0, 0, 0, 9, 0, false));
+            log.sample(id, now - 5000, 20, 0, 20);
+            log.sample(id, now - 3000, 15.5F, 0, 20);
             Recap r = log.onDeath(id, "Tester", "Tester was slain by Zombie", now, null, gear);
             check(r.hits.size() == 2 && r.finalBlow().finalBlow, "recap built");
             String chat = ServerEvents112.chatSummary(r, true).getUnformattedText();
@@ -219,6 +244,12 @@ public class RecapCommand112 extends CommandBase {
             Recap back = RecapCodec.decode(RecapCodec.encode(r));
             check(back != null && back.hits.size() == 2 && "Iron Sword".equals(back.hits.get(1).weapon), "packet round trip");
             check(RecapCodec.decode(RecapCodec.encodeDeath(r)).gear.size() == 2, "gear in the packet");
+            // 1.8.0: the health graph: healing between the hits, in the hover, the packet and chat
+            check(ServerEvents112.hover(r, true).getUnformattedText().contains("You got 1❤ back"), "healing in the hover");
+            List<com.cosmiclogic.deathbreakdown.core.HealthLine.Row> rows = com.cosmiclogic.deathbreakdown.core.HealthLine.rows(
+                    RecapCodec.decode(RecapCodec.encodeDeath(r)), true);
+            check(!rows.isEmpty() && healthRow(rows.get(rows.size() - 1), true).getUnformattedText().contains("Zombie -4.5❤"), "health rows: " + rows.size());
+            report.append("health ok; ");
             report.append("packet ok; config ok (window ").append(DeathBreakdown112.config.windowSeconds).append("s)");
 
             // 1.1.0: death/replay flag, history, saving in the world folder, capped hover, broken config, Nether

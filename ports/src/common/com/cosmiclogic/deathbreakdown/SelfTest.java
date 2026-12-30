@@ -120,6 +120,8 @@ public final class SelfTest {
                     ServerTracker.typeId(lava), 8, 0, 1.5F, 0, 0, 0, 6.5F, 13.5F, false));
             log.add(id, new Hit(now, ServerTracker.sourceName(hit), ServerTracker.weapon(hit), ServerTracker.kind(hit),
                     ServerTracker.typeId(hit), 20, 9, 2, 0, 0, 0, 9, 0, false));
+            log.sample(id, now - 5000, 20, 0, 20);
+            log.sample(id, now - 3000, 15.5F, 0, 20);
             Recap r = log.onDeath(id, "Tester", "Tester was slain by Zombie", now, null, gear);
             check(r.hits.size() == 2 && r.finalBlow().finalBlow, "recap built");
 
@@ -132,6 +134,14 @@ public final class SelfTest {
             check(RecapCodec.decode(RecapCodec.encodeDeath(r)).gear.size() == 2, "gear in the packet");
             check(ServerTracker.hover(r, true).getString().contains("Wearing Iron Helmet (Protection IV)"), "gear in the hover");
             report.append("packet ok; ");
+
+            // 1.8.0: the health graph: healing between the hits, in the hover, the packet and chat
+            check(com.cosmiclogic.deathbreakdown.core.HealthLine.healed(r.health) == 2, "healed " + com.cosmiclogic.deathbreakdown.core.HealthLine.healed(r.health));
+            check(ServerTracker.hover(r, true).getString().contains("You got 1❤ back"), "healing in the hover");
+            List<com.cosmiclogic.deathbreakdown.core.HealthLine.Row> rows = com.cosmiclogic.deathbreakdown.core.HealthLine.rows(
+                    RecapCodec.decode(RecapCodec.encodeDeath(r)), true);
+            check(!rows.isEmpty() && RecapCommand.healthRow(rows.get(rows.size() - 1), true).getString().contains("Zombie -4.5❤"), "health rows: " + rows.size());
+            report.append("health ok; ");
 
             // 1.1.0: death/replay flag, history, saving in the world folder, capped hover, tip, broken config, Nether
             check(Boolean.TRUE.equals(RecapCodec.isDeath(RecapCodec.encodeDeath(r))), "death flag");

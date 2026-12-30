@@ -4,6 +4,7 @@ import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DamageMath;
 import com.cosmiclogic.deathbreakdown.core.Drop;
 import com.cosmiclogic.deathbreakdown.core.Gear;
+import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
@@ -76,6 +77,17 @@ public class ServerEvents112 {
         saveHistory(p);
     }
 
+    /** Looks at the player's health ten times a second (1.8.0), so the recap can show healing too. */
+    @SubscribeEvent
+    public void onTick(net.minecraftforge.fml.common.gameevent.TickEvent.PlayerTickEvent e) {
+        if (e.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END || !(e.player instanceof EntityPlayerMP)) return;
+        if (e.player.ticksExisted % 2 == 0 && e.player.isEntityAlive()) sample((EntityPlayerMP) e.player);
+    }
+
+    static void sample(EntityPlayerMP p) {
+        DeathBreakdown112.HITS.sample(p.getUniqueID(), System.currentTimeMillis(), p.getHealth(), p.getAbsorptionAmount(), p.getFoodStats().getFoodLevel());
+    }
+
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.player == null) return;
@@ -138,6 +150,8 @@ public class ServerEvents112 {
         if (!gear.isEmpty()) hover.appendSibling(col("\n" + gear, p, Palette.Slot.INFO, TextFormatting.GRAY));
         String drops = DeathBreakdown112.config.showDrops ? RecapText.dropsLine(r, RecapText.HOVER_DROPS) : "";
         if (!drops.isEmpty()) hover.appendSibling(col("\n" + drops, p, Palette.Slot.INFO, TextFormatting.GRAY));
+        String health = DeathBreakdown112.config.showHealth ? HealthLine.sentence(r, hearts) : "";
+        if (!health.isEmpty()) hover.appendSibling(col("\n" + health, p, Palette.Slot.INFO, TextFormatting.GRAY));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }

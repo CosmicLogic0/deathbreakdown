@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.8.0 "The last ten seconds"
+### New
+- **Health graph:** a new **Health** button in the recap draws how your health went up and down before you died, with a line for every hit in the color of its kind.
+- **Healing:** the graph shows what you healed between the hits in green, from food, potions and golden apples alike. Until now the recap only knew about damage.
+- **Gold hearts** are drawn on top of your health, so you see how long a golden apple held.
+- **Hover** the graph for that exact moment: your health, your food, or everything about the hit under the mouse.
+- **In one line:** "From 10❤ to 0 in 4.2 seconds. You got 3❤ back on the way." It also tells you when you were too hungry to heal.
+- **`/db health`** shows the graph in chat, one row a second, also for players without the mod. `/db health 3` is for an older death.
+- **Setting:** Health graph (`showHealth`), on by default.
+
+### Improved
+- The chat details, the copied text and the saved deaths have it too. It works together with 1.2.0 to 1.7.0 on the other side: they just don't show the graph.
+- The buttons under the recap get narrower on small windows, so all of them fit.
+
+### Fixed
+- Nothing was broken in 1.7.0 that we know of.
+
 ## 1.7.0 "What you lost"
 ### New
 - **Items you dropped:** a new **Items** button in the recap lists everything you lost, with icons, counts, enchantments and durability on hover. Enchanted things come first, and stacks of the same item are added up.

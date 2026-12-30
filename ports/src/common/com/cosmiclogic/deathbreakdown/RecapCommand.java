@@ -1,6 +1,7 @@
 package com.cosmiclogic.deathbreakdown;
 
 import com.cosmiclogic.deathbreakdown.core.DeathFilter;
+import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
 import com.mojang.brigadier.CommandDispatcher;
@@ -30,6 +31,7 @@ import java.util.function.Predicate;
  *   history <cause> only the deaths by that cause, like creeper
  *   show <n>        open one from the history    copy             copy your last recap as text
  *   items [n]       everything you dropped when you died
+ *   health [n]      how your health went up and down before you died
  *   stats           how often you died, and the top killers
  *   help            what all this does
  * For ops: player <name> (someone else's last recap, level 2), reload (level 2), selftest (CI, level 4).
@@ -57,6 +59,9 @@ public final class RecapCommand {
                 .then(Commands.literal("items").executes(c -> items(c.getSource(), 1))
                         .then(Commands.argument("number", IntegerArgument.integer(1, 20))
                                 .executes(c -> items(c.getSource(), IntegerArgument.getInteger(c, "number")))))
+                .then(Commands.literal("health").executes(c -> health(c.getSource(), 1))
+                        .then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                                .executes(c -> health(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 //#else
                 .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
                         .then(Commands.argument("cause", StringArgumentType.greedyString())
@@ -67,6 +72,9 @@ public final class RecapCommand {
                 .then(Commands.literal("items").executes(c -> items(c.getSource(), 1))
                         .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                                 .executes(c -> items(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
+                .then(Commands.literal("health").executes(c -> health(c.getSource(), 1))
+                        .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
+                                .executes(c -> health(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 //#endif
                 .then(Commands.literal("stats").executes(c -> stats(c.getSource())))
                 .then(Commands.literal("copy").executes(c -> copy(c.getSource())))
@@ -147,6 +155,31 @@ public final class RecapCommand {
         }
         send(s, Txt.lit(RecapText.dropsLine(r, Integer.MAX_VALUE)));
         return Math.max(1, r.drops.size());
+    }
+
+    /** 1.8.0: the health graph in chat, one row a second. */
+    private static int health(CommandSourceStack s, int n) {
+        ServerPlayer p = player(s);
+        Recap r = p == null ? null : saved(s, p, n);
+        if (r == null) return 0;
+        boolean hearts = DeathBreakdown.config.hearts;
+        List<HealthLine.Row> rows = HealthLine.rows(r, hearts);
+        if (rows.isEmpty()) {
+            send(s, Txt.lit("That death is from before Death Breakdown 1.8.0, so its health wasn't saved.").withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        send(s, Txt.lit("Your health before you died").withStyle(ChatFormatting.GOLD));
+        for (HealthLine.Row row : rows) send(s, healthRow(row, hearts));
+        send(s, Txt.lit(HealthLine.sentence(r, hearts)).withStyle(ChatFormatting.GRAY));
+        return rows.size();
+    }
+
+    static MutableComponent healthRow(HealthLine.Row row, boolean hearts) {
+        return Txt.lit(row.bar()).withStyle(ChatFormatting.RED)
+                .append(Txt.lit(row.empty()).withStyle(ChatFormatting.DARK_GRAY))
+                .append(Txt.lit(" " + row.time).withStyle(ChatFormatting.GRAY))
+                .append(Txt.lit("  " + row.amount(hearts)).withStyle(ChatFormatting.WHITE))
+                .append(Txt.lit(row.events.isEmpty() ? "" : "  " + row.events).withStyle(ChatFormatting.YELLOW));
     }
 
     /** The {@code n}th newest saved death, or null after saying why there isn't one. */
@@ -250,6 +283,7 @@ public final class RecapCommand {
         line(s, "/db history <cause>", "only those deaths, like /db history creeper");
         line(s, "/db show <number>", "open one from the history (1 = newest)");
         line(s, "/db items", "everything you dropped when you died (add a number for an older death)");
+        line(s, "/db health", "how your health went up and down before you died (add a number for an older death)");
         line(s, "/db stats", "how often you died, and what killed you the most");
         line(s, "/db copy", "copy your last recap as text");
         if (op) {

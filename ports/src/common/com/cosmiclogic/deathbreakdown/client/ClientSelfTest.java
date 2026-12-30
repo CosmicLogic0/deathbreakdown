@@ -26,12 +26,12 @@ public final class ClientSelfTest {
     public static java.util.function.Supplier<String> loaderCheck = () -> null;
 
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
-    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn;
+    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
     private static ConfigScreen cs;
     private static final java.util.List<String> settingsFail = new java.util.ArrayList<>();
     private static String savedText;
-    private static boolean started, enabled, done, reopened, hurt, finalHit, holding, helpAsked;
+    private static boolean started, enabled, done, reopened, hurt, finalHit, mended, holding, helpAsked;
     private static volatile boolean helpDone, helpOk;
     private static long startAt, hurtAt, finalAt, lastLog;
     private static int tries;
@@ -106,6 +106,10 @@ public final class ClientSelfTest {
             finalAt = now + 1200; // after the hurt cooldown (10 ticks)
             return;
         }
+        if (!mended && now >= finalAt - 600) {
+            mended = true;
+            server.execute(() -> server.getPlayerList().getPlayers().get(0).heal(4)); // the health graph has to show it
+        }
         if (!finalHit) {
             if (now < finalAt) return;
             finalHit = true;
@@ -120,6 +124,7 @@ public final class ClientSelfTest {
         if (!sawDeathPacket && mc.player.getHealth() > 0 && now - finalAt > 3000 && ++tries <= 6) {
             hurt = false;
             finalHit = false;
+            mended = false;
             hurtAt = now;
             return;
         }
@@ -162,7 +167,7 @@ public final class ClientSelfTest {
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countOk() ? "" : " death-count(" + countDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
@@ -313,6 +318,22 @@ public final class ClientSelfTest {
                     long ms = ClientMarker.spot == null || ClientMarker.spot.items == null ? 0 : ClientMarker.spot.items.leftMs();
                     if (ms <= 0 || ms >= com.cosmiclogic.deathbreakdown.core.ItemTimer.LIFE_MS) settingsFail.add("items-clock:" + left + ms);
                     ClientMarker.warn(mc);
+                    // 1.8.0: the health graph of the real death above: 20 health, lava, +4, the fall
+                    com.cosmiclogic.deathbreakdown.core.Recap died = ClientRecap.last();
+                    float back = died == null ? -1 : com.cosmiclogic.deathbreakdown.core.HealthLine.healed(died.health);
+                    if (back < 3) settingsFail.add("health-healed:" + back);
+                    if (died != null && (died.health.isEmpty() || died.health.get(0).health < 19.9F || died.health.get(0).food < 0)) settingsFail.add("health-start");
+                    ClientRecap.open(new Hold());
+                    if (ClientRecap.screen(mc) instanceof RecapScreen) ((RecapScreen) ClientRecap.screen(mc)).openHealth();
+                    if (!(ClientRecap.screen(mc) instanceof HealthScreen)) settingsFail.add("health-screen");
+                    waitTicks = 0;
+                    phase = 9;
+                }
+                return;
+            }
+            case 9: {
+                if (healthDrawn >= 2 || waitedLong()) {
+                    if (healthDrawn < 2) settingsFail.add("health-draw");
                     ClientRecap.setScreen(mc, new Hold());
                     phase = 99;
                 }

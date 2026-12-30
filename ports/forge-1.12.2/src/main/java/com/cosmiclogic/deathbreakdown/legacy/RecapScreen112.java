@@ -27,7 +27,7 @@ import java.util.List;
 public class RecapScreen112 extends GuiScreen {
     private static final int PAD = 8;
     private final int ROW_H;
-    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5, ITEMS = 6;
+    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5, ITEMS = 6, HEALTH = 7;
     private static final String SKULL = "☠ ";
 
     private final GuiScreen parent;
@@ -143,9 +143,14 @@ public class RecapScreen112 extends GuiScreen {
         scroll = Math.max(0, recap.hits.size() - visibleRows);
 
         boolean items = cfg.showDrops && (!recap.drops.isEmpty() || recap.level > 0);
-        int bw = 74, gap = 4, n = items ? 4 : 3, bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
+        boolean health = cfg.showHealth && recap.health.size() > 1;
+        int gap = 4, n = 3 + (items ? 1 : 0) + (health ? 1 : 0), bw = Math.min(74, (width - 8 - gap * (n - 1)) / n), bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
         if (items) {
             buttonList.add(new GuiButton(ITEMS, bx, by, bw, 20, "Items (" + recap.dropCount() + ")"));
+            bx += bw + gap;
+        }
+        if (health) {
+            buttonList.add(new GuiButton(HEALTH, bx, by, bw, 20, "Health"));
             bx += bw + gap;
         }
         copyButton = new GuiButton(COPY, bx, by, bw, 20, "Copy");
@@ -166,6 +171,9 @@ public class RecapScreen112 extends GuiScreen {
 
     /** 1.7.0: everything you dropped. */
     void openItems() { mc.displayGuiScreen(new DropsScreen112(this, recap)); }
+
+    /** 1.8.0: how your health went up and down. */
+    void openHealth() { mc.displayGuiScreen(new HealthScreen112(this, recap)); }
 
     private String total(Col c) {
         switch (c) {
@@ -318,6 +326,7 @@ public class RecapScreen112 extends GuiScreen {
             case NEXT: mc.displayGuiScreen(new RecapScreen112(parent, all, cause, index + 1)); break;
             case FILTER: nextFilter(); break;
             case ITEMS: openItems(); break;
+            case HEALTH: openHealth(); break;
             default: break;
         }
     }

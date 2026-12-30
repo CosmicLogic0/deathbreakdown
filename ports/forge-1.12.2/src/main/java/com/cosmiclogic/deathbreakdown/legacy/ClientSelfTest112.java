@@ -22,7 +22,7 @@ public final class ClientSelfTest112 {
     private static String savedText;
     private static boolean started, done, reopened, hurt, holding;
     private static int tries;
-    static volatile int gearDrawn, countDrawn, dropsDrawn;
+    static volatile int gearDrawn, countDrawn, dropsDrawn, healthDrawn;
     private static long startAt, hurtAt, lastLog;
 
     /** Invisible, doesn't pause: keeps the client test from ending before this test is done. */
@@ -83,6 +83,13 @@ public final class ClientSelfTest112 {
                     sp.setItemStackToSlot(net.minecraft.inventory.EntityEquipmentSlot.HEAD, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_HELMET));
                     sp.inventory.setInventorySlotContents(9, new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.DIRT, 64));
                     sp.inventory.setInventorySlotContents(10, new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.DIRT, 20));
+                    ServerEvents112.sample(sp);
+                    sp.hurtResistantTime = 0;
+                    if (sp.attackEntityFrom(DamageSource.LAVA, 8)) {
+                        ServerEvents112.sample(sp);
+                        sp.heal(4); // the health graph has to show it
+                        ServerEvents112.sample(sp);
+                    }
                     for (int i = 0; i < 6 && sp.isEntityAlive(); i++) {
                         sp.hurtResistantTime = 0;
                         sp.attackEntityFrom(i % 2 == 0 ? DamageSource.LAVA : DamageSource.FALL, 8);
@@ -115,7 +122,7 @@ public final class ClientSelfTest112 {
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen")
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countDrawn > 0 && ClientRecap112.last() != null && ClientRecap112.last().deathNumber >= 1 ? "" : " death-count(" + countDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
                     + Extras112.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
         }
@@ -241,6 +248,19 @@ public final class ClientSelfTest112 {
                     long ms = Extras112.spot == null || Extras112.spot.items == null ? 0 : Extras112.spot.items.leftMs();
                     if (ms <= 0 || ms >= com.cosmiclogic.deathbreakdown.core.ItemTimer.LIFE_MS) settingsFail.add("items-clock:" + ms);
                     Extras112.warn(mc);
+                    // 1.8.0: the health graph of the real death above: 20 health, lava, +4, more hits
+                    com.cosmiclogic.deathbreakdown.core.Recap died = ClientRecap112.last();
+                    if (died == null || died.health.size() < 2 || died.health.get(0).food < 0) settingsFail.add("health-line:" + (died == null ? "none" : died.health.size()));
+                    ClientRecap112.open(new Hold());
+                    if (mc.currentScreen instanceof RecapScreen112) ((RecapScreen112) mc.currentScreen).openHealth();
+                    if (!(mc.currentScreen instanceof HealthScreen112)) settingsFail.add("health-screen");
+                    waitTicks = 0;
+                    phase = 9;
+                }
+                return;
+            case 9:
+                if (healthDrawn >= 2 || ++waitTicks > 60) {
+                    if (healthDrawn < 2) settingsFail.add("health-draw");
                     mc.displayGuiScreen(new Hold());
                     phase = 99;
                 }

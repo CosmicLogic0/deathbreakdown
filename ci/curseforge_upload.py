@@ -6,28 +6,25 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.7.0'
+VERSION = '1.8.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.7.0 "What you lost"
+PLUGIN_CHANGELOG = """## 1.8.0 "The last ten seconds"
 ### New
-- **Items you dropped:** `/db items` lists everything you lost, with counts and enchantments. Enchanted things come first, and stacks of the same item are added up. `/db items 3` is for an older death. The list is in the recap book, the chat details and the copied text too.
-- **Inside shulker boxes:** the list shows what was in them, so you know which box to run back for.
-- **Countdown:** about how long your items stay on the ground, in `/db items` and as a part of the action bar. It counts like the server does: only while that place is loaded, and with your own `item-despawn-rate` from spigot.yml.
-- **Warning** above the hotbar when about a minute is left and the player isn't back yet.
-- **Lost levels:** the list says which level the player was.
-- **Settings:** `show.drops` in config.yml, and `hud-show-items` and `items-warning` under `player-defaults`; players can change them in `/db settings`. All on by default; the action bar itself is still off until it's turned on.
+- **Health graph:** `/db health` shows how your health went up and down before you died, one row a second, with every hit next to it. `/db health 3` is for an older death.
+- **Healing:** the graph shows what was healed between the hits, from food, potions and golden apples alike. Until now the recap only knew about damage.
+- **Gold hearts** are listed next to the normal ones (Minecraft 1.15 and newer).
+- **In one line:** the details and the book now say "From 10❤ to 0 in 4.2 seconds. You got 3❤ back on the way." It also tells players when they were too hungry to heal.
+- **Settings:** `show.health` in config.yml; players can change it in `/db settings`. On by default.
 
 ### Improved
-- The list uses what the server really drops, so items that other plugins keep, add or remove are right.
-- Things with Curse of Vanishing are marked as gone, and nothing is listed when the inventory is kept.
-- Your 1.6.0 config.yml and saved deaths keep working as they are.
+- The saved deaths and the copied text have it too.
+- Your 1.7.0 config.yml and saved deaths keep working as they are.
 
 ### Fixed
-- The death marker could think a player was back already if they stayed on the death screen for more than 5 seconds, and then never showed. Now it waits until they've respawned.
-- The curses in the gear list are called what the game calls them: Curse of Vanishing and Curse of Binding.
+- Nothing was broken in 1.7.0 that we know of.
 
 Tested automatically on a real Paper server for every supported version before release.
 

@@ -3,6 +3,7 @@ package com.cosmiclogic.deathbreakdown;
 import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DamageMath;
 import com.cosmiclogic.deathbreakdown.core.DeathStats;
+import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
@@ -109,6 +110,45 @@ public final class ServerTracker {
         List<Recap> saved = dir == null ? new java.util.ArrayList<>() : RecapStore.load(dir, p.getUUID());
         DeathBreakdown.HITS.restore(p.getUUID(), saved);
         DeathBreakdown.STATS.join(p.getUUID(), dir, saved);
+        watchHealth(server(p));
+    }
+
+    /** The server whose players' health is being watched. */
+    private static volatile net.minecraft.server.MinecraftServer watched;
+
+    /**
+     * Looks at every player's health ten times a second (1.8.0), so the recap can show healing too. A light timer
+     * thread only asks the server thread to look, never twice at once; it ends with the server. Needs no per-version
+     * tick event.
+     */
+    static synchronized void watchHealth(net.minecraft.server.MinecraftServer server) {
+        if (watched == server) return;
+        watched = server;
+        java.util.concurrent.atomic.AtomicBoolean asked = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread t = new Thread(() -> {
+            while (watched == server && server.isRunning()) {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                if (!server.isRunning() || !asked.compareAndSet(false, true)) continue;
+                server.execute(() -> {
+                    asked.set(false);
+                    long now = System.currentTimeMillis();
+                    for (ServerPlayer p : server.getPlayerList().getPlayers()) sample(p, now);
+                });
+            }
+            synchronized (ServerTracker.class) {
+                if (watched == server) watched = null; // don't keep a closed world in memory
+            }
+        }, "Death Breakdown health");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    static void sample(ServerPlayer p, long now) {
+        if (p.isAlive()) DeathBreakdown.HITS.sample(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount(), p.getFoodData().getFoodLevel());
     }
 
     public static void onLogout(ServerPlayer p) {
@@ -161,6 +201,8 @@ public final class ServerTracker {
         if (!gear.isEmpty()) hover.append(Txt.col("\n" + gear, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         String drops = DeathBreakdown.config.showDrops ? RecapText.dropsLine(r, RecapText.HOVER_DROPS) : "";
         if (!drops.isEmpty()) hover.append(Txt.col("\n" + drops, p, Palette.Slot.INFO, ChatFormatting.GRAY));
+        String health = DeathBreakdown.config.showHealth ? HealthLine.sentence(r, hearts) : "";
+        if (!health.isEmpty()) hover.append(Txt.col("\n" + health, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }
