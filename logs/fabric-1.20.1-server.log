@@ -1,0 +1,83 @@
+================ last 80 log lines ================
+	at java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?]
+	at java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:422) ~[?:?]
+	at java.nio.file.Files.newInputStream(Files.java:160) ~[?:?]
+	at net.minecraft.class_3808.method_16727(class_3808.java:62) ~[server-intermediary.jar:?]
+	at net.minecraft.class_3806.method_16714(class_3806.java:137) ~[server-intermediary.jar:?]
+	at net.minecraft.class_3807.<init>(class_3807.java:12) ~[server-intermediary.jar:?]
+	at net.minecraft.server.Main.main(Main.java:115) ~[server-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) ~[fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) ~[fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23) ~[fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.server.FabricServerLauncher.main(FabricServerLauncher.java:69) ~[fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.installer.ServerLauncher.main(ServerLauncher.java:71) ~[fabric-server.jar:2.0.1]
+[09:37:28] [main/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[09:37:30] [main/INFO]: Loaded 7 recipes
+[09:37:30] [main/INFO]: Loaded 1271 advancements
+[09:37:30] [main/INFO]: Applied 0 biome modifications to 0 of 64 new biomes in 1.535 ms
+[09:37:30] [Server thread/INFO]: Starting minecraft server version 1.20.1
+[09:37:30] [Server thread/INFO]: Loading properties
+[09:37:30] [Server thread/INFO]: Default game type: SURVIVAL
+[09:37:30] [Server thread/INFO]: Generating keypair
+[09:37:30] [Server thread/INFO]: Starting Minecraft server on *:25565
+[09:37:30] [Server thread/WARN]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[09:37:30] [Server thread/INFO]: Using epoll channel type
+[09:37:30] [Server thread/INFO]: Preparing level "world"
+[09:37:35] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[09:37:35] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[09:37:35] [Worker-Main-1/INFO]: Preparing spawn area: 0%
+[09:37:36] [Worker-Main-2/INFO]: Preparing spawn area: 0%
+[09:37:36] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[09:37:37] [Worker-Main-3/INFO]: Preparing spawn area: 1%
+[09:37:37] [Worker-Main-1/INFO]: Preparing spawn area: 2%
+[09:37:38] [Worker-Main-1/INFO]: Preparing spawn area: 3%
+[09:37:38] [Worker-Main-2/INFO]: Preparing spawn area: 4%
+[09:37:39] [Worker-Main-1/INFO]: Preparing spawn area: 6%
+[09:37:39] [Worker-Main-1/INFO]: Preparing spawn area: 8%
+[09:37:40] [Worker-Main-1/INFO]: Preparing spawn area: 9%
+[09:37:40] [Worker-Main-1/INFO]: Preparing spawn area: 12%
+[09:37:41] [Worker-Main-3/INFO]: Preparing spawn area: 14%
+[09:37:41] [Worker-Main-2/INFO]: Preparing spawn area: 15%
+[09:37:42] [Worker-Main-2/INFO]: Preparing spawn area: 19%
+[09:37:42] [Worker-Main-3/INFO]: Preparing spawn area: 22%
+[09:37:43] [Worker-Main-3/INFO]: Preparing spawn area: 24%
+[09:37:43] [Worker-Main-1/INFO]: Preparing spawn area: 27%
+[09:37:44] [Worker-Main-1/INFO]: Preparing spawn area: 30%
+[09:37:44] [Worker-Main-2/INFO]: Preparing spawn area: 32%
+[09:37:45] [Worker-Main-1/INFO]: Preparing spawn area: 34%
+[09:37:45] [Worker-Main-3/INFO]: Preparing spawn area: 38%
+[09:37:46] [Worker-Main-3/INFO]: Preparing spawn area: 41%
+[09:37:46] [Worker-Main-1/INFO]: Preparing spawn area: 44%
+[09:37:47] [Worker-Main-2/INFO]: Preparing spawn area: 48%
+[09:37:47] [Worker-Main-1/INFO]: Preparing spawn area: 51%
+[09:37:48] [Worker-Main-1/INFO]: Preparing spawn area: 54%
+[09:37:48] [Worker-Main-2/INFO]: Preparing spawn area: 56%
+[09:37:49] [Worker-Main-2/INFO]: Preparing spawn area: 59%
+[09:37:49] [Worker-Main-2/INFO]: Preparing spawn area: 62%
+[09:37:50] [Worker-Main-1/INFO]: Preparing spawn area: 66%
+[09:37:50] [Worker-Main-2/INFO]: Preparing spawn area: 69%
+[09:37:51] [Worker-Main-3/INFO]: Preparing spawn area: 73%
+[09:37:51] [Worker-Main-3/INFO]: Preparing spawn area: 76%
+[09:37:52] [Worker-Main-1/INFO]: Preparing spawn area: 81%
+[09:37:52] [Worker-Main-3/INFO]: Preparing spawn area: 84%
+[09:37:53] [Worker-Main-3/INFO]: Preparing spawn area: 87%
+[09:37:53] [Worker-Main-2/INFO]: Preparing spawn area: 90%
+[09:37:54] [Worker-Main-1/INFO]: Preparing spawn area: 94%
+[09:37:54] [Worker-Main-3/INFO]: Preparing spawn area: 96%
+[09:37:55] [Server thread/INFO]: Time elapsed: 19925 ms
+[09:37:55] [Server thread/INFO]: Done (24.201s)! For help, type "help"
+[09:38:00] [Server thread/INFO]: Death Breakdown selftest PASS: environment ok (minecraft:fall); mob + weapon ok; gear ok; drops ok; chat ok; packet ok; stats ok; history + world save ok; filter ok; hover capped (35 lines); broken config ok; 83 settings ok; nether ok; tip ok; config ok (window 10s, history 5)
+[09:38:00] [Server thread/INFO]: Death Breakdown selftest PASS
+[09:38:08] [Server thread/INFO]: Stopping the server
+[09:38:08] [Server thread/INFO]: Stopping server
+[09:38:08] [Server thread/INFO]: Saving players
+[09:38:08] [Server thread/INFO]: Saving worlds
+[09:38:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[09:38:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[09:38:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[09:38:09] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[09:38:09] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[09:38:09] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[09:38:09] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+===================================================
+PASS: server started, mods loaded with no errors.
