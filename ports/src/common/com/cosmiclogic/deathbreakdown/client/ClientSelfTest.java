@@ -33,6 +33,8 @@ public final class ClientSelfTest {
     private static String savedText;
     private static boolean started, enabled, done, reopened, hurt, finalHit, mended, holding, helpAsked;
     private static volatile boolean helpDone, helpOk;
+    /** The first hit did nothing: the game protects players for their first seconds in a world. */
+    private static volatile boolean refused;
     private static long startAt, hurtAt, finalAt, lastLog;
     private static int tries;
 
@@ -105,13 +107,24 @@ public final class ClientSelfTest {
                 sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 1));
                 sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 10));
                 hit(sp, 0, 8); // lava
+                refused = sp.getHealth() > 19;
             });
             finalAt = now + 1200; // after the hurt cooldown (10 ticks)
             return;
         }
+        if (refused && !mended && ++tries <= 20) {
+            refused = false;
+            hurt = false;
+            hurtAt = now + 500;
+            return;
+        }
         if (!mended && now >= finalAt - 600) {
             mended = true;
-            server.execute(() -> server.getPlayerList().getPlayers().get(0).heal(4)); // the health graph has to show it
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
+                sp.heal(4); // the health graph has to show it, also when a slow test computer does the next hit in the same moment
+                com.cosmiclogic.deathbreakdown.ServerTracker.sample(sp, System.currentTimeMillis());
+            });
         }
         if (!finalHit) {
             if (now < finalAt) return;
@@ -124,7 +137,7 @@ public final class ClientSelfTest {
             return;
         }
         // Fresh players can't be hurt for their first seconds (spawn protection): try again a few times.
-        if (!sawDeathPacket && mc.player.getHealth() > 0 && now - finalAt > 3000 && ++tries <= 6) {
+        if (!sawDeathPacket && mc.player.getHealth() > 0 && now - finalAt > 3000 && ++tries <= 26) {
             hurt = false;
             finalHit = false;
             mended = false;

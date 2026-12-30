@@ -145,11 +145,11 @@ jobs:
           LV="${{ steps.v.outputs.lv }}"
           case "${{ matrix.loader }}" in
             forge*) curl -fsSL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$LV/forge-$LV-installer.jar"
-                    java -jar installer.jar --installServer . > install.log 2>&1 || (tail -40 install.log; exit 1); NAME=Forge ;;
+                    { java -jar installer.jar --installServer . > install.log 2>&1 || { echo "::warning::a download failed, trying again"; sleep 60; java -jar installer.jar --installServer . > install.log 2>&1; }; } || (tail -40 install.log; exit 1); NAME=Forge ;;
             neoforge120) curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/forge/$LV/forge-$LV-installer.jar"
-                    java -jar installer.jar --installServer . > install.log 2>&1 || (tail -40 install.log; exit 1); NAME=Forge ;;
+                    { java -jar installer.jar --installServer . > install.log 2>&1 || { echo "::warning::a download failed, trying again"; sleep 60; java -jar installer.jar --installServer . > install.log 2>&1; }; } || (tail -40 install.log; exit 1); NAME=Forge ;;
             neoforge*) curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$LV/neoforge-$LV-installer.jar"
-                    java -jar installer.jar --install-server . > install.log 2>&1 || (tail -40 install.log; exit 1); NAME=NeoForge ;;
+                    { java -jar installer.jar --install-server . > install.log 2>&1 || { echo "::warning::a download failed, trying again"; sleep 60; java -jar installer.jar --install-server . > install.log 2>&1; }; } || (tail -40 install.log; exit 1); NAME=NeoForge ;;
             fabric*) curl -fsSL -o fabric-server.jar "https://meta.fabricmc.net/v2/versions/loader/${{ matrix.mc }}/$LV/${{ steps.v.outputs.installer }}/server/jar"
                     U=$(python3 "$GITHUB_WORKSPACE/ci/modrinth_jar.py" fabric-api ${{ matrix.mc }}); echo "Fabric API: $U"
                     curl -fsSL -o mods/fabric-api.jar "$U"; NAME=Fabric ;;

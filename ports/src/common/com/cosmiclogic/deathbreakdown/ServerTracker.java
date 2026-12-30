@@ -149,7 +149,7 @@ public final class ServerTracker {
         t.start();
     }
 
-    static void sample(ServerPlayer p, long now) {
+    public static void sample(ServerPlayer p, long now) {
         if (!p.isAlive()) return;
         DeathBreakdown.HITS.sample(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount(), p.getFoodData().getFoodLevel());
         DeathBreakdown.HITS.effects(p.getUUID(), now, EffectReader.read(p));
