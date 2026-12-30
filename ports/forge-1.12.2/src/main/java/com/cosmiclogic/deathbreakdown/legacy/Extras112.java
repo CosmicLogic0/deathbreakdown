@@ -1,6 +1,7 @@
 package com.cosmiclogic.deathbreakdown.legacy;
 
 import com.cosmiclogic.deathbreakdown.core.Hit;
+import com.cosmiclogic.deathbreakdown.core.ItemTimer;
 import com.cosmiclogic.deathbreakdown.core.Palette;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapConfig;
@@ -31,6 +32,8 @@ public class Extras112 {
         final long timeMs;
         final String killer;
         boolean reached;
+        /** Counts how long the dropped items stay (1.7.0); null = nothing was dropped. */
+        ItemTimer items;
         Spot(double x, double y, double z, int dim, long timeMs, String killer) {
             this.x = x; this.y = y; this.z = z; this.dim = dim; this.timeMs = timeMs; this.killer = killer;
         }
@@ -46,6 +49,29 @@ public class Extras112 {
         Hit fb = r.finalBlow();
         spot = new Spot(mc.player.posX, mc.player.posY, mc.player.posZ, mc.world.provider.getDimension(),
                 System.currentTimeMillis(), fb == null ? "" : RecapText.source(fb));
+        if (r.dropCount() > 0) spot.items = new ItemTimer(r.timeMs);
+    }
+
+    static int warnings;
+
+    static void warn(Minecraft mc) {
+        mc.ingameGUI.setOverlayMessage("\u00a76" + ItemTimer.WARNING, false);
+        warnings++;
+    }
+
+    /** "about 4:32 left" for the newest death, "" for older ones or when it isn't known. */
+    static String itemsLeft(Recap r) {
+        Spot s = spot;
+        return s == null || s.items == null || s.items.deathMs != r.timeMs ? "" : s.items.text();
+    }
+
+    private static void countItems(Minecraft mc, Spot s, RecapConfig c) {
+        boolean here = mc.world.provider.getDimension() == s.dim;
+        double dx = s.x - mc.player.posX, dy = s.y - mc.player.posY, dz = s.z - mc.player.posZ;
+        boolean loaded = here && !mc.isGamePaused()
+                && mc.world.getChunkProvider().getLoadedChunk((int) Math.floor(s.x) >> 4, (int) Math.floor(s.z) >> 4) != null;
+        s.items.tick(System.currentTimeMillis(), loaded, here && mc.player.isEntityAlive() ? Math.sqrt(dx * dx + dy * dy + dz * dz) : -1);
+        if (c.itemsWarning && s.items.warnNow()) warn(mc);
     }
 
     static void playOpenSound() {
@@ -66,13 +92,14 @@ public class Extras112 {
         Minecraft mc = Minecraft.getMinecraft();
         if (s == null || mc.player == null || mc.world == null) return;
         if (++ticks % Math.max(1, c.updateTicks) != 0) return;
+        if (s.items != null) countItems(mc, s, c);
         hudLines = hudText(mc, s, c);
         if (mc.isGamePaused() || c.markerStyle.equals("off")) return;
         if (System.currentTimeMillis() - s.timeMs > c.markerMinutes * 60_000L) return;
         if (mc.world.provider.getDimension() != s.dim) return;
         double dx = s.x - mc.player.posX, dy = s.y - mc.player.posY, dz = s.z - mc.player.posZ;
         double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist < 3 && System.currentTimeMillis() - s.timeMs > 5000) s.reached = true;
+        if (dist < 3 && mc.player.isEntityAlive() && System.currentTimeMillis() - s.timeMs > 5000) s.reached = true;
         if (s.reached && c.markerUntilReached) return;
         if (dist > c.markerRange) return;
         double step = Math.max(0.25, c.markerSpacing);
@@ -120,12 +147,15 @@ public class Extras112 {
             where = Math.round(Math.sqrt(dx * dx + dz * dz)) + " blocks " + arrows[(int) Math.round(a / 45) % 8];
         }
         String when = RecapText.ago(s.timeMs, System.currentTimeMillis());
+        String left = c.hudShowItems && s.items != null ? s.items.text() : "";
+        if (!left.isEmpty()) left = "Items: " + left;
         String coords = String.format(Locale.ROOT, "%d, %d, %d", (int) Math.floor(s.x), (int) Math.floor(s.y), (int) Math.floor(s.z));
         if (c.hudCompact) {
             StringBuilder b = new StringBuilder("☠");
             if (c.hudShowKiller) b.append(' ').append(killer);
             if (c.hudShowDistance) b.append(" - ").append(where);
             if (c.hudShowTime) b.append(" - ").append(when);
+            if (!left.isEmpty()) b.append(" - ").append(left);
             if (c.hudShowCoords) b.append(" - ").append(coords);
             out.add(b.toString());
             return out;
@@ -133,6 +163,7 @@ public class Extras112 {
         out.add("☠ " + (c.hudShowKiller ? killer : "Last death"));
         if (c.hudShowDistance) out.add(where);
         if (c.hudShowTime) out.add(when);
+        if (!left.isEmpty()) out.add(left);
         if (c.hudShowCoords) out.add(coords);
         return out;
     }

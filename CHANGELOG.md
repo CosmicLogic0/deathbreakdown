@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.7.0 "What you lost"
+### New
+- **Items you dropped:** a new **Items** button in the recap lists everything you lost, with icons, counts, enchantments and durability on hover. Enchanted things come first, and stacks of the same item are added up.
+- **Inside shulker boxes and bundles:** the list shows what was in them, so you know which box to run back for.
+- **Countdown:** about how long your items stay on the ground, on the list and as a new line on the death HUD. It counts like the game does: 5 minutes, and only while that place is loaded.
+- **Warning** above the hotbar when about a minute is left and you're not back yet.
+- **Lost levels:** the list says which level you were.
+- **`/db items`** shows the same list in chat, also for players without the mod. `/db items 3` is for an older death.
+- **Settings:** Items you dropped (`showDrops`), Items warning (`itemsWarning`) and the HUD line (`hudShowItems`). All on by default; the HUD itself is still off until you turn it on.
+
+### Improved
+- The chat details and the copied text have the items too.
+- Things with Curse of Vanishing are marked as gone, and with the keepInventory rule on nothing is listed.
+- The saved deaths keep the items as well. Works together with 1.2.0 to 1.6.0 on the other side: they just don't show the list.
+
+### Fixed
+- The death marker could think you were back already if you stayed on the death screen for more than 5 seconds, and then never showed. Now it waits until you've respawned.
+
 ## 1.6.0 "What would have helped"
 ### New
 - **What would have helped:** the tip under the recap now works out which protection would have made the biggest difference, and how much: "Fire Protection IV would have stopped 4.8❤ more." It uses the game's own numbers for a full set and only counts what your gear didn't already stop.

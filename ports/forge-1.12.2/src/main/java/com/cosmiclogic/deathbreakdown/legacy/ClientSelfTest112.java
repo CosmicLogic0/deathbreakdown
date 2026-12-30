@@ -22,7 +22,7 @@ public final class ClientSelfTest112 {
     private static String savedText;
     private static boolean started, done, reopened, hurt, holding;
     private static int tries;
-    static volatile int gearDrawn, countDrawn;
+    static volatile int gearDrawn, countDrawn, dropsDrawn;
     private static long startAt, hurtAt, lastLog;
 
     /** Invisible, doesn't pause: keeps the client test from ending before this test is done. */
@@ -81,6 +81,8 @@ public final class ClientSelfTest112 {
                     sp.setGameType(GameType.SURVIVAL);
                     sp.setHealth(20);
                     sp.setItemStackToSlot(net.minecraft.inventory.EntityEquipmentSlot.HEAD, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_HELMET));
+                    sp.inventory.setInventorySlotContents(9, new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.DIRT, 64));
+                    sp.inventory.setInventorySlotContents(10, new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.DIRT, 20));
                     for (int i = 0; i < 6 && sp.isEntityAlive(); i++) {
                         sp.hurtResistantTime = 0;
                         sp.attackEntityFrom(i % 2 == 0 ? DamageSource.LAVA : DamageSource.FALL, 8);
@@ -113,7 +115,7 @@ public final class ClientSelfTest112 {
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen")
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countDrawn > 0 && ClientRecap112.last() != null && ClientRecap112.last().deathNumber >= 1 ? "" : " death-count(" + countDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
                     + Extras112.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
         }
@@ -223,6 +225,22 @@ public final class ClientSelfTest112 {
                     if (filterDrawn == 0) settingsFail.add("filter-draw");
                     pressFilter(mc, "Creeper 2", "Lava 1");
                     pressFilter(mc, "Lava 1", "all 3");
+                    com.cosmiclogic.deathbreakdown.core.Recap died = ClientRecap112.last();
+                    String items = died == null ? "no recap" : com.cosmiclogic.deathbreakdown.core.RecapText.dropsLine(died, 99);
+                    if (!items.contains("84x Dirt") || !items.contains("Iron Helmet")) settingsFail.add("items:" + items);
+                    ClientRecap112.open(new Hold());
+                    if (mc.currentScreen instanceof RecapScreen112) ((RecapScreen112) mc.currentScreen).openItems();
+                    if (!(mc.currentScreen instanceof DropsScreen112)) settingsFail.add("items-screen");
+                    waitTicks = 0;
+                    phase = 8;
+                }
+                return;
+            case 8:
+                if (dropsDrawn >= 2 || ++waitTicks > 60) {
+                    if (dropsDrawn < 2) settingsFail.add("items-draw");
+                    long ms = Extras112.spot == null || Extras112.spot.items == null ? 0 : Extras112.spot.items.leftMs();
+                    if (ms <= 0 || ms >= com.cosmiclogic.deathbreakdown.core.ItemTimer.LIFE_MS) settingsFail.add("items-clock:" + ms);
+                    Extras112.warn(mc);
                     mc.displayGuiScreen(new Hold());
                     phase = 99;
                 }

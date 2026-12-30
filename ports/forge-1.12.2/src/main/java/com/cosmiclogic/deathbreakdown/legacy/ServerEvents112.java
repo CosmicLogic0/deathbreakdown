@@ -2,6 +2,7 @@ package com.cosmiclogic.deathbreakdown.legacy;
 
 import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DamageMath;
+import com.cosmiclogic.deathbreakdown.core.Drop;
 import com.cosmiclogic.deathbreakdown.core.Gear;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -68,7 +69,8 @@ public class ServerEvents112 {
         long now = System.currentTimeMillis();
         Hit fallback = new Hit(now, sourceName(src), weapon(src), kind(src), typeId(src), 0, 0, 0, 0, 0, 0, 0, 0, false);
         String msg = p.getCombatTracker().getDeathMessage().getUnformattedText();
-        Recap r = DeathBreakdown112.HITS.onDeath(p.getUniqueID(), p.getName(), msg, now, fallback, gear(p));
+        Recap r = DeathBreakdown112.HITS.onDeath(p.getUniqueID(), p.getName(), msg, now, fallback, gear(p), drops(p));
+        if (!p.world.getGameRules().getBoolean("keepInventory")) r.level = p.experienceLevel;
         DeathBreakdown112.STATS.onDeath(p.getUniqueID(), r); // before sending: the recap says which death this was
         send(p, r, true);
         saveHistory(p);
@@ -134,6 +136,8 @@ public class ServerEvents112 {
         if (!count.isEmpty()) hover.appendSibling(col("\n" + count, p, Palette.Slot.INFO, TextFormatting.GRAY));
         String gear = DeathBreakdown112.config.showGear ? RecapText.gearLine(r) : "";
         if (!gear.isEmpty()) hover.appendSibling(col("\n" + gear, p, Palette.Slot.INFO, TextFormatting.GRAY));
+        String drops = DeathBreakdown112.config.showDrops ? RecapText.dropsLine(r, RecapText.HOVER_DROPS) : "";
+        if (!drops.isEmpty()) hover.appendSibling(col("\n" + drops, p, Palette.Slot.INFO, TextFormatting.GRAY));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }
@@ -190,6 +194,40 @@ public class ServerEvents112 {
             DeathBreakdown112.LOG.warn("Couldn't read all of the gear: {}", ex.toString());
         }
         return out;
+    }
+
+    // ---- what they are about to drop (1.7.0); nothing with the keepInventory rule on ----
+
+    static List<Drop> drops(EntityPlayerMP p) {
+        List<Drop> out = new java.util.ArrayList<Drop>();
+        try {
+            if (p.world.getGameRules().getBoolean("keepInventory")) return out;
+            for (int i = 0; i < p.inventory.getSizeInventory(); i++) {
+                ItemStack s = p.inventory.getStackInSlot(i);
+                if (!s.isEmpty()) out.add(drop(s));
+            }
+        } catch (RuntimeException ex) {
+            DeathBreakdown112.LOG.warn("Couldn't read all of the items: {}", ex.toString());
+        }
+        return Drop.merge(out);
+    }
+
+    static Drop drop(ItemStack s) {
+        List<String> names = new java.util.ArrayList<String>();
+        List<Integer> counts = new java.util.ArrayList<Integer>();
+        net.minecraft.nbt.NBTTagCompound box = s.getSubCompound("BlockEntityTag"); // shulker boxes
+        if (box != null && box.hasKey("Items", 9)) {
+            net.minecraft.nbt.NBTTagList list = box.getTagList("Items", 10);
+            for (int i = 0; i < list.tagCount(); i++) {
+                ItemStack in = new ItemStack(list.getCompoundTagAt(i));
+                if (in.isEmpty()) continue;
+                names.add(in.getDisplayName());
+                counts.add(in.getCount());
+            }
+        }
+        List<Gear> g = new java.util.ArrayList<Gear>();
+        gear(g, Gear.Slot.MAINHAND, s);
+        return new Drop(g.get(0), s.getCount(), EnchantmentHelper.hasVanishingCurse(s), Drop.list(names, counts));
     }
 
     private static void gear(List<Gear> out, Gear.Slot slot, ItemStack s) {

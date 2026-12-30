@@ -26,7 +26,7 @@ public final class ClientSelfTest {
     public static java.util.function.Supplier<String> loaderCheck = () -> null;
 
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
-    static volatile int soundsPlayed, gearDrawn, countDrawn;
+    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
     private static ConfigScreen cs;
     private static final java.util.List<String> settingsFail = new java.util.ArrayList<>();
@@ -99,6 +99,8 @@ public final class ClientSelfTest {
                 sp.setHealth(20);
                 sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
                 sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
+                com.cosmiclogic.deathbreakdown.GearReader.inventory(sp).setItem(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+                com.cosmiclogic.deathbreakdown.GearReader.inventory(sp).setItem(10, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 20));
                 hit(sp, 0, 8); // lava
             });
             finalAt = now + 1200; // after the hurt cooldown (10 ticks)
@@ -160,7 +162,7 @@ public final class ClientSelfTest {
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countOk() ? "" : " death-count(" + countDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
@@ -291,6 +293,26 @@ public final class ClientSelfTest {
                     if (filterDrawn == 0) settingsFail.add("filter-draw");
                     pressFilter(mc, "Creeper 2", "Lava 1");
                     pressFilter(mc, "Lava 1", "all 3");
+                    // 1.7.0: the list of what the player dropped when they really died above
+                    com.cosmiclogic.deathbreakdown.core.Recap died = ClientRecap.last();
+                    String items = died == null ? "no recap" : com.cosmiclogic.deathbreakdown.core.RecapText.dropsLine(died, 99);
+                    if (!items.contains("84x Dirt") || !items.contains("Iron Helmet") || !items.contains("Torch")) settingsFail.add("items:" + items);
+                    ClientRecap.open(new Hold());
+                    if (ClientRecap.screen(mc) instanceof RecapScreen) ((RecapScreen) ClientRecap.screen(mc)).openItems();
+                    if (!(ClientRecap.screen(mc) instanceof DropsScreen)) settingsFail.add("items-screen");
+                    waitTicks = 0;
+                    phase = 8;
+                }
+                return;
+            }
+            case 8: {
+                if (dropsDrawn >= 3 || waitedLong()) {
+                    if (dropsDrawn < 3) settingsFail.add("items-draw");
+                    // the clock of the dropped items has been running since the death above (the place is loaded)
+                    String left = ClientMarker.itemsLeft(ClientRecap.last());
+                    long ms = ClientMarker.spot == null || ClientMarker.spot.items == null ? 0 : ClientMarker.spot.items.leftMs();
+                    if (ms <= 0 || ms >= com.cosmiclogic.deathbreakdown.core.ItemTimer.LIFE_MS) settingsFail.add("items-clock:" + left + ms);
+                    ClientMarker.warn(mc);
                     ClientRecap.setScreen(mc, new Hold());
                     phase = 99;
                 }

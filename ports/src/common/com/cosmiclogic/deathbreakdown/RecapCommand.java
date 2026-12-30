@@ -29,6 +29,7 @@ import java.util.function.Predicate;
  *   (nothing)       your last recap again        history          your last few deaths, click one to open it
  *   history <cause> only the deaths by that cause, like creeper
  *   show <n>        open one from the history    copy             copy your last recap as text
+ *   items [n]       everything you dropped when you died
  *   stats           how often you died, and the top killers
  *   help            what all this does
  * For ops: player <name> (someone else's last recap, level 2), reload (level 2), selftest (CI, level 4).
@@ -53,6 +54,9 @@ public final class RecapCommand {
                                 .executes(c -> history(c.getSource(), StringArgument.getString(c, "cause")))))
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgument.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgument.getInteger(c, "number")))))
+                .then(Commands.literal("items").executes(c -> items(c.getSource(), 1))
+                        .then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                                .executes(c -> items(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 //#else
                 .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
                         .then(Commands.argument("cause", StringArgumentType.greedyString())
@@ -60,6 +64,9 @@ public final class RecapCommand {
                                 .executes(c -> history(c.getSource(), StringArgumentType.getString(c, "cause")))))
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
+                .then(Commands.literal("items").executes(c -> items(c.getSource(), 1))
+                        .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
+                                .executes(c -> items(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 //#endif
                 .then(Commands.literal("stats").executes(c -> stats(c.getSource())))
                 .then(Commands.literal("copy").executes(c -> copy(c.getSource())))
@@ -123,18 +130,37 @@ public final class RecapCommand {
     /** n = 1 is the newest. */
     private static int show(CommandSourceStack s, int n) {
         ServerPlayer p = player(s);
-        if (p == null) return 0;
+        Recap r = p == null ? null : saved(s, p, n);
+        if (r == null) return 0;
+        ServerTracker.send(p, r, false);
+        return 1;
+    }
+
+    /** 1.7.0: everything the player dropped, in chat. */
+    private static int items(CommandSourceStack s, int n) {
+        ServerPlayer p = player(s);
+        Recap r = p == null ? null : saved(s, p, n);
+        if (r == null) return 0;
+        if (r.drops.isEmpty() && r.level == 0) {
+            send(s, Txt.lit("You didn't drop anything that time.").withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        send(s, Txt.lit(RecapText.dropsLine(r, Integer.MAX_VALUE)));
+        return Math.max(1, r.drops.size());
+    }
+
+    /** The {@code n}th newest saved death, or null after saying why there isn't one. */
+    private static Recap saved(CommandSourceStack s, ServerPlayer p, int n) {
         List<Recap> h = DeathBreakdown.HITS.history(p.getUUID());
         if (h.isEmpty()) {
             s.sendFailure(Txt.lit("No death recap yet. It appears here after you die (see /deathbreakdown help)."));
-            return 0;
+            return null;
         }
         if (n > h.size()) {
             s.sendFailure(Txt.lit("You only have " + h.size() + (h.size() == 1 ? " death" : " deaths") + " saved. See /deathbreakdown history."));
-            return 0;
+            return null;
         }
-        ServerTracker.send(p, h.get(h.size() - n), false);
-        return 1;
+        return h.get(h.size() - n);
     }
 
     /** What killed this player in the saved history, for tab complete. */
@@ -223,6 +249,7 @@ public final class RecapCommand {
         line(s, "/db history", "your last " + DeathBreakdown.config.historySize + " deaths, click one to open it");
         line(s, "/db history <cause>", "only those deaths, like /db history creeper");
         line(s, "/db show <number>", "open one from the history (1 = newest)");
+        line(s, "/db items", "everything you dropped when you died (add a number for an older death)");
         line(s, "/db stats", "how often you died, and what killed you the most");
         line(s, "/db copy", "copy your last recap as text");
         if (op) {

@@ -27,7 +27,7 @@ import java.util.List;
 public class RecapScreen112 extends GuiScreen {
     private static final int PAD = 8;
     private final int ROW_H;
-    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5;
+    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5, ITEMS = 6;
     private static final String SKULL = "☠ ";
 
     private final GuiScreen parent;
@@ -142,7 +142,12 @@ public class RecapScreen112 extends GuiScreen {
         visibleRows = Math.max(1, (bottom - (top + ROW_H + 2)) / ROW_H - 1);
         scroll = Math.max(0, recap.hits.size() - visibleRows);
 
-        int bw = 74, gap = 4, bx = width / 2 - (bw * 3 + gap * 2) / 2, by = height - 26;
+        boolean items = cfg.showDrops && (!recap.drops.isEmpty() || recap.level > 0);
+        int bw = 74, gap = 4, n = items ? 4 : 3, bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
+        if (items) {
+            buttonList.add(new GuiButton(ITEMS, bx, by, bw, 20, "Items (" + recap.dropCount() + ")"));
+            bx += bw + gap;
+        }
         copyButton = new GuiButton(COPY, bx, by, bw, 20, "Copy");
         buttonList.add(copyButton);
         buttonList.add(new GuiButton(SETTINGS, bx + bw + gap, by, bw, 20, "Settings"));
@@ -158,6 +163,9 @@ public class RecapScreen112 extends GuiScreen {
             buttonList.add(new GuiButton(FILTER, 28, 4, fw, 20, label));
         }
     }
+
+    /** 1.7.0: everything you dropped. */
+    void openItems() { mc.displayGuiScreen(new DropsScreen112(this, recap)); }
 
     private String total(Col c) {
         switch (c) {
@@ -309,6 +317,7 @@ public class RecapScreen112 extends GuiScreen {
             case PREV: mc.displayGuiScreen(new RecapScreen112(parent, all, cause, index - 1)); break;
             case NEXT: mc.displayGuiScreen(new RecapScreen112(parent, all, cause, index + 1)); break;
             case FILTER: nextFilter(); break;
+            case ITEMS: openItems(); break;
             default: break;
         }
     }

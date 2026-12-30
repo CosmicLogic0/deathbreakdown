@@ -404,6 +404,10 @@ public class ConfigScreen extends Screen {
 
     static final ClientMarker.Spot SAMPLE_SPOT = new ClientMarker.Spot(120, 64, -40, "overworld", System.currentTimeMillis() - 95_000, "Zombie (Iron Sword)");
 
+    static {
+        SAMPLE_SPOT.items = new com.cosmiclogic.deathbreakdown.core.ItemTimer(0);
+    }
+
     @Override
     public void onClose() {
         ClientRecap.setScreen(minecraft, parent);

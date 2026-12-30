@@ -82,7 +82,8 @@ public final class ServerTracker {
         long now = System.currentTimeMillis();
         Hit fallback = new Hit(now, sourceName(src), weapon(src), kind(src), typeId(src), 0, 0, 0, 0, 0, 0, 0, 0, false);
         String msg = p.getCombatTracker().getDeathMessage().getString();
-        Recap r = DeathBreakdown.HITS.onDeath(p.getUUID(), p.getName().getString(), msg, now, fallback, GearReader.read(p));
+        Recap r = DeathBreakdown.HITS.onDeath(p.getUUID(), p.getName().getString(), msg, now, fallback, GearReader.read(p), GearReader.drops(p));
+        if (!GearReader.keepsInventory(p)) r.level = p.experienceLevel;
         DeathBreakdown.STATS.onDeath(p.getUUID(), r); // before sending: the recap says which death this was
         send(p, r, true);
         saveHistory(p);
@@ -158,6 +159,8 @@ public final class ServerTracker {
         if (!count.isEmpty()) hover.append(Txt.col("\n" + count, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         String gear = DeathBreakdown.config.showGear ? RecapText.gearLine(r) : "";
         if (!gear.isEmpty()) hover.append(Txt.col("\n" + gear, p, Palette.Slot.INFO, ChatFormatting.GRAY));
+        String drops = DeathBreakdown.config.showDrops ? RecapText.dropsLine(r, RecapText.HOVER_DROPS) : "";
+        if (!drops.isEmpty()) hover.append(Txt.col("\n" + drops, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }

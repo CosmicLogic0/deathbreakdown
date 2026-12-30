@@ -95,6 +95,24 @@ public final class SelfTest {
                     "nomod:nothing", "x", 0, 0, null)).isEmpty(), "unknown item has no icon");
             report.append("gear ok; ");
 
+            // 1.7.0: what someone drops, with the inside of a shulker box
+            ItemStack shulker = new ItemStack(Items.SHULKER_BOX);
+            ItemStack held = new ItemStack(Items.TORCH, 5);
+            //#if MC >= 1.20.5
+            shulker.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                    net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.Collections.singletonList(held)));
+            //#else
+            net.minecraft.core.NonNullList<ItemStack> in = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
+            in.set(0, held);
+            net.minecraft.nbt.CompoundTag box = new net.minecraft.nbt.CompoundTag();
+            net.minecraft.world.ContainerHelper.saveAllItems(box, in);
+            shulker.getOrCreateTag().put("BlockEntityTag", box);
+            //#endif
+            com.cosmiclogic.deathbreakdown.core.Drop dropped = GearReader.drop(shulker);
+            check("5x Torch".equals(dropped.inside) && !dropped.gone, "shulker box: " + dropped.lines());
+            check(GearReader.drop(new ItemStack(Items.TORCH, 7)).label().equals("7x Torch"), "dropped torches");
+            report.append("drops ok; ");
+
             HitLog log = new HitLog(DeathBreakdown.config.windowMs());
             UUID id = UUID.randomUUID();
             long now = System.currentTimeMillis();

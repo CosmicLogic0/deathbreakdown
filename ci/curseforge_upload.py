@@ -6,22 +6,30 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.6.0'
+VERSION = '1.7.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.6.0 "What would have helped"
+PLUGIN_CHANGELOG = """## 1.7.0 "What you lost"
 ### New
-- **What would have helped:** the tip under the recap now works out which protection would have made the biggest difference, and how much: "Fire Protection IV would have stopped 4.8❤ more." It uses the game's own numbers for a full set and only counts what your gear didn't already stop.
-- It picks between Fire, Blast and Projectile Protection, Feather Falling, plain Protection, and simply wearing iron armor if you had none on.
-- It's in the book, the chat version and the copied text. The `show-tip` setting turns it off.
+- **Items you dropped:** `/db items` lists everything you lost, with counts and enchantments. Enchanted things come first, and stacks of the same item are added up. `/db items 3` is for an older death. The list is in the recap book, the chat details and the copied text too.
+- **Inside shulker boxes:** the list shows what was in them, so you know which box to run back for.
+- **Countdown:** about how long your items stay on the ground, in `/db items` and as a part of the action bar. It counts like the server does: only while that place is loaded, and with your own `item-despawn-rate` from spigot.yml.
+- **Warning** above the hotbar when about a minute is left and the player isn't back yet.
+- **Lost levels:** the list says which level the player was.
+- **Settings:** `show.drops` in config.yml, and `hud-show-items` and `items-warning` under `player-defaults`; players can change them in `/db settings`. All on by default; the action bar itself is still off until it's turned on.
 
 ### Improved
-- When nothing would have made a real difference (the void, starving, tiny hits), you still get the old tip, like "Lava did 89% of the damage." The copied text has both.
+- The list uses what the server really drops, so items that other plugins keep, add or remove are right.
+- Things with Curse of Vanishing are marked as gone, and nothing is listed when the inventory is kept.
+- Your 1.6.0 config.yml and saved deaths keep working as they are.
 
 ### Fixed
-- Nothing was broken in 1.5.0 that we know of. The tip is tested on all 12 Paper versions.
+- The death marker could think a player was back already if they stayed on the death screen for more than 5 seconds, and then never showed. Now it waits until they've respawned.
+- The curses in the gear list are called what the game calls them: Curse of Vanishing and Curse of Binding.
+
+Tested automatically on a real Paper server for every supported version before release.
 
 **Requires LogicLib Plugin 0.3.0 or newer.**
 """

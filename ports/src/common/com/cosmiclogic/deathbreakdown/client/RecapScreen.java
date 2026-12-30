@@ -169,7 +169,12 @@ public class RecapScreen extends Screen {
         visibleRows = Math.max(1, (bottom - (top + ROW_H + 2)) / ROW_H - 1);
         scroll = Math.max(0, recap.hits.size() - visibleRows); // start at the bottom so the final blow is visible
 
-        int bw = 74, gap = 4, bx = width / 2 - (bw * 3 + gap * 2) / 2, by = height - 26;
+        boolean items = cfg.showDrops && (!recap.drops.isEmpty() || recap.level > 0);
+        int bw = 74, gap = 4, n = items ? 4 : 3, bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
+        if (items) {
+            add(ClientRecap.button("Items (" + recap.dropCount() + ")", bx, by, bw, 20, this::openItems));
+            bx += bw + gap;
+        }
         copyButton = ClientRecap.button("Copy", bx, by, bw, 20, this::copy);
         add(copyButton);
         add(ClientRecap.button("Settings", bx + bw + gap, by, bw, 20,
@@ -189,6 +194,11 @@ public class RecapScreen extends Screen {
 
     private void go(int i) {
         ClientRecap.setScreen(minecraft, new RecapScreen(parent, all, cause, i));
+    }
+
+    /** 1.7.0: everything you dropped. */
+    void openItems() {
+        ClientRecap.setScreen(minecraft, new DropsScreen(this, recap));
     }
 
     /** All deaths, then only those by each killer in turn, then all again (still showing the same death). */

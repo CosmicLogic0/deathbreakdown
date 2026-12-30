@@ -30,7 +30,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -38,8 +38,8 @@ public class RecapCommand112 extends CommandBase {
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, net.minecraft.util.math.BlockPos pos) {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, sender.canUseCommand(2, getName())
-                    ? new String[]{"help", "history", "stats", "show", "copy", "player", "reload"}
-                    : new String[]{"help", "history", "stats", "show", "copy"});
+                    ? new String[]{"help", "history", "stats", "show", "items", "copy", "player", "reload"}
+                    : new String[]{"help", "history", "stats", "show", "items", "copy"});
         }
         if (args.length >= 2 && args[0].equals("history") && sender.getCommandSenderEntity() != null) {
             // names can have spaces: complete the word being typed
@@ -132,12 +132,17 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         int n = 1;
-        if (sub.equals("show")) {
+        if (sub.equals("show") || sub.equals("items")) {
             try { n = Integer.parseInt(args.length > 1 ? args[1] : "1"); } catch (NumberFormatException ignored) {}
             if (n < 1 || n > h.size()) {
                 p.sendMessage(new TextComponentString("You have " + h.size() + (h.size() == 1 ? " death" : " deaths") + " saved. /deathbreakdown history lists them."));
                 return;
             }
+        }
+        if (sub.equals("items")) { // 1.7.0: everything the player dropped, in chat
+            String line = RecapText.dropsLine(h.get(h.size() - n), Integer.MAX_VALUE);
+            say(p, line.isEmpty() ? "You didn't drop anything that time." : line, line.isEmpty() ? net.minecraft.util.text.TextFormatting.GRAY : net.minecraft.util.text.TextFormatting.WHITE);
+            return;
         }
         ServerEvents112.send(p, h.get(h.size() - n), false);
     }
@@ -148,6 +153,7 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/db history - your last " + DeathBreakdown112.config.historySize + " deaths, click one to open it", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db history <cause> - only those deaths, like /db history creeper", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db show <number> - open one from the history (1 = newest)", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db items - everything you dropped when you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db stats - how often you died, and what killed you the most", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
         if (op) {
@@ -186,6 +192,18 @@ public class RecapCommand112 extends CommandBase {
                     && "minecraft:iron_sword".equals(gear.get(1).id), "gear = " + (gear.isEmpty() ? "none" : gear.get(0).text()));
             check(!ServerEvents112.icon(gear.get(0)).isEmpty(), "gear icon");
             report.append("gear ok; ");
+
+            // 1.7.0: what someone drops, with the inside of a shulker box
+            ItemStack shulker = new ItemStack(net.minecraft.init.Blocks.PURPLE_SHULKER_BOX);
+            net.minecraft.util.NonNullList<ItemStack> in = net.minecraft.util.NonNullList.withSize(27, ItemStack.EMPTY);
+            in.set(0, new ItemStack(net.minecraft.init.Blocks.TORCH, 5));
+            net.minecraft.nbt.NBTTagCompound box = new net.minecraft.nbt.NBTTagCompound(), tag = new net.minecraft.nbt.NBTTagCompound();
+            net.minecraft.inventory.ItemStackHelper.saveAllItems(box, in);
+            tag.setTag("BlockEntityTag", box);
+            shulker.setTagCompound(tag);
+            com.cosmiclogic.deathbreakdown.core.Drop dropped = ServerEvents112.drop(shulker);
+            check("5x Torch".equals(dropped.inside) && !dropped.gone, "shulker box: " + dropped.lines());
+            report.append("drops ok; ");
 
             HitLog log = new HitLog(DeathBreakdown112.config.windowMs());
             UUID id = UUID.randomUUID();

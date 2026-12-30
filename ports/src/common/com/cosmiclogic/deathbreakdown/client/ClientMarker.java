@@ -3,6 +3,7 @@ package com.cosmiclogic.deathbreakdown.client;
 import com.cosmiclogic.deathbreakdown.DeathBreakdown;
 import com.cosmiclogic.deathbreakdown.core.DeathSpot;
 import com.cosmiclogic.deathbreakdown.core.Hit;
+import com.cosmiclogic.deathbreakdown.core.ItemTimer;
 import com.cosmiclogic.deathbreakdown.core.Palette;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapConfig;
@@ -41,7 +42,13 @@ public final class ClientMarker {
             this.x = x; this.y = y; this.z = z; this.dim = dim; this.timeMs = timeMs; this.killer = killer;
         }
         /** The same spot for the shared marker shape and HUD text (core DeathSpot, also used by the Paper plugin). */
-        DeathSpot shared() { return new DeathSpot(x, y, z, dim, timeMs, killer); }
+        DeathSpot shared() {
+            DeathSpot s = new DeathSpot(x, y, z, dim, timeMs, killer);
+            s.items = items;
+            return s;
+        }
+        /** Counts how long the dropped items stay; null = nothing was dropped. */
+        ItemTimer items;
     }
 
     static void onDeath(Minecraft mc, Recap r) {
@@ -49,6 +56,7 @@ public final class ClientMarker {
         Hit fb = r.finalBlow();
         spot = new Spot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), dimension(mc), System.currentTimeMillis(),
                 fb == null ? "" : RecapText.source(fb));
+        if (r.dropCount() > 0) spot.items = new ItemTimer(r.timeMs);
         ensureTicker();
     }
 
@@ -71,7 +79,8 @@ public final class ClientMarker {
                 ticks++;
                 RecapConfig c = DeathBreakdown.config;
                 if (spot == null || ticks % Math.max(1, c.updateTicks) != 0) continue;
-                if (c.markerStyle.equals("off") && !c.hudEnabled) continue;
+                // The items' clock needs a look about once a second, even with the marker and the HUD off.
+                if (c.markerStyle.equals("off") && !c.hudEnabled && (spot.items == null || ticks % 20 != 0)) continue;
                 Minecraft.getInstance().execute(ClientMarker::tick);
             }
         }, "Death Breakdown marker");
@@ -85,16 +94,38 @@ public final class ClientMarker {
         Spot s = spot;
         if (s == null || mc.player == null || mc.level == null) return;
         RecapConfig c = DeathBreakdown.config;
+        if (s.items != null) countItems(mc, s, c);
         hudLines = hudText(mc, s, c);
         if (mc.isPaused() || c.markerStyle.equals("off")) return;
         if (System.currentTimeMillis() - s.timeMs > c.markerMinutes * 60_000L) return;
         if (!s.dim.equals(dimension(mc))) return;
         double dx = s.x - mc.player.getX(), dy = s.y - mc.player.getY(), dz = s.z - mc.player.getZ();
         double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist < 3 && System.currentTimeMillis() - s.timeMs > 5000) s.reached = true;
+        if (dist < 3 && mc.player.isAlive() && System.currentTimeMillis() - s.timeMs > 5000) s.reached = true;
         if (s.reached && c.markerUntilReached) return;
         if (dist > c.markerRange) return;
         spawnMarker(mc, s, c);
+    }
+
+    private static void countItems(Minecraft mc, Spot s, RecapConfig c) {
+        boolean here = s.dim.equals(dimension(mc));
+        double dx = s.x - mc.player.getX(), dy = s.y - mc.player.getY(), dz = s.z - mc.player.getZ();
+        boolean loaded = here && !mc.isPaused() && mc.level.getChunkSource().hasChunk((int) Math.floor(s.x) >> 4, (int) Math.floor(s.z) >> 4);
+        s.items.tick(System.currentTimeMillis(), loaded, here && mc.player.isAlive() ? Math.sqrt(dx * dx + dy * dy + dz * dz) : -1);
+        if (c.itemsWarning && s.items.warnNow()) warn(mc);
+    }
+
+    static int warnings;
+
+    static void warn(Minecraft mc) {
+        ClientRecap.say(mc, com.cosmiclogic.deathbreakdown.Txt.lit(ItemTimer.WARNING).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        warnings++;
+    }
+
+    /** "about 4:32 left" for the newest death, "" for older ones or when it isn't known. */
+    static String itemsLeft(Recap r) {
+        Spot s = spot;
+        return s == null || s.items == null || s.items.deathMs != r.timeMs ? "" : s.items.text();
     }
 
     private static void spawnMarker(Minecraft mc, Spot s, RecapConfig c) {

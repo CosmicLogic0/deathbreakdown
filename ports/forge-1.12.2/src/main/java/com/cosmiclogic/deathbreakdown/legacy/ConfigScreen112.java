@@ -245,12 +245,14 @@ public class ConfigScreen112 extends GuiScreen {
                 if (c.hudShowKiller) b.append(' ').append(s.killer);
                 if (c.hudShowDistance) b.append(" - 12 blocks ↗");
                 if (c.hudShowTime) b.append(" - 1 min ago");
+                if (c.hudShowItems) b.append(" - Items: about 3:25 left");
                 if (c.hudShowCoords) b.append(" - 120, 64, -40");
                 lines.clear();
                 lines.add(b.toString());
             } else {
                 if (c.hudShowDistance) lines.add("12 blocks ↗");
                 if (c.hudShowTime) lines.add("1 min ago");
+                if (c.hudShowItems) lines.add("Items: about 3:25 left");
                 if (c.hudShowCoords) lines.add("120, 64, -40");
             }
             Extras112.draw(fontRenderer, lines, c, w, h, x, y);
