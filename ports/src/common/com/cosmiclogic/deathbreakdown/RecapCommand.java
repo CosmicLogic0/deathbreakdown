@@ -49,14 +49,14 @@ public final class RecapCommand {
                 .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
                         .then(Commands.argument("cause", StringArgument.greedyString())
                                 .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->
-                                        net.minecraft.commands.suggestions.SuggestionContext.suggest(causes(c.getSource()), b)))
+                                        net.minecraft.commands.suggestions.SuggestionContext.suggest(causes(c.getSource().entity()), b)))
                                 .executes(c -> history(c.getSource(), StringArgument.getString(c, "cause")))))
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgument.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 //#else
                 .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
                         .then(Commands.argument("cause", StringArgumentType.greedyString())
-                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(causes(c.getSource()), b))
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(causes(c.getSource().getEntity()), b))
                                 .executes(c -> history(c.getSource(), StringArgumentType.getString(c, "cause")))))
                 .then(Commands.literal("show").then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                         .executes(c -> show(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
@@ -138,8 +138,7 @@ public final class RecapCommand {
     }
 
     /** What killed this player in the saved history, for tab complete. */
-    private static List<String> causes(Object source) { // 26.4 hands suggestions a wider type than CommandSourceStack
-        Entity e = source instanceof CommandSourceStack ? ((CommandSourceStack) source).getEntity() : null;
+    private static List<String> causes(Entity e) {
         return e == null ? new java.util.ArrayList<>() : DeathFilter.causes(DeathBreakdown.HITS.history(e.getUUID()));
     }
 
