@@ -185,6 +185,11 @@ public class ServerEvents112 {
     /** A death that just happened. */
     static void send(EntityPlayerMP p, Recap r) { send(p, r, true); }
 
+    /** One of the saved deaths for the list screen (1.12.0); nothing for players without the mod. */
+    static void sendForList(EntityPlayerMP p, Recap r) {
+        if (DeathBreakdown112.hasMod(p)) DeathBreakdown112.sendRecap(p, RecapCodec.encodeList(r));
+    }
+
     /** death = it just happened; false = asked for again (/deathbreakdown, history). */
     static void send(EntityPlayerMP p, Recap r, boolean death) {
         if (DeathBreakdown112.hasMod(p)) DeathBreakdown112.sendRecap(p, death ? RecapCodec.encodeDeath(r) : RecapCodec.encodeReplay(r));

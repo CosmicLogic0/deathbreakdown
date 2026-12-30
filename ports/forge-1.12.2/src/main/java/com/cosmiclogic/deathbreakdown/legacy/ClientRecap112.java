@@ -1,5 +1,6 @@
 package com.cosmiclogic.deathbreakdown.legacy;
 
+import com.cosmiclogic.deathbreakdown.core.DeathList;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
@@ -46,18 +47,33 @@ public class ClientRecap112 {
 
     static List<Recap> history() { return new ArrayList<Recap>(HISTORY); }
 
-    static int remember(Recap r) {
+    static int remember(Recap r) { return remember(r, DeathBreakdown112.config.historySize); }
+
+    private static int remember(Recap r, int max) {
         for (int i = 0; i < HISTORY.size(); i++) {
             Recap x = HISTORY.get(i);
-            if (x.timeMs == r.timeMs && x.victim.equals(r.victim)) return i;
+            if (x.timeMs == r.timeMs && x.victim.equals(r.victim)) { HISTORY.set(i, r); return i; } // may be pinned now
         }
         int at = HISTORY.size();
         while (at > 0 && HISTORY.get(at - 1).timeMs > r.timeMs) at--;
         HISTORY.add(at, r);
-        int max = Math.max(1, Math.min(20, DeathBreakdown112.config.historySize));
-        while (HISTORY.size() > max) { HISTORY.remove(0); at--; }
-        return Math.max(0, at);
+        DeathList.trim(HISTORY, max);
+        return Math.max(0, HISTORY.indexOf(r));
     }
+
+    /** The server we're on can send all saved deaths (1.12.0 or newer): said by every recap it sends. */
+    private static boolean serverHasList;
+
+    static boolean canPin() { return serverHasList && Minecraft.getMinecraft().player != null; }
+
+    /** The screen with all deaths; asks the server for the saved ones this game doesn't know yet. */
+    static void openList(GuiScreen parent) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.displayGuiScreen(new DeathListScreen112(parent));
+        if (canPin()) mc.player.sendChatMessage("/deathbreakdown list");
+    }
+
+    static void pin(Recap r) { Minecraft.getMinecraft().player.sendChatMessage("/deathbreakdown " + (r.pinned ? "unpin" : "pin") + " @" + r.timeMs); }
 
     /** Packets arrive on the network thread; handle them on the game thread. */
     static void schedule(final String data) {
@@ -75,6 +91,14 @@ public class ClientRecap112 {
             ClientSelfTest112.sawShared = true;
             Extras112.playOpenSound();
             mc.displayGuiScreen(new RecapScreen112(mc.currentScreen, java.util.Collections.singletonList(r), 0));
+            return;
+        }
+        serverHasList |= RecapCodec.knowsList(data);
+        if (RecapCodec.isList(data)) { // 1.12.0: for the list, nothing opens
+            remember(r, DeathList.MAX_KEPT);
+            ClientSelfTest112.listed++;
+            GuiScreen open = Minecraft.getMinecraft().currentScreen;
+            if (open instanceof DeathListScreen112) ((DeathListScreen112) open).refresh();
             return;
         }
         Boolean flag = RecapCodec.isDeath(data);
@@ -154,6 +178,7 @@ public class ClientRecap112 {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override public void run() {
                 HISTORY.clear();
+                serverHasList = false;
                 autoOpened = Long.MIN_VALUE;
                 Extras112.spot = null;
             }

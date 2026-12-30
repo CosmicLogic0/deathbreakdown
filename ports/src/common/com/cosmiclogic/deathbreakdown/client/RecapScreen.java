@@ -201,6 +201,9 @@ public class RecapScreen extends Screen {
             if (index > 0) add(ClientRecap.button("<", 6, 4, 20, 20, () -> go(index - 1)));
             if (index < history.size() - 1) add(ClientRecap.button(">", width - 26, 4, 20, 20, () -> go(index + 1)));
         }
+        if (!recap.foreign && !(parent instanceof DeathListScreen) && (all.size() > 1 || ClientRecap.canPin())) { // 1.12.0
+            add(ClientRecap.button("List", width - 30 - 40, 4, 40, 20, () -> ClientRecap.openList(this)));
+        }
         if (DeathFilter.causes(all).size() > 1) {
             int fw = Math.max(50, Math.min(120, width / 2 - 80));
             String label = cause == null ? "All deaths" : "Only: " + cause;
@@ -285,7 +288,7 @@ public class RecapScreen extends Screen {
         if (showWhich()) {
             if (cause != null) ClientSelfTest.filterDrawn++;
             String which = recap.foreign ? RecapText.whose(recap) + " · " + RecapText.ago(recap.timeMs, System.currentTimeMillis()) : "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " · "
-                    + RecapText.ago(recap.timeMs, System.currentTimeMillis());
+                    + RecapText.ago(recap.timeMs, System.currentTimeMillis()) + (recap.pinned ? " · pinned" : "");
             g.centered(font, which, width / 2, hy, pal.get(Palette.Slot.MUTED));
             hy += 10;
         }

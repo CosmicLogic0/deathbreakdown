@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.12.0 "The whole list"
+### New
+- **All your deaths in one screen:** the **List** button in the recap shows every saved death with what killed you, how long ago, how many hits and how much you lost. Click one to open it, hover it for the date, the message and the items.
+- **Search:** type a killer, a weapon or something you dropped. "diamond" finds the death where you lost your diamonds, also when they were inside a shulker box, and says so.
+- **Sort** by newest, oldest, most items lost, most hits or killer.
+- **Pin a death** to keep it: newer deaths push the old ones out, but never a pinned one. Up to 10.
+- **In chat too:** `/db find diamond`, `/db pin`, `/db unpin` and `/db pins`. They work for players without the mod.
+
+### Improved
+- **Keep more deaths:** "Deaths kept" goes up to 50 now (it was 20), plus the pinned ones. New installs start with 10; your own setting stays.
+- The screen gets all saved deaths from the server, also after you leave and come back. Before, it only knew the ones from this session.
+- Long lists in chat stop after 20 lines and say how to find the rest.
+- Your 1.11.0 settings, stats and saved deaths keep working as they are.
+
+### Fixed
+- When you were healed and hit in the very same moment, the health graph left out the healing.
+
 ## 1.11.0 "Look what happened"
 ### New
 - **Share a death:** `/db share` shows your last death to everyone on the server. They get one line in chat, hover it for the details, and click **[Open]** to see the whole recap, just like you see it. `/db share 3` shares an older one.

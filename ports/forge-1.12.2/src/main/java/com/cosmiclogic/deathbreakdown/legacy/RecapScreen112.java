@@ -27,7 +27,7 @@ import java.util.List;
 public class RecapScreen112 extends GuiScreen {
     private static final int PAD = 8;
     private final int ROW_H;
-    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5, ITEMS = 6, HEALTH = 7, SHARE_BUTTON = 8;
+    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5, ITEMS = 6, HEALTH = 7, SHARE_BUTTON = 8, LIST = 9;
     private static final String SKULL = "☠ ";
 
     private final GuiScreen parent;
@@ -176,6 +176,9 @@ public class RecapScreen112 extends GuiScreen {
             if (index > 0) buttonList.add(new GuiButton(PREV, 6, 4, 20, 20, "<"));
             if (index < history.size() - 1) buttonList.add(new GuiButton(NEXT, width - 26, 4, 20, 20, ">"));
         }
+        if (!recap.foreign && !(parent instanceof DeathListScreen112) && (all.size() > 1 || ClientRecap112.canPin())) { // 1.12.0
+            buttonList.add(new GuiButton(LIST, width - 30 - 40, 4, 40, 20, "List"));
+        }
         if (DeathFilter.causes(all).size() > 1) {
             int fw = Math.max(50, Math.min(120, width / 2 - 80));
             String label = cause == null ? "All deaths" : "Only: " + cause;
@@ -225,7 +228,7 @@ public class RecapScreen112 extends GuiScreen {
         if (showWhich()) {
             if (cause != null) ClientSelfTest112.filterDrawn++;
             drawCenteredString(fontRenderer, recap.foreign ? RecapText.whose(recap) + " - " + RecapText.ago(recap.timeMs, System.currentTimeMillis()) : "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " - "
-                    + RecapText.ago(recap.timeMs, System.currentTimeMillis()), width / 2, hy, pal.get(Palette.Slot.MUTED));
+                    + RecapText.ago(recap.timeMs, System.currentTimeMillis()) + (recap.pinned ? " - pinned" : ""), width / 2, hy, pal.get(Palette.Slot.MUTED));
             hy += 10;
         }
         if (showMessage()) drawCenteredString(fontRenderer, recap.deathMessage, width / 2, hy, pal.get(Palette.Slot.INFO));
@@ -359,6 +362,7 @@ public class RecapScreen112 extends GuiScreen {
             case ITEMS: openItems(); break;
             case HEALTH: openHealth(); break;
             case SHARE_BUTTON: pressShare(); break;
+            case LIST: ClientRecap112.openList(this); break;
             default: break;
         }
     }

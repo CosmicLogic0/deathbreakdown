@@ -32,7 +32,7 @@ public final class ClientSelfTest {
     private static boolean sharePressed, sharedAsked;
     private static long shareAt;
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
-    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn;
+    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn, listed, listDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
     private static ConfigScreen cs;
     private static final java.util.List<String> settingsFail = new java.util.ArrayList<>();
@@ -203,7 +203,7 @@ public final class ClientSelfTest {
                     + (sawShared && ClientRecap.last() != null && !ClientRecap.last().foreign ? "" : " share")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call, sharing a death ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call, sharing a death, all deaths with search and pins ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
@@ -390,6 +390,41 @@ public final class ClientSelfTest {
             case 9: {
                 if (healthDrawn >= 2 || waitedLong()) {
                     if (healthDrawn < 2) settingsFail.add("health-draw");
+                    listed = 0;
+                    ClientRecap.openList(new Hold()); // 1.12.0: every saved death, sent by the server
+                    waitTicks = 0;
+                    phase = 10;
+                }
+                return;
+            }
+            case 10: {
+                if (listed > 0 && listDrawn > 0 || waitedLong()) {
+                    if (!(ClientRecap.screen(mc) instanceof DeathListScreen)) { settingsFail.add("list-screen"); phase = 99; return; }
+                    DeathListScreen list = (DeathListScreen) ClientRecap.screen(mc);
+                    int all = ClientRecap.history().size();
+                    if (listed == 0 || listDrawn != all) settingsFail.add("list:" + listed + " sent, " + listDrawn + " of " + all + " drawn");
+                    list.search("dirt");
+                    if (!list.state().startsWith("1: ")) settingsFail.add("list-search:" + list.state());
+                    list.search("no such thing");
+                    if (!list.state().equals("0")) settingsFail.add("list-nothing:" + list.state());
+                    list.search("");
+                    for (int i = 0; i < com.cosmiclogic.deathbreakdown.core.DeathList.Sort.values().length; i++) list.nextSort();
+                    list.pin(0); // the newest one
+                    waitTicks = 0;
+                    phase = 11;
+                }
+                return;
+            }
+            case 11: {
+                if (ClientRecap.last().pinned || waitedLong()) {
+                    if (!ClientRecap.last().pinned) settingsFail.add("list-pin");
+                    if (ClientRecap.screen(mc) instanceof DeathListScreen) {
+                        DeathListScreen list = (DeathListScreen) ClientRecap.screen(mc);
+                        list.togglePinned();
+                        if (!list.state().startsWith("1: ")) settingsFail.add("list-pinned:" + list.state());
+                        list.open(0);
+                    }
+                    if (!(ClientRecap.screen(mc) instanceof RecapScreen)) settingsFail.add("list-open");
                     ClientRecap.setScreen(mc, new Hold());
                     phase = 99;
                 }

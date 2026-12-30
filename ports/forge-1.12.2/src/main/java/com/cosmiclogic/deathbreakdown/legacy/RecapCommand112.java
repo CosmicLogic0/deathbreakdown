@@ -2,6 +2,7 @@ package com.cosmiclogic.deathbreakdown.legacy;
 
 import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DeathFilter;
+import com.cosmiclogic.deathbreakdown.core.DeathList;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.HitLog;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -31,7 +32,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|share [player] [n]|shared [n|off|on]|show <n>|items [n]|health [n]|effects [n]|now|close|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|find <words>|pin [n]|unpin [n]|pins|stats|share [player] [n]|shared [n|off|on]|show <n>|items [n]|health [n]|effects [n]|now|close|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -39,8 +40,8 @@ public class RecapCommand112 extends CommandBase {
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, net.minecraft.util.math.BlockPos pos) {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, sender.canUseCommand(2, getName())
-                    ? new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "share", "shared", "copy", "player", "reload"}
-                    : new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "share", "shared", "copy"});
+                    ? new String[]{"help", "history", "find", "pin", "unpin", "pins", "stats", "show", "items", "health", "effects", "now", "close", "share", "shared", "copy", "player", "reload"}
+                    : new String[]{"help", "history", "find", "pin", "unpin", "pins", "stats", "show", "items", "health", "effects", "now", "close", "share", "shared", "copy"});
         }
         if (args.length >= 2 && args[0].equals("history") && sender.getCommandSenderEntity() != null) {
             // names can have spaces: complete the word being typed
@@ -129,20 +130,34 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         if (sub.equals("history")) {
-            long now = System.currentTimeMillis();
             String cause = join(args, args.length);
             List<Integer> shown = DeathFilter.newestFirst(h, cause);
             String title = DeathFilter.title(shown.size(), h.size(), cause);
             if (shown.isEmpty()) { say(p, title + ".", net.minecraft.util.text.TextFormatting.GRAY); return; }
             say(p, title + " (click to open):", net.minecraft.util.text.TextFormatting.GOLD);
-            for (int i : shown) {
-                Recap r = h.get(h.size() - 1 - i);
-                TextComponentString line = ServerEvents112.color((i + 1) + ". " + RecapText.ago(r.timeMs, now) + ": "
-                        + RecapText.summary(r, DeathBreakdown112.config.hearts), net.minecraft.util.text.TextFormatting.WHITE);
-                line.getStyle().setClickEvent(new net.minecraft.util.text.event.ClickEvent(
-                        net.minecraft.util.text.event.ClickEvent.Action.RUN_COMMAND, "/deathbreakdown show " + (i + 1)));
-                p.sendMessage(line);
+            lines(p, h, shown, "");
+            return;
+        }
+        if (sub.equals("find") || sub.equals("pins")) { // 1.12.0
+            boolean pinned = sub.equals("pins");
+            String words = pinned ? "" : join(args, args.length);
+            List<Integer> shown = DeathList.rows(h, words, pinned, DeathList.Sort.NEWEST);
+            if (shown.isEmpty()) { say(p, pinned ? DeathList.NO_PINS : DeathList.findTitle(0, h, words), net.minecraft.util.text.TextFormatting.GRAY); return; }
+            say(p, pinned ? "Your pinned deaths (click to open):" : DeathList.findTitle(shown.size(), h, words), net.minecraft.util.text.TextFormatting.GOLD);
+            lines(p, h, shown, words);
+            return;
+        }
+        if (sub.equals("pin") || sub.equals("unpin")) {
+            DeathList.Result r = DeathList.pin(DeathBreakdown112.HITS, p.getUniqueID(), join(args, args.length), sub.equals("pin"));
+            say(p, r.text, r.changed == null ? net.minecraft.util.text.TextFormatting.GRAY : net.minecraft.util.text.TextFormatting.GREEN);
+            if (r.changed != null) {
+                ServerEvents112.saveHistory(p);
+                ServerEvents112.sendForList(p, r.changed);
             }
+            return;
+        }
+        if (sub.equals("list") && DeathBreakdown112.hasMod(p)) { // everything for the screen with all deaths
+            for (Recap r : h) ServerEvents112.sendForList(p, r);
             return;
         }
         if (sub.equals("copy")) {
@@ -189,6 +204,18 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         ServerEvents112.send(p, h.get(h.size() - n), false);
+    }
+
+    private static void lines(EntityPlayerMP p, List<Recap> h, List<Integer> shown, String query) {
+        long now = System.currentTimeMillis();
+        for (int i : shown.subList(0, Math.min(DeathList.MAX_LINES, shown.size()))) {
+            TextComponentString line = ServerEvents112.color(DeathList.chatLine(h.get(h.size() - 1 - i), i + 1, query, now, DeathBreakdown112.config.hearts),
+                    net.minecraft.util.text.TextFormatting.WHITE);
+            line.getStyle().setClickEvent(new net.minecraft.util.text.event.ClickEvent(
+                    net.minecraft.util.text.event.ClickEvent.Action.RUN_COMMAND, "/deathbreakdown show " + (i + 1)));
+            p.sendMessage(line);
+        }
+        if (!DeathList.more(shown.size()).isEmpty()) say(p, DeathList.more(shown.size()), net.minecraft.util.text.TextFormatting.GRAY);
     }
 
     /** 1.11.0: shows a death to everyone, or to one player. */
@@ -259,6 +286,8 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/deathbreakdown (or /db) - your last death recap (with the mod: press K)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db history - your last " + DeathBreakdown112.config.historySize + " deaths, click one to open it", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db history <cause> - only those deaths, like /db history creeper", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db find <words> - deaths by killer, weapon or something you dropped, like /db find diamond", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db pin - keep your last death when newer ones push the others out (add a number for an older one; /db unpin, /db pins)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db show <number> - open one from the history (1 = newest)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db items - everything you dropped when you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db health - how your health went up and down before you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
@@ -370,6 +399,20 @@ public class RecapCommand112 extends CommandBase {
             check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "stats file removed");
             check(ServerEvents112.hover(r, true).getUnformattedText().contains("Death number 4, 1 since you joined.") == DeathBreakdown112.config.showDeathCount, "death count in the hover");
             report.append("stats ok; ");
+            // 1.12.0: a pinned death survives the ones after it, in the file too, and can be found by what was dropped
+            HitLog pins = new HitLog(10_000);
+            pins.setHistorySize(1);
+            pins.onDeath(tmp, "Tester", "lost it all", now - 60_000, new Hit(now - 60_000, "Lava", "", Hit.Kind.ENVIRONMENT, "lava", 20, 0, 0, 0, 0, 0, 20, 0, true), null,
+                    Collections.singletonList(ServerEvents112.drop(new ItemStack(Items.DIAMOND, 5))));
+            DeathList.Result pinned = DeathList.pin(pins, tmp, "", true);
+            check(pinned.text.startsWith("Pinned: Lava, 1 min ago"), "pin = " + pinned.text);
+            for (int i = 0; i < 3; i++) pins.onDeath(tmp, "Tester", "x", now + i, new Hit(now, "Creeper", "", Hit.Kind.MOB, "mob", 20, 0, 0, 0, 0, 0, 20, 0, true));
+            check(com.cosmiclogic.deathbreakdown.core.RecapStore.save(dir, tmp, pins.history(tmp)), "pins saved");
+            List<Recap> kept = com.cosmiclogic.deathbreakdown.core.RecapStore.load(dir, tmp);
+            check(kept.size() == 2 && kept.get(0).pinned && DeathList.rows(kept, "diamond", true, DeathList.Sort.NEWEST).size() == 1, "pinned death kept: " + kept.size());
+            check(com.cosmiclogic.deathbreakdown.core.RecapStore.fileFor(dir, tmp).delete(), "pin file removed");
+            check(RecapCodec.isList(RecapCodec.encodeList(kept.get(0))), "list packet");
+            report.append("pins ok; ");
             // 1.10.0: the same for someone still alive, a close call in chat, and the count in the stats file
             HitLog alive = new HitLog(10_000);
             alive.sample(id, now - 5000, 20, 0, 20);
@@ -417,7 +460,7 @@ public class RecapCommand112 extends CommandBase {
             check(bad.getParentFile().isDirectory() || bad.getParentFile().mkdirs(), "test dir");
             java.nio.file.Files.write(bad.toPath(), "windowSeconds=banana\nhearts=maybe\nhistorySize=999\n".getBytes("UTF-8"));
             com.cosmiclogic.deathbreakdown.core.RecapConfig bc = com.cosmiclogic.deathbreakdown.core.RecapConfig.load(bad);
-            check(bc.windowSeconds == 10 && bc.hearts && bc.historySize == 20 && bc.problems.size() >= 3, "broken config falls back: " + bc.problems);
+            check(bc.windowSeconds == 10 && bc.hearts && bc.historySize == 50 && bc.problems.size() >= 3, "broken config falls back: " + bc.problems);
             check(bad.delete(), "test config removed");
             report.append("broken config ok; ");
             java.util.List<String> settingsFail = com.cosmiclogic.deathbreakdown.core.SettingsCheck.run(DeathBreakdown112.configDir());

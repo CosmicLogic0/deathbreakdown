@@ -1,6 +1,7 @@
 package com.cosmiclogic.deathbreakdown;
 
 import com.cosmiclogic.deathbreakdown.core.DeathFilter;
+import com.cosmiclogic.deathbreakdown.core.DeathList;
 import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
@@ -30,6 +31,9 @@ import java.util.function.Predicate;
  * /deathbreakdown (alias /db), for everyone:
  *   (nothing)       your last recap again        history          your last few deaths, click one to open it
  *   history <cause> only the deaths by that cause, like creeper
+ *   find <words>    deaths by killer, weapon or something you dropped, like /db find diamond
+ *   pin [n]         keep a death when newer ones push the others out; unpin [n], pins = the list
+ *   list            everything for the "All your deaths" screen (the mod asks for it)
  *   show <n>        open one from the history    copy             copy your last recap as text
  *   items [n]       everything you dropped when you died
  *   health [n]      how your health went up and down before you died
@@ -60,22 +64,30 @@ public final class RecapCommand {
                                 .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->
                                         net.minecraft.commands.suggestions.SuggestionContext.suggest(causes(c.getSource().entity()), b)))
                                 .executes(c -> history(c.getSource(), StringArgument.getString(c, "cause")))))
-                .then(Commands.literal("show").then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                .then(Commands.literal("show").then(Commands.argument("number", IntegerArgument.integer(1, DeathList.MAX_ALL))
                         .executes(c -> show(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 .then(Commands.literal("items").executes(c -> items(c.getSource(), 1))
-                        .then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                        .then(Commands.argument("number", IntegerArgument.integer(1, DeathList.MAX_ALL))
                                 .executes(c -> items(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 .then(Commands.literal("health").executes(c -> health(c.getSource(), 1))
-                        .then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                        .then(Commands.argument("number", IntegerArgument.integer(1, DeathList.MAX_ALL))
                                 .executes(c -> health(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 .then(Commands.literal("effects").executes(c -> effects(c.getSource(), 1))
-                        .then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                        .then(Commands.argument("number", IntegerArgument.integer(1, DeathList.MAX_ALL))
                                 .executes(c -> effects(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 .then(Commands.literal("share").executes(c -> share(c.getSource(), ""))
                         .then(Commands.argument("who", StringArgument.greedyString())
                                 .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->
                                         net.minecraft.commands.suggestions.SuggestionContext.suggest(others(c.getSource()), b)))
                                 .executes(c -> share(c.getSource(), StringArgument.getString(c, "who")))))
+                .then(Commands.literal("find").then(Commands.argument("words", StringArgument.greedyString())
+                        .executes(c -> find(c.getSource(), StringArgument.getString(c, "words")))))
+                .then(Commands.literal("pin").executes(c -> pin(c.getSource(), "", true))
+                        .then(Commands.argument("which", StringArgument.greedyString())
+                                .executes(c -> pin(c.getSource(), StringArgument.getString(c, "which"), true))))
+                .then(Commands.literal("unpin").executes(c -> pin(c.getSource(), "", false))
+                        .then(Commands.argument("which", StringArgument.greedyString())
+                                .executes(c -> pin(c.getSource(), StringArgument.getString(c, "which"), false))))
                 .then(Commands.literal("shared").executes(c -> shared(c.getSource(), ""))
                         .then(Commands.argument("which", StringArgument.word())
                                 .executes(c -> shared(c.getSource(), StringArgument.getString(c, "which")))))
@@ -84,25 +96,35 @@ public final class RecapCommand {
                         .then(Commands.argument("cause", StringArgumentType.greedyString())
                                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(causes(c.getSource().getEntity()), b))
                                 .executes(c -> history(c.getSource(), StringArgumentType.getString(c, "cause")))))
-                .then(Commands.literal("show").then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
+                .then(Commands.literal("show").then(Commands.argument("number", IntegerArgumentType.integer(1, DeathList.MAX_ALL))
                         .executes(c -> show(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 .then(Commands.literal("items").executes(c -> items(c.getSource(), 1))
-                        .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
+                        .then(Commands.argument("number", IntegerArgumentType.integer(1, DeathList.MAX_ALL))
                                 .executes(c -> items(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 .then(Commands.literal("health").executes(c -> health(c.getSource(), 1))
-                        .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
+                        .then(Commands.argument("number", IntegerArgumentType.integer(1, DeathList.MAX_ALL))
                                 .executes(c -> health(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 .then(Commands.literal("effects").executes(c -> effects(c.getSource(), 1))
-                        .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
+                        .then(Commands.argument("number", IntegerArgumentType.integer(1, DeathList.MAX_ALL))
                                 .executes(c -> effects(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 .then(Commands.literal("share").executes(c -> share(c.getSource(), ""))
                         .then(Commands.argument("who", StringArgumentType.greedyString())
                                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(others(c.getSource()), b))
                                 .executes(c -> share(c.getSource(), StringArgumentType.getString(c, "who")))))
+                .then(Commands.literal("find").then(Commands.argument("words", StringArgumentType.greedyString())
+                        .executes(c -> find(c.getSource(), StringArgumentType.getString(c, "words")))))
+                .then(Commands.literal("pin").executes(c -> pin(c.getSource(), "", true))
+                        .then(Commands.argument("which", StringArgumentType.greedyString())
+                                .executes(c -> pin(c.getSource(), StringArgumentType.getString(c, "which"), true))))
+                .then(Commands.literal("unpin").executes(c -> pin(c.getSource(), "", false))
+                        .then(Commands.argument("which", StringArgumentType.greedyString())
+                                .executes(c -> pin(c.getSource(), StringArgumentType.getString(c, "which"), false))))
                 .then(Commands.literal("shared").executes(c -> shared(c.getSource(), ""))
                         .then(Commands.argument("which", StringArgumentType.word())
                                 .executes(c -> shared(c.getSource(), StringArgumentType.getString(c, "which")))))
                 //#endif
+                .then(Commands.literal("pins").executes(c -> list(c.getSource(), "", true)))
+                .then(Commands.literal("list").executes(c -> sendAll(c.getSource())))
                 .then(Commands.literal("now").executes(c -> now(c.getSource())))
                 .then(Commands.literal("close").executes(c -> close(c.getSource())))
                 .then(Commands.literal("stats").executes(c -> stats(c.getSource())))
@@ -354,7 +376,6 @@ public final class RecapCommand {
             s.sendFailure(Txt.lit("No deaths saved yet."));
             return 0;
         }
-        long now = System.currentTimeMillis();
         List<Integer> shown = DeathFilter.newestFirst(h, cause);
         String title = DeathFilter.title(shown.size(), h.size(), cause);
         if (shown.isEmpty()) {
@@ -362,12 +383,55 @@ public final class RecapCommand {
             return 0;
         }
         send(s, Txt.lit(title + " (click to open):").withStyle(ChatFormatting.GOLD));
-        for (int i : shown) {
-            Recap r = h.get(h.size() - 1 - i);
-            String line = (i + 1) + ". " + RecapText.ago(r.timeMs, now) + ": " + RecapText.summary(r, DeathBreakdown.config.hearts);
+        return lines(s, h, shown, "");
+    }
+
+    private static int lines(CommandSourceStack s, List<Recap> h, List<Integer> shown, String query) {
+        long now = System.currentTimeMillis();
+        for (int i : shown.subList(0, Math.min(DeathList.MAX_LINES, shown.size()))) {
+            String line = DeathList.chatLine(h.get(h.size() - 1 - i), i + 1, query, now, DeathBreakdown.config.hearts);
             send(s, Txt.hoverClick(line, RecapText.WHITE, Txt.lit("Open this recap"), "/deathbreakdown show " + (i + 1)));
         }
+        if (!DeathList.more(shown.size()).isEmpty()) send(s, Txt.lit(DeathList.more(shown.size())).withStyle(ChatFormatting.GRAY));
         return shown.size();
+    }
+
+    private static int find(CommandSourceStack s, String words) { return list(s, words, false); }
+
+    /** 1.12.0: "/db find diamond" and "/db pins". */
+    private static int list(CommandSourceStack s, String words, boolean pinned) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        List<Recap> h = DeathBreakdown.HITS.history(p.getUUID());
+        List<Integer> shown = DeathList.rows(h, words, pinned, DeathList.Sort.NEWEST);
+        if (shown.isEmpty()) {
+            send(s, Txt.lit(h.isEmpty() ? "No deaths saved yet." : pinned ? DeathList.NO_PINS : DeathList.findTitle(0, h, words)).withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        send(s, Txt.lit(pinned ? "Your pinned deaths (click to open):" : DeathList.findTitle(shown.size(), h, words)).withStyle(ChatFormatting.GOLD));
+        return lines(s, h, shown, words);
+    }
+
+    /** 1.12.0: keeps a death (or not any more) when newer ones push the others out. */
+    private static int pin(CommandSourceStack s, String which, boolean on) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        DeathList.Result r = DeathList.pin(DeathBreakdown.HITS, p.getUUID(), which, on);
+        send(s, Txt.lit(r.text).withStyle(r.changed == null ? ChatFormatting.GRAY : ChatFormatting.GREEN));
+        if (r.changed == null) return 0;
+        ServerTracker.saveHistory(p);
+        ServerTracker.sendForList(p, r.changed);
+        return 1;
+    }
+
+    /** 1.12.0: every saved death for the screen with all of them; players without the mod get the list in chat. */
+    private static int sendAll(CommandSourceStack s) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        if (!DeathBreakdown.platform.canReceiveRecap(p)) return history(s, "");
+        List<Recap> h = DeathBreakdown.HITS.history(p.getUUID());
+        for (Recap r : h) ServerTracker.sendForList(p, r);
+        return h.size();
     }
 
     private static int stats(CommandSourceStack s) {
@@ -425,6 +489,8 @@ public final class RecapCommand {
         line(s, "/deathbreakdown", "or /db: your last death recap again (with the mod: press K)");
         line(s, "/db history", "your last " + DeathBreakdown.config.historySize + " deaths, click one to open it");
         line(s, "/db history <cause>", "only those deaths, like /db history creeper");
+        line(s, "/db find <words>", "deaths by killer, weapon or something you dropped, like /db find diamond");
+        line(s, "/db pin", "keep your last death when newer ones push the others out (add a number for an older one; /db unpin, /db pins)");
         line(s, "/db show <number>", "open one from the history (1 = newest)");
         line(s, "/db items", "everything you dropped when you died (add a number for an older death)");
         line(s, "/db health", "how your health went up and down before you died (add a number for an older death)");

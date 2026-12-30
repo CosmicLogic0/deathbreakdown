@@ -36,7 +36,7 @@ See your health after every hit, and a one-line summary like *"Killed by Skeleto
 Press **K** to reopen your last recap, or use the **☠ Death Breakdown** button on the death screen.
 
 ### 📜 Your last few deaths *(new in 1.1.0)*
-Your **last 5 deaths** are kept, even after you leave, reload or restart. Flip through them with **<** and **>**, or list them with `/db history` and click one. Filter them by what killed you: `/db history creeper`, or the filter button in the recap screen.
+Your **last 10 deaths** are kept, even after you leave, reload or restart. Flip through them with **<** and **>**, or list them with `/db history` and click one. Filter them by what killed you: `/db history creeper`, or the filter button in the recap screen. **All your deaths in one screen:** the **List** button shows every saved death. Search by killer, weapon or something you dropped (which death had my diamonds?), sort them, and **pin** the ones you want to keep. In chat: `/db find diamond`, `/db pin` and `/db pins`. Settings keep up to 50 deaths, plus 10 pinned ones.
 
 ### 🎒 What you had on *(new in 1.3.0)*
 Your armor and both hands as a row of icons, with durability bars. Hover an icon for its enchantments and uses left.
@@ -104,6 +104,8 @@ Change the key in Options → Controls → Key Binds.
 | `/db history` | Your last deaths, click one to open it |
 | `/db show <number>` | Open one from the history (1 = newest) |
 | `/db history <cause>` | Only deaths by that cause, like `creeper`, `lava` or `players` |
+| `/db find <words>` | Deaths by killer, weapon or something you dropped, like `diamond` |
+| `/db pin`, `/db unpin`, `/db pins` | Keep a death when newer ones push the others out, stop keeping it, list the kept ones |
 | `/db items` | Everything you dropped (add a number for an older death) |
 | `/db health` | How your health went up and down before you died |
 | `/db effects` | The potion effects you had, and the ones that had just run out |

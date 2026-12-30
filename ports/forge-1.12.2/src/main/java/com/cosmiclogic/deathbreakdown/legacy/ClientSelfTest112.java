@@ -22,7 +22,7 @@ public final class ClientSelfTest112 {
     private static String savedText;
     private static boolean started, done, reopened, hurt, holding;
     private static int tries;
-    static volatile int gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn;
+    static volatile int gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn, listed, listDrawn;
     private static long startAt, hurtAt, lastLog;
 
     /** Invisible, doesn't pause: keeps the client test from ending before this test is done. */
@@ -162,7 +162,7 @@ public final class ClientSelfTest112 {
                     + (sawShared && ClientRecap112.last() != null && !ClientRecap112.last().foreign ? "" : " share")
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countDrawn > 0 && ClientRecap112.last() != null && ClientRecap112.last().deathNumber >= 1 ? "" : " death-count(" + countDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, /db now, close call, sharing a death ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, /db now, close call, sharing a death, all deaths with search and pins ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
                     + Extras112.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
         }
@@ -306,6 +306,39 @@ public final class ClientSelfTest112 {
             case 9:
                 if (healthDrawn >= 2 || ++waitTicks > 60) {
                     if (healthDrawn < 2) settingsFail.add("health-draw");
+                    listed = 0;
+                    ClientRecap112.openList(new Hold()); // 1.12.0: every saved death, sent by the server
+                    waitTicks = 0;
+                    phase = 10;
+                }
+                return;
+            case 10:
+                if (listed > 0 && listDrawn > 0 || ++waitTicks > 200) {
+                    if (!(mc.currentScreen instanceof DeathListScreen112)) { settingsFail.add("list-screen"); phase = 99; return; }
+                    DeathListScreen112 list = (DeathListScreen112) mc.currentScreen;
+                    int all = ClientRecap112.history().size();
+                    if (listed == 0 || listDrawn != all) settingsFail.add("list:" + listed + " sent, " + listDrawn + " of " + all + " drawn");
+                    list.search("dirt");
+                    if (!list.state().startsWith("1: ")) settingsFail.add("list-search:" + list.state());
+                    list.search("no such thing");
+                    if (!list.state().equals("0")) settingsFail.add("list-nothing:" + list.state());
+                    list.search("");
+                    for (int i = 0; i < com.cosmiclogic.deathbreakdown.core.DeathList.Sort.values().length; i++) list.nextSort();
+                    list.pin(0); // the newest one
+                    waitTicks = 0;
+                    phase = 11;
+                }
+                return;
+            case 11:
+                if (ClientRecap112.last().pinned || ++waitTicks > 200) {
+                    if (!ClientRecap112.last().pinned) settingsFail.add("list-pin");
+                    if (mc.currentScreen instanceof DeathListScreen112) {
+                        DeathListScreen112 list = (DeathListScreen112) mc.currentScreen;
+                        list.togglePinned();
+                        if (!list.state().startsWith("1: ")) settingsFail.add("list-pinned:" + list.state());
+                        list.open(0);
+                    }
+                    if (!(mc.currentScreen instanceof RecapScreen112)) settingsFail.add("list-open");
                     mc.displayGuiScreen(new Hold());
                     phase = 99;
                 }

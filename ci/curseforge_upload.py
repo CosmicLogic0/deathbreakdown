@@ -6,27 +6,24 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.11.0'
+VERSION = '1.12.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.11.0 "Look what happened"
+PLUGIN_CHANGELOG = """## 1.12.0 "The whole list"
 ### New
-- **Share a death:** `/db share` shows your last death to everyone on the server. They get one line in chat, hover it for the details, and click **[Open]** to see the whole recap, just like you see it. `/db share 3` shares an older one.
-- **For one player only:** `/db share Steve` shows it only to Steve.
-- **`/db shared`** lists the last 20 deaths people shared, click one to open it.
-- **Private by default:** a shared death never says where it happened, and what you dropped is left out, so nobody runs for your loot.
-- **Don't want to see them?** `/db shared off` hides them until you rejoin.
-- **For server owners:** the `share` part of config.yml turns it off, adds the dropped items, or changes how long a player waits between two shares (30 seconds). The permission `deathbreakdown.share` says who may do it.
+- **Find a death:** `/db find diamond` lists the deaths where you dropped diamonds, also inside a shulker box, and says what it found. It looks at killers, weapons and the death message too.
+- **Pin a death** to keep it: `/db pin` for your last one, `/db pin 3` for an older one, or click **[pin]** in the list. Newer deaths push the old ones out, but never a pinned one. Up to 10 per player.
+- **`/db pins`** lists the pinned ones, and `/db unpin` lets one go.
 
 ### Improved
-- Someone else's recap now talks about them: "Their Fire Resistance ran out 2.4s before they died."
-- `/db player <name>` says whose death it is.
-- Your 1.10.0 config.yml, stats and saved deaths keep working as they are.
+- **Keep more deaths:** `history-size` in config.yml goes up to 50 now (it was 20), plus the pinned ones. Your own setting stays.
+- `/db history` marks pinned deaths with a star, and long lists stop after 20 lines and say how to find the rest.
+- Your 1.11.0 config.yml, stats and saved deaths keep working as they are.
 
 ### Fixed
-- `/db player <name>` had an [Open recap] link that opened your own last death. It's gone from other players' recaps.
+- When you were healed and hit in the very same moment, the health graph left out the healing.
 
 Tested automatically on a real Paper server for every supported version before release.
 

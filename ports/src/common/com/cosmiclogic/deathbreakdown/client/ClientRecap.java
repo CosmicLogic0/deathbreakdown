@@ -2,6 +2,7 @@ package com.cosmiclogic.deathbreakdown.client;
 
 import com.cosmiclogic.deathbreakdown.DeathBreakdown;
 import com.cosmiclogic.deathbreakdown.Txt;
+import com.cosmiclogic.deathbreakdown.core.DeathList;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
@@ -65,18 +66,33 @@ public final class ClientRecap {
     public static List<Recap> history() { return new ArrayList<>(HISTORY); }
 
     /** Adds a recap (or finds it again); returns its index. */
-    static int remember(Recap r) {
+    static int remember(Recap r) { return remember(r, DeathBreakdown.config.historySize); }
+
+    private static int remember(Recap r, int max) {
         for (int i = 0; i < HISTORY.size(); i++) {
             Recap x = HISTORY.get(i);
-            if (x.timeMs == r.timeMs && x.victim.equals(r.victim)) return i;
+            if (x.timeMs == r.timeMs && x.victim.equals(r.victim)) { HISTORY.set(i, r); return i; } // may be pinned now
         }
         int at = HISTORY.size();
         while (at > 0 && HISTORY.get(at - 1).timeMs > r.timeMs) at--; // keep time order (replays of old deaths)
         HISTORY.add(at, r);
-        int max = Math.max(1, Math.min(20, DeathBreakdown.config.historySize));
-        while (HISTORY.size() > max) { HISTORY.remove(0); at--; }
-        return Math.max(0, at);
+        DeathList.trim(HISTORY, max);
+        return Math.max(0, HISTORY.indexOf(r));
     }
+
+    /** The server we're on can send all saved deaths (1.12.0 or newer): said by every recap it sends. */
+    private static boolean serverHasList;
+
+    static boolean canPin() { return serverHasList && Minecraft.getInstance().player != null; }
+
+    /** The screen with all deaths; asks the server for the saved ones this game doesn't know yet. */
+    static void openList(Screen parent) {
+        Minecraft mc = Minecraft.getInstance();
+        setScreen(mc, new DeathListScreen(parent));
+        if (canPin()) command(mc, "deathbreakdown list");
+    }
+
+    static void pin(Recap r) { command(Minecraft.getInstance(), "deathbreakdown " + (r.pinned ? "unpin" : "pin") + " @" + r.timeMs); }
 
     /** Set by the loader: does the server we're on have Death Breakdown (its network channel)? */
     public static java.util.function.BooleanSupplier serverHasMod = () -> false;
@@ -149,6 +165,14 @@ public final class ClientRecap {
             ClientSelfTest.sawShared = true;
             playOpenSound();
             setScreen(mc, new RecapScreen(screen(mc), java.util.Collections.singletonList(r), 0));
+            return;
+        }
+        serverHasList |= RecapCodec.knowsList(data);
+        if (RecapCodec.isList(data)) { // 1.12.0: for the list, nothing opens
+            remember(r, DeathList.MAX_KEPT);
+            ClientSelfTest.listed++;
+            Screen open = screen(Minecraft.getInstance());
+            if (open instanceof DeathListScreen) ((DeathListScreen) open).refresh();
             return;
         }
         Boolean flag = RecapCodec.isDeath(data);
@@ -279,6 +303,7 @@ public final class ClientRecap {
     /** Leaving a world or server: its recaps belong to it. */
     public static void clear() {
         HISTORY.clear();
+        serverHasList = false;
         ClientMarker.clear();
         autoOpened = Long.MIN_VALUE;
     }

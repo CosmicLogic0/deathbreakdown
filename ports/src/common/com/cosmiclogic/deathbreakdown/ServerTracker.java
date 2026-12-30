@@ -108,6 +108,11 @@ public final class ServerTracker {
         }
     }
 
+    /** One of the saved deaths for the list screen (1.12.0); nothing for players without the mod. */
+    static void sendForList(ServerPlayer p, Recap r) {
+        if (DeathBreakdown.platform.canReceiveRecap(p)) DeathBreakdown.platform.sendRecap(p, RecapCodec.encodeList(r));
+    }
+
     public static void onLogin(ServerPlayer p) {
         File dir = DeathBreakdown.config.saveHistory ? storeDir(p) : null;
         List<Recap> saved = dir == null ? new java.util.ArrayList<>() : RecapStore.load(dir, p.getUUID());

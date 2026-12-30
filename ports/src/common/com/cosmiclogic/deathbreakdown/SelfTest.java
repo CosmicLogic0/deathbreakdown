@@ -222,7 +222,7 @@ public final class SelfTest {
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "creepers").isEmpty()
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.matches(r, r.finalBlow().source), "death filter");
             for (String line : new String[]{"db history", "db history iron sword", "db now", "db close", "deathbreakdown history creeper",
-                    "db share", "db share with Steve 2", "db shared", "db shared 3", "db shared off"}) {
+                    "db find diamond pickaxe", "db pin", "db unpin 2", "db pin @1700000000000", "db pins", "db list", "db share", "db share with Steve 2", "db shared", "db shared 3", "db shared off"}) {
                 //#if MC >= 26.4
                 check(out.getServer().getCommands().parseBox().parse(line, net.minecraft.commands.ParseContext.of(out))
                         .unpack().getTopContext().getCommand() != null, "command works: /" + line);
@@ -232,6 +232,21 @@ public final class SelfTest {
                 //#endif
             }
             report.append("filter ok; ");
+            // 1.12.0: a pinned death survives the ones after it, in the file too, and can be found by what was dropped
+            HitLog pins = new HitLog(10_000);
+            pins.setHistorySize(1);
+            pins.onDeath(tmp, "Tester", "lost it all", now - 60_000, new Hit(now - 60_000, "Lava", "", Hit.Kind.ENVIRONMENT, "lava", 20, 0, 0, 0, 0, 0, 20, 0, true), null,
+                    java.util.Collections.singletonList(GearReader.drop(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5))));
+            com.cosmiclogic.deathbreakdown.core.DeathList.Result pinned = com.cosmiclogic.deathbreakdown.core.DeathList.pin(pins, tmp, "", true);
+            check(pinned.text.startsWith("Pinned: Lava, 1 min ago"), "pin = " + pinned.text);
+            for (int i = 0; i < 3; i++) pins.onDeath(tmp, "Tester", "x", now + i, new Hit(now, "Creeper", "", Hit.Kind.MOB, "mob", 20, 0, 0, 0, 0, 0, 20, 0, true));
+            check(com.cosmiclogic.deathbreakdown.core.RecapStore.save(dir, tmp, pins.history(tmp)), "pins saved");
+            List<Recap> kept = com.cosmiclogic.deathbreakdown.core.RecapStore.load(dir, tmp);
+            check(kept.size() == 2 && kept.get(0).pinned && com.cosmiclogic.deathbreakdown.core.DeathList.rows(kept, "diamond", true, com.cosmiclogic.deathbreakdown.core.DeathList.Sort.NEWEST).size() == 1,
+                    "pinned death kept: " + kept.size());
+            check(com.cosmiclogic.deathbreakdown.core.RecapStore.fileFor(dir, tmp).delete(), "pin file removed");
+            check(RecapCodec.isList(RecapCodec.encodeList(kept.get(0))), "list packet");
+            report.append("pins ok; ");
 
             List<Hit> many = new java.util.ArrayList<>();
             for (int i = 0; i < 30; i++) many.add(new Hit(now - 3000 + i * 100, "Bee", "", Hit.Kind.MOB, "sting", 1, 0, 0, 0, 0, 0, 1, 20 - i * 0.5F, i == 29));
@@ -246,7 +261,7 @@ public final class SelfTest {
             check(bad.getParentFile().isDirectory() || bad.getParentFile().mkdirs(), "test dir");
             java.nio.file.Files.write(bad.toPath(), "windowSeconds=banana\nhearts=maybe\nhistorySize=999\n".getBytes("UTF-8"));
             RecapConfig bc = RecapConfig.load(bad);
-            check(bc.windowSeconds == 10 && bc.hearts && bc.historySize == 20 && bc.problems.size() >= 3, "broken config falls back: " + bc.problems);
+            check(bc.windowSeconds == 10 && bc.hearts && bc.historySize == 50 && bc.problems.size() >= 3, "broken config falls back: " + bc.problems);
             check(bad.delete(), "test config removed");
             report.append("broken config ok; ");
 
