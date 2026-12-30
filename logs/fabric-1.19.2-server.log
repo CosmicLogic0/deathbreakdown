@@ -1,0 +1,83 @@
+================ last 80 log lines ================
+[14:38:00] [main/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[14:38:02] [main/INFO]: Loaded 7 recipes
+[14:38:02] [main/INFO]: Loaded 1179 advancements
+[14:38:03] [main/INFO]: Applied 0 biome modifications to 0 of 63 new biomes in 1.917 ms
+[14:38:03] [Server thread/INFO]: Starting minecraft server version 1.19.2
+[14:38:03] [Server thread/INFO]: Loading properties
+[14:38:03] [Server thread/INFO]: Default game type: SURVIVAL
+[14:38:03] [Server thread/INFO]: Generating keypair
+[14:38:03] [Server thread/INFO]: Starting Minecraft server on *:25565
+[14:38:03] [Server thread/WARN]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[14:38:03] [Server thread/INFO]: Using epoll channel type
+[14:38:03] [Server thread/INFO]: Preparing level "world"
+[14:38:16] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[14:38:17] [Worker-Main-1/INFO]: Preparing spawn area: 0%
+[14:38:17] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[14:38:17] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[14:38:18] [Worker-Main-1/INFO]: Preparing spawn area: 0%
+[14:38:18] [Worker-Main-3/INFO]: Preparing spawn area: 0%
+[14:38:19] [Worker-Main-2/INFO]: Preparing spawn area: 0%
+[14:38:19] [Worker-Main-3/INFO]: Preparing spawn area: 1%
+[14:38:20] [Worker-Main-1/INFO]: Preparing spawn area: 2%
+[14:38:20] [Worker-Main-1/INFO]: Preparing spawn area: 2%
+[14:38:21] [Worker-Main-3/INFO]: Preparing spawn area: 4%
+[14:38:21] [Worker-Main-2/INFO]: Preparing spawn area: 6%
+[14:38:22] [Worker-Main-3/INFO]: Preparing spawn area: 6%
+[14:38:22] [Worker-Main-3/INFO]: Preparing spawn area: 8%
+[14:38:23] [Worker-Main-3/INFO]: Preparing spawn area: 9%
+[14:38:23] [Worker-Main-1/INFO]: Preparing spawn area: 11%
+[14:38:24] [Worker-Main-3/INFO]: Preparing spawn area: 13%
+[14:38:24] [Worker-Main-2/INFO]: Preparing spawn area: 15%
+[14:38:25] [Worker-Main-2/INFO]: Preparing spawn area: 16%
+[14:38:25] [Worker-Main-1/INFO]: Preparing spawn area: 18%
+[14:38:26] [Worker-Main-1/INFO]: Preparing spawn area: 20%
+[14:38:26] [Worker-Main-2/INFO]: Preparing spawn area: 23%
+[14:38:27] [Worker-Main-3/INFO]: Preparing spawn area: 25%
+[14:38:27] [Worker-Main-1/INFO]: Preparing spawn area: 26%
+[14:38:28] [Worker-Main-1/INFO]: Preparing spawn area: 29%
+[14:38:28] [Worker-Main-1/INFO]: Preparing spawn area: 31%
+[14:38:29] [Worker-Main-2/INFO]: Preparing spawn area: 33%
+[14:38:29] [Worker-Main-3/INFO]: Preparing spawn area: 34%
+[14:38:30] [Worker-Main-1/INFO]: Preparing spawn area: 37%
+[14:38:30] [Worker-Main-1/INFO]: Preparing spawn area: 40%
+[14:38:31] [Worker-Main-1/INFO]: Preparing spawn area: 42%
+[14:38:31] [Worker-Main-2/INFO]: Preparing spawn area: 44%
+[14:38:32] [Worker-Main-1/INFO]: Preparing spawn area: 45%
+[14:38:32] [Worker-Main-1/INFO]: Preparing spawn area: 48%
+[14:38:33] [Worker-Main-3/INFO]: Preparing spawn area: 51%
+[14:38:33] [Worker-Main-3/INFO]: Preparing spawn area: 54%
+[14:38:34] [Worker-Main-1/INFO]: Preparing spawn area: 56%
+[14:38:34] [Worker-Main-3/INFO]: Preparing spawn area: 58%
+[14:38:35] [Worker-Main-1/INFO]: Preparing spawn area: 61%
+[14:38:35] [Worker-Main-2/INFO]: Preparing spawn area: 64%
+[14:38:36] [Worker-Main-1/INFO]: Preparing spawn area: 66%
+[14:38:36] [Worker-Main-1/INFO]: Preparing spawn area: 68%
+[14:38:37] [Worker-Main-1/INFO]: Preparing spawn area: 70%
+[14:38:37] [Worker-Main-3/INFO]: Preparing spawn area: 72%
+[14:38:38] [Worker-Main-1/INFO]: Preparing spawn area: 75%
+[14:38:38] [Worker-Main-2/INFO]: Preparing spawn area: 79%
+[14:38:39] [Worker-Main-2/INFO]: Preparing spawn area: 82%
+[14:38:39] [Worker-Main-1/INFO]: Preparing spawn area: 83%
+[14:38:40] [Worker-Main-1/INFO]: Preparing spawn area: 86%
+[14:38:40] [Worker-Main-1/INFO]: Preparing spawn area: 88%
+[14:38:41] [Worker-Main-1/INFO]: Preparing spawn area: 91%
+[14:38:41] [Worker-Main-1/INFO]: Preparing spawn area: 94%
+[14:38:42] [Worker-Main-3/INFO]: Preparing spawn area: 97%
+[14:38:42] [Server thread/INFO]: Time elapsed: 25794 ms
+[14:38:42] [Server thread/INFO]: Done (38.669s)! For help, type "help"
+[14:38:47] [Server thread/INFO]: Death Breakdown selftest PASS: environment ok (fall); mob + weapon ok; gear ok; drops ok; chat ok; packet ok; health ok; effects ok; stats ok; history + world save ok; filter ok; hover capped (35 lines); broken config ok; 85 settings ok; nether ok; tip ok; config ok (window 10s, history 5)
+[14:38:47] [Server thread/INFO]: Death Breakdown selftest PASS
+[14:38:55] [Server thread/INFO]: Stopping the server
+[14:38:55] [Server thread/INFO]: Stopping server
+[14:38:55] [Server thread/INFO]: Saving players
+[14:38:55] [Server thread/INFO]: Saving worlds
+[14:38:56] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[14:38:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[14:38:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[14:38:57] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[14:38:57] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:38:57] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:38:57] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+===================================================
+PASS: server started, mods loaded with no errors.
