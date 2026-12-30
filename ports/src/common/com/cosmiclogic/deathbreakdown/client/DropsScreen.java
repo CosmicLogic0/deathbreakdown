@@ -91,8 +91,8 @@ public class DropsScreen extends Screen {
     private void draw(Draw g, int mx, int my) {
         g.centered(font, title.getString(), width / 2, 8, pal.get(Palette.Slot.TITLE));
         g.centered(font, RecapText.dropsTitle(recap) + (rows() > visible ? " (scroll)" : ""), width / 2, 20, pal.get(Palette.Slot.INFO));
-        String left = ClientMarker.itemsLeft(recap);
-        if (!left.isEmpty()) g.text(font, left, width - 6 - font.width(left), 8, pal.get(Palette.Slot.TIP));
+        String time = ClientMarker.itemsLeft(recap);
+        if (!time.isEmpty()) g.text(font, time, width - 6 - font.width(time), 8, pal.get(Palette.Slot.TIP));
         Drop hovered = null;
         int end = Math.min(recap.drops.size(), (scroll + visible) * columns);
         for (int i = scroll * columns; i < end; i++) {
