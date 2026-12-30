@@ -183,12 +183,21 @@ public final class ServerTracker {
                 .append(Txt.hoverClick(" [What happened]", p.get(Palette.Slot.LINK), Txt.lit(f.details(hearts, DeathBreakdown.config.showTip)), "/deathbreakdown close"));
     }
 
+    /** 1.11.0: "Steve shared a death: Killed by Zombie: 9❤ in 4 hits. [Open]", with the details on hover. */
+    static MutableComponent shared(com.cosmiclogic.deathbreakdown.core.Shares.Share s, boolean hearts) {
+        Palette p = DeathBreakdown.config.palette();
+        return Txt.col("[" + DeathBreakdown.NAME + "] ", p, Palette.Slot.TITLE, ChatFormatting.GOLD)
+                .append(Txt.col(s.line(hearts), p, Palette.Slot.SUMMARY, ChatFormatting.WHITE))
+                .append(Txt.hoverClick(" [Open]", p.get(Palette.Slot.LINK), hover(s.recap, hearts), s.command()));
+    }
+
     static MutableComponent fightLine(Fight.Line l) {
         return Txt.col(l.kind == Fight.Kind.TITLE || l.kind == Fight.Kind.GOOD ? l.text : " " + l.text, DeathBreakdown.config.palette(), l.kind.slot, ChatFormatting.valueOf(l.kind.color));
     }
 
     public static void onLogout(ServerPlayer p) {
         DeathBreakdown.HITS.forget(p.getUUID());
+        DeathBreakdown.SHARES.forget(p.getUUID());
         DeathBreakdown.STATS.forget(p.getUUID()); // read again from the world folder next time
     }
 
@@ -259,8 +268,8 @@ public final class ServerTracker {
     public static MutableComponent chatSummary(Recap r, boolean hearts) {
         Palette p = DeathBreakdown.config.palette();
         return Txt.col("[" + DeathBreakdown.NAME + "] ", p, Palette.Slot.TITLE, ChatFormatting.GOLD)
-                .append(Txt.col(RecapText.summary(r, hearts), p, Palette.Slot.SUMMARY, ChatFormatting.WHITE))
-                .append(Txt.hoverClick(" [details]", p.get(Palette.Slot.LINK), hover(r, hearts), "/deathbreakdown"))
+                .append(Txt.col((r.foreign ? RecapText.whose(r) + ": " : "") + RecapText.summary(r, hearts), p, Palette.Slot.SUMMARY, ChatFormatting.WHITE))
+                .append(Txt.hoverClick(" [details]", p.get(Palette.Slot.LINK), hover(r, hearts), r.foreign ? "/deathbreakdown shared" : "/deathbreakdown"))
                 .append(Txt.copyClick(" [copy]", p.get(Palette.Slot.MUTED) == Palette.Slot.MUTED.def ? RecapText.GRAY : p.get(Palette.Slot.MUTED), Txt.lit("Copy this recap as text (for Discord or a bug report)"),
                         RecapText.plainText(r, hearts)));
     }

@@ -47,6 +47,9 @@ Your armor and both hands as a row of icons, with durability bars. Hover an icon
 ### 🎒 What you lost *(new in 1.7.0)*
 The **Items** button (or `/db items`) lists everything you dropped, with counts and enchantments, and even what was inside your shulker boxes. A countdown shows about how long your items stay on the ground, and you get a warning above the hotbar when a minute is left. It also tells you which level you lost.
 
+### 📣 Show it to your friends
+`/db share`, or the **Share** button in the recap, shows your death to everyone on the server: one line in chat, and a click opens the whole recap. `/db share Steve` shows it only to Steve. It never says where you died, and what you dropped is left out, so nobody runs for your loot. `/db shared` lists what others shared.
+
 ### 😮‍💨 While you're still alive
 `/db now` looks at your last seconds before it's too late: what hit you and how often, what your gear stopped, and *"At this pace you have about 6 seconds left."* When you get out of a fight with almost no health, one line tells you what nearly got you: *"Close call! 1.5❤ left after Creeper."* Hover it for the whole fight, or type `/db close` later. `/db stats` counts your close calls. You can turn the message off or pick how many hearts count.
 
@@ -106,6 +109,8 @@ Change the key in Options → Controls → Key Binds.
 | `/db effects` | The potion effects you had, and the ones that had just run out |
 | `/db now` | While you're alive: what just hit you and how long you'd last |
 | `/db close` | Your last close call again |
+| `/db share` | Show your last death to everyone (add a player's name, or a number for an older death) |
+| `/db shared` | The deaths others shared, click one to open it |
 | `/db stats` | Your total deaths, top killers and close calls |
 | `/db copy` | Copy your last recap as text |
 | `/db help` | All of this, in game |

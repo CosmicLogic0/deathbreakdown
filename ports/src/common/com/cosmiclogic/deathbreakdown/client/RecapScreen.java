@@ -62,8 +62,10 @@ public class RecapScreen extends Screen {
     private int gearY, effectsY;
     private List<com.cosmiclogic.deathbreakdown.core.Effects.Piece> effects = new ArrayList<>();
     private static final int GEAR_W = 20, GEAR_H = 22;
-    private Button copyButton;
+    private Button copyButton, shareButton;
     private long copiedAt;
+    /** The Share button asks first: 0 = not pressed, 1 = "To all?", 2 = shared. */
+    private int shareStep;
 
     public RecapScreen(Screen parent, List<Recap> history, int index) {
         this(parent, history, null, index);
@@ -175,13 +177,19 @@ public class RecapScreen extends Screen {
 
         boolean items = cfg.showDrops && (!recap.drops.isEmpty() || recap.level > 0);
         boolean health = cfg.showHealth && recap.health.size() > 1;
-        int gap = 4, n = 3 + (items ? 1 : 0) + (health ? 1 : 0), bw = Math.min(74, (width - 8 - gap * (n - 1)) / n), bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
+        boolean share = ClientRecap.canShare(recap);
+        int gap = 4, n = 3 + (items ? 1 : 0) + (health ? 1 : 0) + (share ? 1 : 0), bw = Math.min(74, (width - 8 - gap * (n - 1)) / n), bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
         if (items) {
             add(ClientRecap.button("Items (" + recap.dropCount() + ")", bx, by, bw, 20, this::openItems));
             bx += bw + gap;
         }
         if (health) {
             add(ClientRecap.button("Health", bx, by, bw, 20, this::openHealth));
+            bx += bw + gap;
+        }
+        shareButton = share ? ClientRecap.button(SHARE[shareStep], bx, by, bw, 20, this::pressShare) : null;
+        if (share) {
+            add(shareButton);
             bx += bw + gap;
         }
         copyButton = ClientRecap.button("Copy", bx, by, bw, 20, this::copy);
@@ -199,6 +207,16 @@ public class RecapScreen extends Screen {
             if (font.width(label) > fw - 8) label = font.plainSubstrByWidth(label, fw - 8 - font.width("...")) + "...";
             add(ClientRecap.button(label, 28, 4, fw, 20, this::nextFilter));
         }
+    }
+
+    private static final String[] SHARE = {"Share", "To all?", "Shared!"};
+
+    /** 1.11.0: the first press asks, the second one shows this death to everyone. */
+    void pressShare() {
+        if (shareButton == null || shareStep == 2) return;
+        shareStep++;
+        shareButton.setMessage(Txt.lit(SHARE[shareStep]));
+        if (shareStep == 2) ClientRecap.command(minecraft, "deathbreakdown share @" + recap.timeMs);
     }
 
     private void go(int i) {
@@ -225,7 +243,7 @@ public class RecapScreen extends Screen {
     /** "Creeper 2" = only creepers, 2 deaths (for the client selftest). */
     String filterState() { return (cause == null ? "all" : cause) + " " + history.size(); }
 
-    private boolean showWhich() { return history.size() > 1 || cause != null; }
+    private boolean showWhich() { return history.size() > 1 || cause != null || recap.foreign; }
 
     private void copy() {
         ClientRecap.copyToClipboard(RecapText.plainText(recap, hearts));
@@ -266,7 +284,7 @@ public class RecapScreen extends Screen {
         int hy = 20;
         if (showWhich()) {
             if (cause != null) ClientSelfTest.filterDrawn++;
-            String which = "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " · "
+            String which = recap.foreign ? RecapText.whose(recap) + " · " + RecapText.ago(recap.timeMs, System.currentTimeMillis()) : "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " · "
                     + RecapText.ago(recap.timeMs, System.currentTimeMillis());
             g.centered(font, which, width / 2, hy, pal.get(Palette.Slot.MUTED));
             hy += 10;

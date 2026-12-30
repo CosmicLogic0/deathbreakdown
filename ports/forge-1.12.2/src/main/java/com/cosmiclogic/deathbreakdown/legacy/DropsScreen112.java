@@ -49,7 +49,7 @@ public class DropsScreen112 extends GuiScreen {
     @Override
     public void drawScreen(int mx, int my, float pt) {
         drawDefaultBackground();
-        drawCenteredString(fontRenderer, "Items you dropped", width / 2, 8, pal.get(Palette.Slot.TITLE));
+        drawCenteredString(fontRenderer, com.cosmiclogic.deathbreakdown.core.RecapText.who(recap, "Items you dropped"), width / 2, 8, pal.get(Palette.Slot.TITLE));
         drawCenteredString(fontRenderer, RecapText.dropsTitle(recap) + (rows() > visible ? " (scroll)" : ""), width / 2, 20, pal.get(Palette.Slot.INFO));
         String time = Extras112.itemsLeft(recap);
         if (!time.isEmpty()) drawString(fontRenderer, time, width - 6 - fontRenderer.getStringWidth(time), 8, pal.get(Palette.Slot.TIP));

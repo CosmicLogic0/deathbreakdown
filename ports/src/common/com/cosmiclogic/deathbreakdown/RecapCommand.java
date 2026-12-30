@@ -4,6 +4,7 @@ import com.cosmiclogic.deathbreakdown.core.DeathFilter;
 import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
+import com.cosmiclogic.deathbreakdown.core.Shares;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -36,6 +37,8 @@ import java.util.function.Predicate;
  *   now             the last seconds while you're still alive: what hit you and how long you'd last
  *   close           your last close call again
  *   stats           how often you died, the top killers and your close calls
+ *   share [who] [n] show a death to everyone, or to one player
+ *   shared [n]      open a death someone shared; off and on: hide them or not
  *   help            what all this does
  * For ops: player <name> (someone else's last recap, level 2), reload (level 2), selftest (CI, level 4).
  */
@@ -68,6 +71,14 @@ public final class RecapCommand {
                 .then(Commands.literal("effects").executes(c -> effects(c.getSource(), 1))
                         .then(Commands.argument("number", IntegerArgument.integer(1, 20))
                                 .executes(c -> effects(c.getSource(), IntegerArgument.getInteger(c, "number")))))
+                .then(Commands.literal("share").executes(c -> share(c.getSource(), ""))
+                        .then(Commands.argument("who", StringArgument.greedyString())
+                                .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->
+                                        net.minecraft.commands.suggestions.SuggestionContext.suggest(others(c.getSource()), b)))
+                                .executes(c -> share(c.getSource(), StringArgument.getString(c, "who")))))
+                .then(Commands.literal("shared").executes(c -> shared(c.getSource(), ""))
+                        .then(Commands.argument("which", StringArgument.word())
+                                .executes(c -> shared(c.getSource(), StringArgument.getString(c, "which")))))
                 //#else
                 .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
                         .then(Commands.argument("cause", StringArgumentType.greedyString())
@@ -84,6 +95,13 @@ public final class RecapCommand {
                 .then(Commands.literal("effects").executes(c -> effects(c.getSource(), 1))
                         .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                                 .executes(c -> effects(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
+                .then(Commands.literal("share").executes(c -> share(c.getSource(), ""))
+                        .then(Commands.argument("who", StringArgumentType.greedyString())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(others(c.getSource()), b))
+                                .executes(c -> share(c.getSource(), StringArgumentType.getString(c, "who")))))
+                .then(Commands.literal("shared").executes(c -> shared(c.getSource(), ""))
+                        .then(Commands.argument("which", StringArgumentType.word())
+                                .executes(c -> shared(c.getSource(), StringArgumentType.getString(c, "which")))))
                 //#endif
                 .then(Commands.literal("now").executes(c -> now(c.getSource())))
                 .then(Commands.literal("close").executes(c -> close(c.getSource())))
@@ -178,6 +196,72 @@ public final class RecapCommand {
         com.cosmiclogic.deathbreakdown.core.Fight f = DeathBreakdown.HITS.fight(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount());
         for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : f.lines(DeathBreakdown.config.hearts, DeathBreakdown.config.showTip)) send(s, ServerTracker.fightLine(l));
         return 1;
+    }
+
+    /** 1.11.0: shows a death to everyone, or to one player. */
+    private static int share(CommandSourceStack s, String typed) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        List<ServerPlayer> online = s.getServer().getPlayerList().getPlayers();
+        Shares shares = DeathBreakdown.SHARES.on(s.getServer());
+        Shares.Result r = shares.share(p.getUUID(), p.getName().getString(), DeathBreakdown.HITS.history(p.getUUID()), typed, new Shares.Players() {
+            @Override
+            public java.util.UUID id(String name) {
+                for (ServerPlayer o : online) if (o.getName().getString().equalsIgnoreCase(name)) return o.getUUID();
+                return null;
+            }
+
+            @Override
+            public String name(java.util.UUID id) {
+                for (ServerPlayer o : online) if (o.getUUID().equals(id)) return o.getName().getString();
+                return "?";
+            }
+        }, DeathBreakdown.config, System.currentTimeMillis());
+        if (r.share == null) {
+            send(s, Txt.lit(r.problem).withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        for (ServerPlayer o : online) if (!o.getUUID().equals(p.getUUID()) && shares.tells(r.share, o.getUUID())) Txt.send(o, ServerTracker.shared(r.share, DeathBreakdown.config.hearts));
+        send(s, r.share.to == null ? ServerTracker.shared(r.share, DeathBreakdown.config.hearts) : Txt.lit("You showed that death to " + r.share.toName + ".").withStyle(ChatFormatting.GRAY));
+        return 1;
+    }
+
+    /** 1.11.0: "" = the list, a number = open that one, off and on. */
+    private static int shared(CommandSourceStack s, String which) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        Shares shares = DeathBreakdown.SHARES.on(s.getServer());
+        if (which.equalsIgnoreCase("off") || which.equalsIgnoreCase("on")) {
+            boolean off = which.equalsIgnoreCase("off");
+            shares.hide(p.getUUID(), off);
+            send(s, Txt.lit(off ? Shares.HIDDEN : Shares.SHOWN).withStyle(ChatFormatting.GRAY));
+            return 1;
+        }
+        if (!which.isEmpty()) {
+            Shares.Share one = which.matches("[0-9]{1,9}") ? shares.get(Integer.parseInt(which), p.getUUID()) : null;
+            if (one == null) {
+                send(s, Txt.lit(Shares.GONE).withStyle(ChatFormatting.GRAY));
+                return 0;
+            }
+            ServerTracker.send(p, one.recap, false);
+            return 1;
+        }
+        List<Shares.Share> all = shares.visible(p.getUUID());
+        if (all.isEmpty()) {
+            send(s, Txt.lit(Shares.NONE).withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        long now = System.currentTimeMillis();
+        send(s, Txt.lit("Shared deaths (click to open):").withStyle(ChatFormatting.GOLD));
+        for (Shares.Share one : all) send(s, Txt.hoverClick(one.id + ". " + one.listLine(now, DeathBreakdown.config.hearts), RecapText.WHITE, Txt.lit("Open this recap"), one.command()));
+        return all.size();
+    }
+
+    /** The other players' names, for tab complete. */
+    private static List<String> others(CommandSourceStack s) {
+        List<String> out = new java.util.ArrayList<>();
+        for (ServerPlayer o : s.getServer().getPlayerList().getPlayers()) if (o != s.getEntity()) out.add(o.getName().getString());
+        return out;
     }
 
     /** 1.10.0: the last close call again, with everything that led to it. */
@@ -316,7 +400,7 @@ public final class RecapCommand {
         }
         Entity e = s.getEntity();
         if (e instanceof ServerPlayer) {
-            ServerTracker.send((ServerPlayer) e, r, false);
+            ServerTracker.send((ServerPlayer) e, Shares.forOthers(r, true), false);
         } else {
             ok(s, target.getName().getString() + ": " + RecapText.summary(r, DeathBreakdown.config.hearts));
             for (String line : RecapText.plainText(r, DeathBreakdown.config.hearts).split("\n")) ok(s, line);
@@ -349,6 +433,8 @@ public final class RecapCommand {
         line(s, "/db close", "your last close call again");
         line(s, "/db stats", "how often you died, what killed you the most, and your close calls");
         line(s, "/db copy", "copy your last recap as text");
+        if (DeathBreakdown.config.shareDeaths) line(s, "/db share", "show your last death to everyone (add a player's name, or a number for an older death)");
+        line(s, "/db shared", "the deaths others shared, click one to open it (off and on: hide them or not)");
         if (op) {
             line(s, "/db player <name>", "see another player's last recap");
             line(s, "/db reload", "reload config/deathbreakdown.properties");

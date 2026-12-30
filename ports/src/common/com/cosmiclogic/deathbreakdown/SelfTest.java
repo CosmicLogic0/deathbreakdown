@@ -206,12 +206,23 @@ public final class SelfTest {
             check("Close calls: 1. The closest: 1.5\u2764 left after Creeper.".equals(cs.of(tmp).closeLine(true)), "close calls loaded back: " + cs.of(tmp).closeLine(true));
             check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "close call file removed");
             report.append("close call ok; ");
+            // 1.11.0: showing a death to others: the line in chat, the copy without the items, "they" instead of "you"
+            com.cosmiclogic.deathbreakdown.core.Shares shares = new com.cosmiclogic.deathbreakdown.core.Shares();
+            com.cosmiclogic.deathbreakdown.core.Shares.Result shown = shares.share(id, "Tester", java.util.Collections.singletonList(r), "", null, new RecapConfig(), now);
+            check(shown.share != null, "shared: " + shown.problem);
+            String line1 = ServerTracker.shared(shown.share, true).getString();
+            check(line1.startsWith("[" + DeathBreakdown.NAME + "] Tester shared a death: Killed by Zombie (Iron Sword)") && line1.endsWith(" [Open]"), "share line = " + line1);
+            Recap theirs = RecapCodec.decode(RecapCodec.encodeReplay(shown.share.recap));
+            check(theirs.foreign && theirs.drops.isEmpty() && ServerTracker.hover(theirs, true).getString().contains("They got 1\u2764 back"), "someone else's recap");
+            check(ServerTracker.chatSummary(theirs, true).getString().contains("Tester's death: Killed by"), "whose death it was");
+            report.append("share ok; ");
             report.append("history + world save ok; ");
             // 1.5.0: /db history <cause>
             check(com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "lava").size() == 3
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "creepers").isEmpty()
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.matches(r, r.finalBlow().source), "death filter");
-            for (String line : new String[]{"db history", "db history iron sword", "db now", "db close", "deathbreakdown history creeper"}) {
+            for (String line : new String[]{"db history", "db history iron sword", "db now", "db close", "deathbreakdown history creeper",
+                    "db share", "db share with Steve 2", "db shared", "db shared 3", "db shared off"}) {
                 //#if MC >= 26.4
                 check(out.getServer().getCommands().parseBox().parse(line, net.minecraft.commands.ParseContext.of(out))
                         .unpack().getTopContext().getCommand() != null, "command works: /" + line);

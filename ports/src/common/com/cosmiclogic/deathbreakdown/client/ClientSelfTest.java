@@ -25,6 +25,12 @@ public final class ClientSelfTest {
      */
     public static java.util.function.Supplier<String> loaderCheck = () -> null;
 
+    /** The test counts as company, so the Share button is there in a world with one player. */
+    static boolean running() { return enabled && !done; }
+
+    static volatile boolean sawShared;
+    private static boolean sharePressed, sharedAsked;
+    private static long shareAt;
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
     static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
@@ -153,6 +159,25 @@ public final class ClientSelfTest {
             sawReopen = ClientRecap.screen(mc) instanceof RecapScreen;
             return;
         }
+        if (reopened && !sharePressed) { // 1.11.0: the Share button (it asks first), then opening it like another player would
+            sharePressed = true;
+            shareAt = now;
+            if (ClientRecap.screen(mc) instanceof RecapScreen) {
+                ((RecapScreen) ClientRecap.screen(mc)).pressShare();
+                ((RecapScreen) ClientRecap.screen(mc)).pressShare();
+            }
+            return;
+        }
+        if (reopened && !sharedAsked) {
+            java.util.List<com.cosmiclogic.deathbreakdown.core.Shares.Share> all = DeathBreakdown.SHARES.visible(mc.player.getUUID());
+            if (all.isEmpty() && now - shareAt < 10_000L) return;
+            sharedAsked = true;
+            shareAt = now;
+            ClientRecap.setScreen(mc, new Hold());
+            if (!all.isEmpty()) server.execute(() -> typed(server, server.getPlayerList().getPlayers().get(0), "db shared " + all.get(0).id));
+            return;
+        }
+        if (reopened && !sawShared && now - shareAt < 10_000L) return;
         if (reopened && !helpAsked) {
             helpAsked = true;
             // /deathbreakdown help typed by the player reaches them even when sendCommandFeedback is off
@@ -175,9 +200,10 @@ public final class ClientSelfTest {
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open")
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countOk() ? "" : " death-count(" + countDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (nowOk ? "" : " db-now") + (closeOk ? "" : " close-call")
+                    + (sawShared && ClientRecap.last() != null && !ClientRecap.last().foreign ? "" : " share")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call, sharing a death ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }

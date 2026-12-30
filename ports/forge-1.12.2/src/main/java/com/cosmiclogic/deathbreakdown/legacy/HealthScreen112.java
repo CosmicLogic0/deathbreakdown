@@ -32,7 +32,7 @@ public class HealthScreen112 extends GuiScreen {
     @Override
     public void drawScreen(int mx, int my, float pt) {
         drawDefaultBackground();
-        drawCenteredString(fontRenderer, "Your health before you died", width / 2, 8, pal.get(Palette.Slot.TITLE));
+        drawCenteredString(fontRenderer, com.cosmiclogic.deathbreakdown.core.RecapText.who(recap, "Your health before you died"), width / 2, 8, pal.get(Palette.Slot.TITLE));
         for (int i = 0; i < sentence.size(); i++) drawCenteredString(fontRenderer, sentence.get(i), width / 2, 22 + i * 10, pal.get(Palette.Slot.SUMMARY));
         int w = Math.min(width - 50, 420), left = (width - w) / 2 + 14;
         HealthGraph.Pen pen = new HealthGraph.Pen() {

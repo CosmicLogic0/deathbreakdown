@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.11.0 "Look what happened"
+### New
+- **Share a death:** `/db share` shows your last death to everyone on the server. They get one line in chat, hover it for the details, and click **[Open]** to see the whole recap, just like you see it. `/db share 3` shares an older one.
+- **For one player only:** `/db share Steve` shows it only to Steve.
+- **Share button** in the recap screen, when someone else is online. It asks before it shares.
+- **`/db shared`** lists the last 20 deaths people shared, click one to open it.
+- **Private by default:** a shared death never says where it happened, and what you dropped is left out, so nobody runs for your loot.
+- **Don't want to see them?** `/db shared off` hides them until you rejoin.
+- **Settings:** Sharing (`shareDeaths`), Share what was dropped (`shareItems`, off) and Wait between shares (`shareSeconds`, 30 seconds). The server decides these.
+
+### Improved
+- Someone else's recap now talks about them: "Their Fire Resistance ran out 2.4s before they died."
+- It works for players without the mod too: they get the details on hover.
+- Your 1.10.0 settings, stats and saved deaths keep working as they are.
+
+### Fixed
+- `/db player <name>` put the other player's death into your own list, so the K key could show it instead of yours. It doesn't any more.
+
 ## 1.10.0 "Still alive"
 ### New
 - **`/db now`:** a recap while you're still alive. What hit you in the last seconds and how often, what your armor, enchantments and shield stopped, what you healed, the effects you have, and what would help most.

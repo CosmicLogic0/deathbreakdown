@@ -70,6 +70,13 @@ public class ClientRecap112 {
     static void receive(String data) {
         Recap r = RecapCodec.decode(data);
         if (r == null) return;
+        if (r.foreign) { // 1.11.0: someone else's death never mixes with the player's own ones
+            Minecraft mc = Minecraft.getMinecraft();
+            ClientSelfTest112.sawShared = true;
+            Extras112.playOpenSound();
+            mc.displayGuiScreen(new RecapScreen112(mc.currentScreen, java.util.Collections.singletonList(r), 0));
+            return;
+        }
         Boolean flag = RecapCodec.isDeath(data);
         boolean death = flag != null ? flag : Math.abs(System.currentTimeMillis() - r.timeMs) < 3000L;
         int at = remember(r);
@@ -173,6 +180,13 @@ public class ClientRecap112 {
         } catch (Throwable t) {
             return mc.isIntegratedServerRunning();
         }
+    }
+
+    /** Is there someone to show a death to, on a server that can pass it on? (1.11.0) */
+    static boolean canShare(Recap r) {
+        Minecraft mc = Minecraft.getMinecraft();
+        return DeathBreakdown112.config.shareDeaths && !r.foreign && mc.player != null && mc.getConnection() != null && serverHasMod(mc)
+                && r.victim.equals(mc.player.getName()) && (mc.getConnection().getPlayerInfoMap().size() > 1 || ClientSelfTest112.running());
     }
 
     static void open(GuiScreen parent) {

@@ -27,7 +27,7 @@ import java.util.List;
 public class RecapScreen112 extends GuiScreen {
     private static final int PAD = 8;
     private final int ROW_H;
-    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5, ITEMS = 6, HEALTH = 7;
+    private static final int COPY = 1, SETTINGS = 2, DONE = 0, PREV = 3, NEXT = 4, FILTER = 5, ITEMS = 6, HEALTH = 7, SHARE_BUTTON = 8;
     private static final String SKULL = "☠ ";
 
     private final GuiScreen parent;
@@ -51,7 +51,10 @@ public class RecapScreen112 extends GuiScreen {
     private int gearY, effectsY;
     private List<com.cosmiclogic.deathbreakdown.core.Effects.Piece> effects = new ArrayList<com.cosmiclogic.deathbreakdown.core.Effects.Piece>();
     private static final int GEAR_W = 20, GEAR_H = 22;
-    private GuiButton copyButton;
+    private GuiButton copyButton, shareButton;
+    /** The Share button asks first: 0 = not pressed, 1 = "To all?", 2 = shared. */
+    private int shareStep;
+    private static final String[] SHARE = {"Share", "To all?", "Shared!"};
     private long copiedAt;
 
     public RecapScreen112(GuiScreen parent, List<Recap> history, int index) {
@@ -80,7 +83,7 @@ public class RecapScreen112 extends GuiScreen {
 
     private boolean showMessage() { return cfg.showDeathMessage && !compact; }
 
-    private boolean showWhich() { return history.size() > 1 || cause != null; }
+    private boolean showWhich() { return history.size() > 1 || cause != null || recap.foreign; }
 
     /** All deaths, then only those by each killer in turn, then all again (still showing the same death). */
     void nextFilter() {
@@ -150,13 +153,19 @@ public class RecapScreen112 extends GuiScreen {
 
         boolean items = cfg.showDrops && (!recap.drops.isEmpty() || recap.level > 0);
         boolean health = cfg.showHealth && recap.health.size() > 1;
-        int gap = 4, n = 3 + (items ? 1 : 0) + (health ? 1 : 0), bw = Math.min(74, (width - 8 - gap * (n - 1)) / n), bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
+        boolean share = ClientRecap112.canShare(recap);
+        int gap = 4, n = 3 + (items ? 1 : 0) + (health ? 1 : 0) + (share ? 1 : 0), bw = Math.min(74, (width - 8 - gap * (n - 1)) / n), bx = width / 2 - (bw * n + gap * (n - 1)) / 2, by = height - 26;
         if (items) {
             buttonList.add(new GuiButton(ITEMS, bx, by, bw, 20, "Items (" + recap.dropCount() + ")"));
             bx += bw + gap;
         }
         if (health) {
             buttonList.add(new GuiButton(HEALTH, bx, by, bw, 20, "Health"));
+            bx += bw + gap;
+        }
+        shareButton = share ? new GuiButton(SHARE_BUTTON, bx, by, bw, 20, SHARE[shareStep]) : null;
+        if (share) {
+            buttonList.add(shareButton);
             bx += bw + gap;
         }
         copyButton = new GuiButton(COPY, bx, by, bw, 20, "Copy");
@@ -173,6 +182,14 @@ public class RecapScreen112 extends GuiScreen {
             if (fontRenderer.getStringWidth(label) > fw - 8) label = fontRenderer.trimStringToWidth(label, fw - 8 - fontRenderer.getStringWidth("...")) + "...";
             buttonList.add(new GuiButton(FILTER, 28, 4, fw, 20, label));
         }
+    }
+
+    /** 1.11.0: the first press asks, the second one shows this death to everyone. */
+    void pressShare() {
+        if (shareButton == null || shareStep == 2) return;
+        shareStep++;
+        shareButton.displayString = SHARE[shareStep];
+        if (shareStep == 2) mc.player.sendChatMessage("/deathbreakdown share @" + recap.timeMs);
     }
 
     /** 1.7.0: everything you dropped. */
@@ -207,7 +224,7 @@ public class RecapScreen112 extends GuiScreen {
         int hy = 20;
         if (showWhich()) {
             if (cause != null) ClientSelfTest112.filterDrawn++;
-            drawCenteredString(fontRenderer, "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " - "
+            drawCenteredString(fontRenderer, recap.foreign ? RecapText.whose(recap) + " - " + RecapText.ago(recap.timeMs, System.currentTimeMillis()) : "Death " + (history.size() - index) + " of " + history.size() + (cause == null ? "" : " by " + cause) + " - "
                     + RecapText.ago(recap.timeMs, System.currentTimeMillis()), width / 2, hy, pal.get(Palette.Slot.MUTED));
             hy += 10;
         }
@@ -341,6 +358,7 @@ public class RecapScreen112 extends GuiScreen {
             case FILTER: nextFilter(); break;
             case ITEMS: openItems(); break;
             case HEALTH: openHealth(); break;
+            case SHARE_BUTTON: pressShare(); break;
             default: break;
         }
     }

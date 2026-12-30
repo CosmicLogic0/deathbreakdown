@@ -7,6 +7,7 @@ import com.cosmiclogic.deathbreakdown.core.HitLog;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapCodec;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
+import com.cosmiclogic.deathbreakdown.core.Shares;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.monster.EntityZombie;
@@ -30,7 +31,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|health [n]|effects [n]|now|close|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|share [player] [n]|shared [n|off|on]|show <n>|items [n]|health [n]|effects [n]|now|close|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -38,8 +39,8 @@ public class RecapCommand112 extends CommandBase {
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, net.minecraft.util.math.BlockPos pos) {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, sender.canUseCommand(2, getName())
-                    ? new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "copy", "player", "reload"}
-                    : new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "copy"});
+                    ? new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "share", "shared", "copy", "player", "reload"}
+                    : new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "share", "shared", "copy"});
         }
         if (args.length >= 2 && args[0].equals("history") && sender.getCommandSenderEntity() != null) {
             // names can have spaces: complete the word being typed
@@ -50,7 +51,7 @@ public class RecapCommand112 extends CommandBase {
             }
             return getListOfStringsMatchingLastWord(args, out);
         }
-        if (args.length == 2 && args[0].equals("player")) return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
+        if (args.length == 2 && (args[0].equals("player") || args[0].equals("share"))) return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         return Collections.emptyList();
     }
 
@@ -88,7 +89,7 @@ public class RecapCommand112 extends CommandBase {
             if (target == null) { sender.sendMessage(new TextComponentString("That player isn't online.")); return; }
             Recap r = DeathBreakdown112.HITS.last(target.getUniqueID());
             if (r == null) { sender.sendMessage(new TextComponentString(target.getName() + " has no death recap yet.")); return; }
-            if (sender.getCommandSenderEntity() instanceof EntityPlayerMP) ServerEvents112.send((EntityPlayerMP) sender.getCommandSenderEntity(), r, false);
+            if (sender.getCommandSenderEntity() instanceof EntityPlayerMP) ServerEvents112.send((EntityPlayerMP) sender.getCommandSenderEntity(), Shares.forOthers(r, true), false);
             else for (String line : RecapText.plainText(r, DeathBreakdown112.config.hearts).split("\n")) sender.sendMessage(new TextComponentString(line));
             return;
         }
@@ -115,6 +116,8 @@ public class RecapCommand112 extends CommandBase {
             for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : f.closeLines(hearts, DeathBreakdown112.config.showTip)) p.sendMessage(ServerEvents112.fightLine(l));
             return;
         }
+        if (sub.equals("share")) { share(server, p, join(args, args.length)); return; }
+        if (sub.equals("shared")) { shared(server, p, args.length > 1 ? args[1] : ""); return; }
         if (sub.equals("stats")) {
             say(p, "Your deaths", net.minecraft.util.text.TextFormatting.GOLD);
             for (String l : DeathBreakdown112.STATS.of(p.getUniqueID()).lines(DeathBreakdown112.config.hearts)) say(p, l, net.minecraft.util.text.TextFormatting.GRAY);
@@ -188,6 +191,53 @@ public class RecapCommand112 extends CommandBase {
         ServerEvents112.send(p, h.get(h.size() - n), false);
     }
 
+    /** 1.11.0: shows a death to everyone, or to one player. */
+    private static void share(MinecraftServer server, EntityPlayerMP p, String typed) {
+        final List<EntityPlayerMP> online = server.getPlayerList().getPlayers();
+        Shares shares = DeathBreakdown112.SHARES.on(server);
+        Shares.Result r = shares.share(p.getUniqueID(), p.getName(), DeathBreakdown112.HITS.history(p.getUniqueID()), typed, new Shares.Players() {
+            @Override public UUID id(String name) {
+                for (EntityPlayerMP o : online) if (o.getName().equalsIgnoreCase(name)) return o.getUniqueID();
+                return null;
+            }
+            @Override public String name(UUID id) {
+                for (EntityPlayerMP o : online) if (o.getUniqueID().equals(id)) return o.getName();
+                return "?";
+            }
+        }, DeathBreakdown112.config, System.currentTimeMillis());
+        if (r.share == null) {
+            say(p, r.problem, net.minecraft.util.text.TextFormatting.GRAY);
+            return;
+        }
+        for (EntityPlayerMP o : online) if (o != p && shares.tells(r.share, o.getUniqueID())) o.sendMessage(ServerEvents112.shared(r.share, DeathBreakdown112.config.hearts));
+        if (r.share.to == null) p.sendMessage(ServerEvents112.shared(r.share, DeathBreakdown112.config.hearts));
+        else say(p, "You showed that death to " + r.share.toName + ".", net.minecraft.util.text.TextFormatting.GRAY);
+    }
+
+    /** 1.11.0: "" = the list, a number = open that one, off and on. */
+    private static void shared(MinecraftServer server, EntityPlayerMP p, String which) {
+        Shares shares = DeathBreakdown112.SHARES.on(server);
+        if (which.equalsIgnoreCase("off") || which.equalsIgnoreCase("on")) {
+            boolean off = which.equalsIgnoreCase("off");
+            shares.hide(p.getUniqueID(), off);
+            say(p, off ? Shares.HIDDEN : Shares.SHOWN, net.minecraft.util.text.TextFormatting.GRAY);
+            return;
+        }
+        if (!which.isEmpty()) {
+            Shares.Share one = which.matches("[0-9]{1,9}") ? shares.get(Integer.parseInt(which), p.getUniqueID()) : null;
+            if (one == null) say(p, Shares.GONE, net.minecraft.util.text.TextFormatting.GRAY);
+            else ServerEvents112.send(p, one.recap, false);
+            return;
+        }
+        List<Shares.Share> all = shares.visible(p.getUniqueID());
+        say(p, all.isEmpty() ? Shares.NONE : "Shared deaths (click to open):", all.isEmpty() ? net.minecraft.util.text.TextFormatting.GRAY : net.minecraft.util.text.TextFormatting.GOLD);
+        for (Shares.Share one : all) {
+            TextComponentString line = ServerEvents112.color(one.id + ". " + one.listLine(System.currentTimeMillis(), DeathBreakdown112.config.hearts), net.minecraft.util.text.TextFormatting.WHITE);
+            line.getStyle().setClickEvent(new net.minecraft.util.text.event.ClickEvent(net.minecraft.util.text.event.ClickEvent.Action.RUN_COMMAND, one.command()));
+            p.sendMessage(line);
+        }
+    }
+
     static TextComponentString effectLine(com.cosmiclogic.deathbreakdown.core.Effect e) {
         TextComponentString out = ServerEvents112.color(" " + e.text(), e.endedMs > 0 ? net.minecraft.util.text.TextFormatting.DARK_GRAY
                 : e.kind() > 0 ? net.minecraft.util.text.TextFormatting.GREEN : e.kind() < 0 ? net.minecraft.util.text.TextFormatting.RED : net.minecraft.util.text.TextFormatting.WHITE);
@@ -217,6 +267,8 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/db close - your last close call again", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db stats - how often you died, what killed you the most, and your close calls", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
+        if (DeathBreakdown112.config.shareDeaths) say(s, "/db share - show your last death to everyone (add a player's name, or a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db shared - the deaths others shared, click one to open it (off and on: hide them or not)", net.minecraft.util.text.TextFormatting.GRAY);
         if (op) {
             say(s, "/db player <name> - another player's last recap", net.minecraft.util.text.TextFormatting.GRAY);
             say(s, "/db reload - reload config/deathbreakdown.properties", net.minecraft.util.text.TextFormatting.GRAY);
@@ -339,6 +391,15 @@ public class RecapCommand112 extends CommandBase {
             check("Close calls: 1. The closest: 1.5\u2764 left after Creeper.".equals(cs.of(tmp).closeLine(true)), "close calls loaded back: " + cs.of(tmp).closeLine(true));
             check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "close call file removed");
             report.append("close call ok; ");
+            // 1.11.0: showing a death to others: the line in chat, the copy without the items, "they" instead of "you"
+            Shares.Result shown = new Shares().share(id, "Tester", Collections.singletonList(r), "", null, new com.cosmiclogic.deathbreakdown.core.RecapConfig(), now);
+            check(shown.share != null, "shared: " + shown.problem);
+            String shareLine = ServerEvents112.shared(shown.share, true).getUnformattedText();
+            check(shareLine.startsWith("[" + DeathBreakdown112.NAME + "] Tester shared a death: Killed by Zombie (Iron Sword)") && shareLine.endsWith(" [Open]"), "share line = " + shareLine);
+            Recap theirs = RecapCodec.decode(RecapCodec.encodeReplay(shown.share.recap));
+            check(theirs.foreign && theirs.drops.isEmpty() && ServerEvents112.hover(theirs, true).getUnformattedText().contains("They got 1\u2764 back"), "someone else's recap");
+            check(ServerEvents112.chatSummary(theirs, true).getUnformattedText().contains("Tester's death: Killed by"), "whose death it was");
+            report.append("share ok; ");
             report.append("history + world save ok; ");
             check(DeathFilter.newestFirst(h, "lava").size() == 3 && DeathFilter.newestFirst(h, "creepers").isEmpty()
                     && DeathFilter.matches(r, r.finalBlow().source), "death filter");

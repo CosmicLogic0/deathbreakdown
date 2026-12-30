@@ -6,26 +6,27 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.10.0'
+VERSION = '1.11.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.10.0 "Still alive"
+PLUGIN_CHANGELOG = """## 1.11.0 "Look what happened"
 ### New
-- **`/db now`:** a recap for someone who is still alive. What hit them in the last seconds and how often, what armor, enchantments and shield stopped, what they healed, the effects they have, and what would help most.
-- **How long they'd last:** when a player is losing health faster than they get it back, `/db now` says so: "At this pace you have about 6 seconds left."
-- **Close calls:** after a fight that left someone with 2 hearts or less, one line tells them what nearly got them: "Close call! 1.5❤ left after Creeper." Hover it to see the whole fight. A hit that a Totem of Undying saved them from counts too. Only that player sees it, at most once a minute.
-- **`/db close`** shows the last close call again.
-- **In the stats:** `/db stats` counts close calls and remembers the closest one, also after a restart.
-- **Settings:** `close-calls` (on by default) and `close-call-hearts` (1 to 5) in config.yml; players can change both in `/db settings`.
+- **Share a death:** `/db share` shows your last death to everyone on the server. They get one line in chat, hover it for the details, and click **[Open]** to see the whole recap, just like you see it. `/db share 3` shares an older one.
+- **For one player only:** `/db share Steve` shows it only to Steve.
+- **`/db shared`** lists the last 20 deaths people shared, click one to open it.
+- **Private by default:** a shared death never says where it happened, and what you dropped is left out, so nobody runs for your loot.
+- **Don't want to see them?** `/db shared off` hides them until you rejoin.
+- **For server owners:** the `share` part of config.yml turns it off, adds the dropped items, or changes how long a player waits between two shares (30 seconds). The permission `deathbreakdown.share` says who may do it.
 
 ### Improved
-- `/db stats` follows the player's hearts or health points setting.
-- Your 1.9.0 config.yml, stats and saved deaths keep working as they are.
+- Someone else's recap now talks about them: "Their Fire Resistance ran out 2.4s before they died."
+- `/db player <name>` says whose death it is.
+- Your 1.10.0 config.yml, stats and saved deaths keep working as they are.
 
 ### Fixed
-- Nothing was broken in 1.9.0 that we know of.
+- `/db player <name>` had an [Open recap] link that opened your own last death. It's gone from other players' recaps.
 
 Tested automatically on a real Paper server for every supported version before release.
 

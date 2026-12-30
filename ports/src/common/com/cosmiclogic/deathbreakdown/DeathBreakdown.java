@@ -35,6 +35,8 @@ public final class DeathBreakdown {
     public static Platform platform;
     public static volatile RecapConfig config = new RecapConfig();
     public static final HitLog HITS = new HitLog(10_000L);
+    /** 1.11.0: the deaths players showed to each other. */
+    public static final com.cosmiclogic.deathbreakdown.core.Shares SHARES = new com.cosmiclogic.deathbreakdown.core.Shares();
     public static final com.cosmiclogic.deathbreakdown.core.DeathStats STATS = new com.cosmiclogic.deathbreakdown.core.DeathStats();
 
     private DeathBreakdown() {}

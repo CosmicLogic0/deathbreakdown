@@ -28,7 +28,7 @@ public class HealthScreen extends Screen {
     private List<String> sentence = new ArrayList<>();
 
     HealthScreen(Screen parent, Recap recap) {
-        super(Txt.lit("Your health before you died"));
+        super(Txt.lit(com.cosmiclogic.deathbreakdown.core.RecapText.who(recap, "Your health before you died")));
         this.parent = parent;
         this.recap = recap;
     }

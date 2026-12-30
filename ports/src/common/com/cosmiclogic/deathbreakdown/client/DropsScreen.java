@@ -32,7 +32,7 @@ public class DropsScreen extends Screen {
     private int columns, colW, left, visible, scroll;
 
     DropsScreen(Screen parent, Recap recap) {
-        super(Txt.lit("Items you dropped"));
+        super(Txt.lit(com.cosmiclogic.deathbreakdown.core.RecapText.who(recap, "Items you dropped")));
         this.parent = parent;
         this.recap = recap;
         for (Drop d : recap.drops) icons.add(GearReader.icon(d.item));

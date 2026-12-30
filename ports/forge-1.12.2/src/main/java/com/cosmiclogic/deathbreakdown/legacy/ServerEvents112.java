@@ -111,6 +111,19 @@ public class ServerEvents112 {
         return out;
     }
 
+    /** 1.11.0: "Steve shared a death: Killed by Zombie: 9❤ in 4 hits. [Open]", with the details on hover. */
+    static ITextComponent shared(com.cosmiclogic.deathbreakdown.core.Shares.Share s, boolean hearts) {
+        Palette p = DeathBreakdown112.config.palette();
+        TextComponentString open = col(" [Open]", p, Palette.Slot.LINK, TextFormatting.AQUA);
+        open.getStyle()
+                .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover(s.recap, hearts)))
+                .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, s.command()));
+        TextComponentString out = col("[" + DeathBreakdown112.NAME + "] ", p, Palette.Slot.TITLE, TextFormatting.GOLD);
+        out.appendSibling(col(s.line(hearts), p, Palette.Slot.SUMMARY, TextFormatting.WHITE));
+        out.appendSibling(open);
+        return out;
+    }
+
     static TextComponentString fightLine(com.cosmiclogic.deathbreakdown.core.Fight.Line l) {
         boolean first = l.kind == com.cosmiclogic.deathbreakdown.core.Fight.Kind.TITLE || l.kind == com.cosmiclogic.deathbreakdown.core.Fight.Kind.GOOD;
         return col(first ? l.text : " " + l.text, DeathBreakdown112.config.palette(), l.kind.slot, TextFormatting.valueOf(l.kind.color));
@@ -135,6 +148,7 @@ public class ServerEvents112 {
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.player == null) return;
+        DeathBreakdown112.SHARES.forget(e.player.getUniqueID());
         DeathBreakdown112.HITS.forget(e.player.getUniqueID()); // live hits only; history stays
         DeathBreakdown112.STATS.forget(e.player.getUniqueID()); // read again from the world folder next time
     }
@@ -219,9 +233,9 @@ public class ServerEvents112 {
         TextComponentString details = col(" [details]", p, Palette.Slot.LINK, TextFormatting.AQUA);
         details.getStyle()
                 .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover))
-                .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/deathbreakdown"));
+                .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, r.foreign ? "/deathbreakdown shared" : "/deathbreakdown"));
         TextComponentString out = col("[" + DeathBreakdown112.NAME + "] ", p, Palette.Slot.TITLE, TextFormatting.GOLD);
-        out.appendSibling(col(RecapText.summary(r, hearts), p, Palette.Slot.SUMMARY, TextFormatting.WHITE));
+        out.appendSibling(col((r.foreign ? RecapText.whose(r) + ": " : "") + RecapText.summary(r, hearts), p, Palette.Slot.SUMMARY, TextFormatting.WHITE));
         out.appendSibling(details);
         return out;
     }

@@ -82,15 +82,25 @@ public final class ClientRecap {
     public static java.util.function.BooleanSupplier serverHasMod = () -> false;
 
     /** Asks the server for the saved recap (after a relog or restart the client has none of its own). */
-    static void requestFromServer(Minecraft mc) {
+    static void requestFromServer(Minecraft mc) { command(mc, "deathbreakdown"); }
+
+    /** Runs a server command (without the slash) as if the player typed it. */
+    static void command(Minecraft mc, String text) {
         if (mc.player == null) return;
         //#if MC >= 1.19.3
-        mc.player.connection.sendCommand("deathbreakdown");
+        mc.player.connection.sendCommand(text);
         //#elif MC >= 1.19
-        mc.player.commandUnsigned("deathbreakdown");
+        mc.player.commandUnsigned(text);
         //#else
-        mc.player.chat("/deathbreakdown");
+        mc.player.chat("/" + text);
         //#endif
+    }
+
+    /** Is there someone to show a death to, on a server that can pass it on? (1.11.0) */
+    static boolean canShare(Recap r) {
+        Minecraft mc = Minecraft.getInstance();
+        return DeathBreakdown.config.shareDeaths && !r.foreign && mc.player != null && mc.getConnection() != null && serverHasMod.getAsBoolean()
+                && r.victim.equals(mc.player.getName().getString()) && (mc.getConnection().getOnlinePlayers().size() > 1 || ClientSelfTest.running());
     }
 
     static void copyToClipboard(String text) {
@@ -134,6 +144,13 @@ public final class ClientRecap {
     public static void receive(String data) {
         Recap r = RecapCodec.decode(data);
         if (r == null) return;
+        if (r.foreign) { // 1.11.0: someone else's death never mixes with the player's own ones
+            Minecraft mc = Minecraft.getInstance();
+            ClientSelfTest.sawShared = true;
+            playOpenSound();
+            setScreen(mc, new RecapScreen(screen(mc), java.util.Collections.singletonList(r), 0));
+            return;
+        }
         Boolean flag = RecapCodec.isDeath(data);
         boolean death = flag != null ? flag : Math.abs(System.currentTimeMillis() - r.timeMs) < 3000L;
         int at = remember(r);

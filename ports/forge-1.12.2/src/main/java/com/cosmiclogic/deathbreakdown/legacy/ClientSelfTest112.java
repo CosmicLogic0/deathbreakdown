@@ -52,6 +52,13 @@ public final class ClientSelfTest112 {
         t.start();
     }
 
+    /** The test counts as company, so the Share button is there in a world with one player. */
+    static boolean running() { return startAt > 0 && !done; }
+
+    static volatile boolean sawShared;
+    private static boolean sharePressed, sharedAsked;
+    private static long shareAt;
+
     private static void step() {
         Minecraft mc = Minecraft.getMinecraft();
         long now = System.currentTimeMillis();
@@ -126,6 +133,25 @@ public final class ClientSelfTest112 {
             sawReopen = mc.currentScreen instanceof RecapScreen112;
             return;
         }
+        if (reopened && !sharePressed) { // 1.11.0: the Share button (it asks first), then opening it like another player would
+            sharePressed = true;
+            shareAt = now;
+            if (mc.currentScreen instanceof RecapScreen112) {
+                ((RecapScreen112) mc.currentScreen).pressShare();
+                ((RecapScreen112) mc.currentScreen).pressShare();
+            }
+            return;
+        }
+        if (reopened && !sharedAsked) {
+            java.util.List<com.cosmiclogic.deathbreakdown.core.Shares.Share> all = DeathBreakdown112.SHARES.visible(mc.player.getUniqueID());
+            if (all.isEmpty() && now - shareAt < 10_000L) return;
+            sharedAsked = true;
+            shareAt = now;
+            mc.displayGuiScreen(new Hold());
+            if (!all.isEmpty()) mc.player.sendChatMessage("/db shared " + all.get(0).id);
+            return;
+        }
+        if (reopened && !sawShared && now - shareAt < 10_000L) return;
         if (reopened && phase < 99) {
             settingsStep(mc);
             return;
@@ -133,9 +159,10 @@ public final class ClientSelfTest112 {
         if (reopened) {
             String missing = (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen") + (nowOk ? "" : " db-now") + (closeOk ? "" : " close-call")
+                    + (sawShared && ClientRecap112.last() != null && !ClientRecap112.last().foreign ? "" : " share")
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countDrawn > 0 && ClientRecap112.last() != null && ClientRecap112.last().deathNumber >= 1 ? "" : " death-count(" + countDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, /db now, close call ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, /db now, close call, sharing a death ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
                     + Extras112.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
         }
