@@ -34,6 +34,7 @@
 
 ### Fixed
 - `/db player <name>` put the other player's death into your own list, so the K key could show it instead of yours. It doesn't any more.
+- Minecraft 1.12.2: pressing K without a saved death never asked the server for your last one. It does now.
 
 ## 1.10.0 "Still alive"
 ### New
