@@ -78,7 +78,7 @@ public final class RecapCommand {
                 .then(Commands.literal("share").executes(c -> share(c.getSource(), ""))
                         .then(Commands.argument("who", StringArgument.greedyString())
                                 .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->
-                                        net.minecraft.commands.suggestions.SuggestionContext.suggest(others(c.getSource()), b)))
+                                        net.minecraft.commands.suggestions.SuggestionContext.suggest(others(c.getSource().entity()), b)))
                                 .executes(c -> share(c.getSource(), StringArgument.getString(c, "who")))))
                 .then(Commands.literal("find").then(Commands.argument("words", StringArgument.greedyString())
                         .executes(c -> find(c.getSource(), StringArgument.getString(c, "words")))))
@@ -280,11 +280,21 @@ public final class RecapCommand {
     }
 
     /** The other players' names, for tab complete. */
+    //#if MC >= 26.4
+    private static List<String> others(Entity self) {
+        List<String> out = new java.util.ArrayList<>();
+        net.minecraft.server.MinecraftServer server = self == null ? null : self.level().getServer();
+        if (server == null) return out;
+        for (ServerPlayer o : server.getPlayerList().getPlayers()) if (o != self) out.add(o.getName().getString());
+        return out;
+    }
+    //#else
     private static List<String> others(CommandSourceStack s) {
         List<String> out = new java.util.ArrayList<>();
         for (ServerPlayer o : s.getServer().getPlayerList().getPlayers()) if (o != s.getEntity()) out.add(o.getName().getString());
         return out;
     }
+    //#endif
 
     /** 1.10.0: the last close call again, with everything that led to it. */
     private static int close(CommandSourceStack s) {
