@@ -59,7 +59,8 @@ public class RecapScreen extends Screen {
     private String tip, count;
     private final List<Gear> gear;
     private final List<ItemStack> gearIcons = new ArrayList<>();
-    private int gearY;
+    private int gearY, effectsY;
+    private List<com.cosmiclogic.deathbreakdown.core.Effects.Piece> effects = new ArrayList<>();
     private static final int GEAR_W = 20, GEAR_H = 22;
     private Button copyButton;
     private long copiedAt;
@@ -142,6 +143,9 @@ public class RecapScreen extends Screen {
         if (cfg.showLegend && !compact) for (String l : RecapText.legendLines(font::width, legendMax)) legend.addAll(Draw.wrap(font, l, legendMax));
         int y0 = headerBottom();
         gearY = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + (count.isEmpty() ? 0 : 10) + 1;
+        effects = cfg.showEffects && !compact ? com.cosmiclogic.deathbreakdown.core.Effects.row(recap, font::width, width - 10) : new ArrayList<>();
+        effectsY = gearY - 1; // 1.9.0: between the death count and the gear
+        if (!effects.isEmpty()) gearY += 11;
         top = gearY + (gear.isEmpty() ? 0 : GEAR_H) + 7;
 
         widths = new int[cols.size()];
@@ -272,11 +276,18 @@ public class RecapScreen extends Screen {
         for (int i = 0; i < summary.size(); i++) g.centered(font, summary.get(i), width / 2, y0 + i * 10, pal.get(Palette.Slot.SUMMARY));
         if (!tip.isEmpty()) g.centered(font, tip, width / 2, y0 + summary.size() * 10, pal.get(Palette.Slot.TIP));
         if (!count.isEmpty()) {
-            g.centered(font, count, width / 2, gearY - 11, pal.get(Palette.Slot.INFO));
+            g.centered(font, count, width / 2, effectsY - 10, pal.get(Palette.Slot.INFO));
             ClientSelfTest.countDrawn++;
         }
 
-        int gearHovered = drawGear(g, mx, my);
+        int gearHovered = drawGear(g, mx, my), effectHovered = -1;
+        for (int i = 0; i < effects.size(); i++) {
+            com.cosmiclogic.deathbreakdown.core.Effects.Piece e = effects.get(i);
+            int x = width / 2 + e.x;
+            g.text(font, e.text, x, effectsY, com.cosmiclogic.deathbreakdown.core.Effects.color(e.kind, pal));
+            if (mx >= x && mx < x + e.width && my >= effectsY - 1 && my < effectsY + 10) effectHovered = i;
+            ClientSelfTest.effectsDrawn++;
+        }
         int y = top;
         if (cfg.panelOpacity > 0) {
             int a = Math.round(cfg.panelOpacity * 2.55F) << 24;
@@ -318,6 +329,10 @@ public class RecapScreen extends Screen {
         } else if (gearHovered >= 0) {
             List<Component> lines = new ArrayList<>();
             for (String s : gear.get(gearHovered).lines()) lines.add(Txt.lit(s));
+            g.tooltip(font, lines, mx, my);
+        } else if (effectHovered >= 0) {
+            List<Component> lines = new ArrayList<>();
+            for (String s : effects.get(effectHovered).tip) lines.add(Txt.lit(s));
             g.tooltip(font, lines, mx, my);
         }
     }

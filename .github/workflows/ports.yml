@@ -123,7 +123,7 @@ jobs:
           # Maven Central sometimes answers "429 Too Many Requests" while Gradle downloads: wait and try again (twice)
           for t in 1 2 3; do
             if $B 2>&1 | tee build.log; then exit 0; fi
-            grep -qE "status code 429|Too Many Requests|Could not GET|Could not HEAD" build.log || exit 1
+            grep -qE "status code 429|Too Many Requests|HttpTimeoutException|Could not GET|Could not HEAD" build.log || exit 1
             echo "::warning::download refused (try $t), waiting 90 s"; sleep 90
           done
           exit 1

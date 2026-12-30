@@ -32,6 +32,7 @@ import java.util.function.Predicate;
  *   show <n>        open one from the history    copy             copy your last recap as text
  *   items [n]       everything you dropped when you died
  *   health [n]      how your health went up and down before you died
+ *   effects [n]     the potion effects you had, and the ones that had just run out
  *   stats           how often you died, and the top killers
  *   help            what all this does
  * For ops: player <name> (someone else's last recap, level 2), reload (level 2), selftest (CI, level 4).
@@ -62,6 +63,9 @@ public final class RecapCommand {
                 .then(Commands.literal("health").executes(c -> health(c.getSource(), 1))
                         .then(Commands.argument("number", IntegerArgument.integer(1, 20))
                                 .executes(c -> health(c.getSource(), IntegerArgument.getInteger(c, "number")))))
+                .then(Commands.literal("effects").executes(c -> effects(c.getSource(), 1))
+                        .then(Commands.argument("number", IntegerArgument.integer(1, 20))
+                                .executes(c -> effects(c.getSource(), IntegerArgument.getInteger(c, "number")))))
                 //#else
                 .then(Commands.literal("history").executes(c -> history(c.getSource(), ""))
                         .then(Commands.argument("cause", StringArgumentType.greedyString())
@@ -75,6 +79,9 @@ public final class RecapCommand {
                 .then(Commands.literal("health").executes(c -> health(c.getSource(), 1))
                         .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                                 .executes(c -> health(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
+                .then(Commands.literal("effects").executes(c -> effects(c.getSource(), 1))
+                        .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
+                                .executes(c -> effects(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 //#endif
                 .then(Commands.literal("stats").executes(c -> stats(c.getSource())))
                 .then(Commands.literal("copy").executes(c -> copy(c.getSource())))
@@ -155,6 +162,27 @@ public final class RecapCommand {
         }
         send(s, Txt.lit(RecapText.dropsLine(r, Integer.MAX_VALUE)));
         return Math.max(1, r.drops.size());
+    }
+
+    /** 1.9.0: the potion effects, one line each. */
+    private static int effects(CommandSourceStack s, int n) {
+        ServerPlayer p = player(s);
+        Recap r = p == null ? null : saved(s, p, n);
+        if (r == null) return 0;
+        if (r.effects.isEmpty()) {
+            send(s, Txt.lit("You had no potion effects that time.").withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        send(s, Txt.lit("Your potion effects when you died").withStyle(ChatFormatting.GOLD));
+        for (com.cosmiclogic.deathbreakdown.core.Effect e : r.effects) send(s, effectLine(e));
+        return r.effects.size();
+    }
+
+    static MutableComponent effectLine(com.cosmiclogic.deathbreakdown.core.Effect e) {
+        MutableComponent out = Txt.lit(" " + e.text()).withStyle(e.endedMs > 0 ? ChatFormatting.DARK_GRAY : e.kind() > 0 ? ChatFormatting.GREEN
+                : e.kind() < 0 ? ChatFormatting.RED : ChatFormatting.WHITE);
+        if (!e.help().isEmpty()) out.append(Txt.lit("  " + e.help()).withStyle(ChatFormatting.GRAY));
+        return out;
     }
 
     /** 1.8.0: the health graph in chat, one row a second. */
@@ -284,6 +312,7 @@ public final class RecapCommand {
         line(s, "/db show <number>", "open one from the history (1 = newest)");
         line(s, "/db items", "everything you dropped when you died (add a number for an older death)");
         line(s, "/db health", "how your health went up and down before you died (add a number for an older death)");
+        line(s, "/db effects", "the potion effects you had when you died, and the ones that had just run out");
         line(s, "/db stats", "how often you died, and what killed you the most");
         line(s, "/db copy", "copy your last recap as text");
         if (op) {

@@ -6,25 +6,25 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.8.0'
+VERSION = '1.9.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.8.0 "The last ten seconds"
+PLUGIN_CHANGELOG = """## 1.9.0 "What was in your blood"
 ### New
-- **Health graph:** `/db health` shows how your health went up and down before you died, one row a second, with every hit next to it. `/db health 3` is for an older death.
-- **Healing:** the graph shows what was healed between the hits, from food, potions and golden apples alike. Until now the recap only knew about damage.
-- **Gold hearts** are listed next to the normal ones (Minecraft 1.15 and newer).
-- **In one line:** the details and the book now say "From 10❤ to 0 in 4.2 seconds. You got 3❤ back on the way." It also tells players when they were too hungry to heal.
-- **Settings:** `show.health` in config.yml; players can change it in `/db settings`. On by default.
+- **Potion effects:** the details and the book now show every effect a player had when they died, with its level and the time it had left.
+- **What had just ended:** effects that ran out in the last seconds are listed too: "Fire Resistance ran out 2.4s before you died." It also tells a potion that ran out from one that was taken away, by milk for example.
+- **Better tips:** the recap says so when a potion ran out too soon, when they had a Totem of Undying but not in a hand, a Potion of Fire Resistance they didn't drink, a Milk Bucket against Poison or Wither, or golden apples they still had.
+- **`/db effects`** lists them in chat with what each one does. `/db effects 3` is for an older death.
+- **Settings:** `show.effects` in config.yml; players can change it in `/db settings`. On by default.
 
 ### Improved
-- The saved deaths and the copied text have it too.
-- Your 1.7.0 config.yml and saved deaths keep working as they are.
+- The list of dropped items says which potion it was ("Potion of Healing") instead of just "Potion".
+- The saved deaths and the copied text have the effects too. Your 1.8.0 config.yml and saved deaths keep working as they are.
 
 ### Fixed
-- Nothing was broken in 1.7.0 that we know of.
+- Nothing was broken in 1.8.0 that we know of.
 
 Tested automatically on a real Paper server for every supported version before release.
 

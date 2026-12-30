@@ -50,6 +50,9 @@ The **Items** button (or `/db items`) lists everything you dropped, with counts 
 ### 💓 How your health went down
 The **Health** button draws your last seconds as a graph: your health, your gold hearts, a line for every hit and green where you healed. Hover it to see what happened at that moment. It also says it in one line, like "From 10❤ to 0 in 4.2 seconds. You got 3❤ back on the way.", or that you were too hungry to heal. `/db health` shows the same in chat.
 
+### 🧪 Your potion effects
+The recap shows every effect you had when you died, with its level and the time left: green helped, red hurt. Hover one to read what it does. The ones that ran out in your last seconds are there too, and you get a tip like *"Your Fire Resistance ran out 2.4s before you died."* or *"You had a Totem of Undying, but not in your hand."* `/db effects` shows them in chat.
+
 ### 💡 What would have helped *(new in 1.6.0)*
 It works out which protection would have made the biggest difference: *"Fire Protection IV would have stopped 4.8❤ more."* If nothing would have, you get one line that sums it up instead: *"Lava did 80% of the damage."* or *"Your gear stopped 60% of the damage."*
 
@@ -97,6 +100,7 @@ Change the key in Options → Controls → Key Binds.
 | `/db history <cause>` | Only deaths by that cause, like `creeper`, `lava` or `players` |
 | `/db items` | Everything you dropped (add a number for an older death) |
 | `/db health` | How your health went up and down before you died |
+| `/db effects` | The potion effects you had, and the ones that had just run out |
 | `/db stats` | Your total deaths and top killers |
 | `/db copy` | Copy your last recap as text |
 | `/db help` | All of this, in game |

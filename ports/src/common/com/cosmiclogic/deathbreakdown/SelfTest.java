@@ -143,6 +143,21 @@ public final class SelfTest {
             check(!rows.isEmpty() && RecapCommand.healthRow(rows.get(rows.size() - 1), true).getString().contains("Zombie -4.5❤"), "health rows: " + rows.size());
             report.append("health ok; ");
 
+            // 1.9.0: potion effects, read from a real one of this version, in the packet, the hover and chat
+            zombie.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 1200, 1));
+            List<com.cosmiclogic.deathbreakdown.core.Effect> fx = EffectReader.read(zombie);
+            check(fx.size() == 1 && "Night Vision II (1:00)".equals(fx.get(0).text()) && fx.get(0).kind() == 1
+                    && "minecraft:night_vision".equals(fx.get(0).id), "effects = " + (fx.isEmpty() ? "none" : fx.get(0).id + " " + fx.get(0).text()));
+            HitLog fxLog = new HitLog(10_000);
+            fxLog.effects(id, now - 3000, java.util.Collections.singletonList(new com.cosmiclogic.deathbreakdown.core.Effect("minecraft:fire_resistance", null, 1, 100)));
+            fxLog.effects(id, now - 2000, fx);
+            fxLog.add(id, new Hit(now, "Lava", "", Hit.Kind.ENVIRONMENT, "lava", 20, 0, 0, 0, 0, 0, 20, 0, false));
+            Recap fxDeath = RecapCodec.decode(RecapCodec.encodeDeath(fxLog.onDeath(id, "Tester", "x", now, null)));
+            check(ServerTracker.hover(fxDeath, true).getString().contains("You had Night Vision II (1:00). Fire Resistance ran out 2.0s before you died."), "effects in the hover");
+            check("Your Fire Resistance ran out 2.0s before you died.".equals(RecapText.tip(fxDeath, true)), "effects tip: " + RecapText.tip(fxDeath, true));
+            check(RecapCommand.effectLine(fxDeath.effects.get(1)).getString().contains("Fire and lava can't hurt you."), "effects in chat");
+            report.append("effects ok; ");
+
             // 1.1.0: death/replay flag, history, saving in the world folder, capped hover, tip, broken config, Nether
             check(Boolean.TRUE.equals(RecapCodec.isDeath(RecapCodec.encodeDeath(r))), "death flag");
             check(Boolean.FALSE.equals(RecapCodec.isDeath(RecapCodec.encodeReplay(r))), "replay flag");

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.9.0 "What was in your blood"
+### New
+- **Potion effects:** the recap now shows every effect you had when you died, with its level and the time it had left. Green ones helped you, red ones hurt you. Hover one to read what it does.
+- **What had just ended:** effects that ran out in your last seconds are listed too, in gray: "Fire Resistance (ran out 2.4s before)". The recap also tells a potion that ran out from one that was taken away, by milk for example.
+- **Better tips:** the recap says so when a potion ran out too soon, when you had a Totem of Undying but not in your hand, a Potion of Fire Resistance you didn't drink, a Milk Bucket against Poison or Wither, or golden apples you still had.
+- **`/db effects`** lists them in chat with what each one does, also for players without the mod. `/db effects 3` is for an older death.
+- **Setting:** Potion effects (`showEffects`), on by default.
+
+### Improved
+- The chat details, the copied text and the saved deaths have the effects too. It works together with 1.2.0 to 1.8.0 on the other side: they just don't show them.
+- Effects from other mods are listed with their own names.
+
+### Fixed
+- Nothing was broken in 1.8.0 that we know of.
+
 ## 1.8.0 "The last ten seconds"
 ### New
 - **Health graph:** a new **Health** button in the recap draws how your health went up and down before you died, with a line for every hit in the color of its kind.

@@ -30,7 +30,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|health [n]|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|health [n]|effects [n]|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -38,8 +38,8 @@ public class RecapCommand112 extends CommandBase {
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, net.minecraft.util.math.BlockPos pos) {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, sender.canUseCommand(2, getName())
-                    ? new String[]{"help", "history", "stats", "show", "items", "health", "copy", "player", "reload"}
-                    : new String[]{"help", "history", "stats", "show", "items", "health", "copy"});
+                    ? new String[]{"help", "history", "stats", "show", "items", "health", "effects", "copy", "player", "reload"}
+                    : new String[]{"help", "history", "stats", "show", "items", "health", "effects", "copy"});
         }
         if (args.length >= 2 && args[0].equals("history") && sender.getCommandSenderEntity() != null) {
             // names can have spaces: complete the word being typed
@@ -132,7 +132,7 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         int n = 1;
-        if (sub.equals("show") || sub.equals("items") || sub.equals("health")) {
+        if (sub.equals("show") || sub.equals("items") || sub.equals("health") || sub.equals("effects")) {
             try { n = Integer.parseInt(args.length > 1 ? args[1] : "1"); } catch (NumberFormatException ignored) {}
             if (n < 1 || n > h.size()) {
                 p.sendMessage(new TextComponentString("You have " + h.size() + (h.size() == 1 ? " death" : " deaths") + " saved. /deathbreakdown history lists them."));
@@ -142,6 +142,16 @@ public class RecapCommand112 extends CommandBase {
         if (sub.equals("items")) { // 1.7.0: everything the player dropped, in chat
             String line = RecapText.dropsLine(h.get(h.size() - n), Integer.MAX_VALUE);
             say(p, line.isEmpty() ? "You didn't drop anything that time." : line, line.isEmpty() ? net.minecraft.util.text.TextFormatting.GRAY : net.minecraft.util.text.TextFormatting.WHITE);
+            return;
+        }
+        if (sub.equals("effects")) { // 1.9.0
+            Recap r = h.get(h.size() - n);
+            if (r.effects.isEmpty()) {
+                say(p, "You had no potion effects that time.", net.minecraft.util.text.TextFormatting.GRAY);
+                return;
+            }
+            say(p, "Your potion effects when you died", net.minecraft.util.text.TextFormatting.GOLD);
+            for (com.cosmiclogic.deathbreakdown.core.Effect e : r.effects) p.sendMessage(effectLine(e));
             return;
         }
         if (sub.equals("health")) { // 1.8.0: the health graph in chat, one row a second
@@ -158,6 +168,13 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         ServerEvents112.send(p, h.get(h.size() - n), false);
+    }
+
+    static TextComponentString effectLine(com.cosmiclogic.deathbreakdown.core.Effect e) {
+        TextComponentString out = ServerEvents112.color(" " + e.text(), e.endedMs > 0 ? net.minecraft.util.text.TextFormatting.DARK_GRAY
+                : e.kind() > 0 ? net.minecraft.util.text.TextFormatting.GREEN : e.kind() < 0 ? net.minecraft.util.text.TextFormatting.RED : net.minecraft.util.text.TextFormatting.WHITE);
+        if (!e.help().isEmpty()) out.appendSibling(ServerEvents112.color("  " + e.help(), net.minecraft.util.text.TextFormatting.GRAY));
+        return out;
     }
 
     static TextComponentString healthRow(com.cosmiclogic.deathbreakdown.core.HealthLine.Row row, boolean hearts) {
@@ -177,6 +194,7 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/db show <number> - open one from the history (1 = newest)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db items - everything you dropped when you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db health - how your health went up and down before you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db effects - the potion effects you had when you died, and the ones that had just run out", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db stats - how often you died, and what killed you the most", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
         if (op) {
@@ -236,11 +254,14 @@ public class RecapCommand112 extends CommandBase {
                     ServerEvents112.typeId(hit), 20, 9, 2, 0, 0, 0, 9, 0, false));
             log.sample(id, now - 5000, 20, 0, 20);
             log.sample(id, now - 3000, 15.5F, 0, 20);
+            log.effects(id, now, java.util.Collections.singletonList(new com.cosmiclogic.deathbreakdown.core.Effect("minecraft:strength", null, 2, 80000)));
             Recap r = log.onDeath(id, "Tester", "Tester was slain by Zombie", now, null, gear);
             check(r.hits.size() == 2 && r.finalBlow().finalBlow, "recap built");
             String chat = ServerEvents112.chatSummary(r, true).getUnformattedText();
             check(chat.startsWith("[" + DeathBreakdown112.NAME + "] Killed by Zombie (Iron Sword)"), "chat = " + chat);
             report.append("chat ok; ");
+            check(ServerEvents112.hover(r, true).getUnformattedText().contains("You had Strength II (1:20)."), "effects in the hover");
+            check(effectLine(r.effects.get(0)).getUnformattedText().contains("melee hits do more damage"), "effects in chat");
             Recap back = RecapCodec.decode(RecapCodec.encode(r));
             check(back != null && back.hits.size() == 2 && "Iron Sword".equals(back.hits.get(1).weapon), "packet round trip");
             check(RecapCodec.decode(RecapCodec.encodeDeath(r)).gear.size() == 2, "gear in the packet");

@@ -26,7 +26,7 @@ public final class ClientSelfTest {
     public static java.util.function.Supplier<String> loaderCheck = () -> null;
 
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
-    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn;
+    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
     private static ConfigScreen cs;
     private static final java.util.List<String> settingsFail = new java.util.ArrayList<>();
@@ -101,6 +101,9 @@ public final class ClientSelfTest {
                 sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
                 com.cosmiclogic.deathbreakdown.GearReader.inventory(sp).setItem(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
                 com.cosmiclogic.deathbreakdown.GearReader.inventory(sp).setItem(10, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 20));
+                // 1.9.0: one effect that is still there at the end, and one that runs out before the deadly fall
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 1));
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 10));
                 hit(sp, 0, 8); // lava
             });
             finalAt = now + 1200; // after the hurt cooldown (10 ticks)
@@ -167,7 +170,7 @@ public final class ClientSelfTest {
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countOk() ? "" : " death-count(" + countDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
@@ -322,6 +325,9 @@ public final class ClientSelfTest {
                     com.cosmiclogic.deathbreakdown.core.Recap died = ClientRecap.last();
                     float back = died == null ? -1 : com.cosmiclogic.deathbreakdown.core.HealthLine.healed(died.health);
                     if (back < 3) settingsFail.add("health-healed:" + back);
+                    String fx = died == null ? "none" : com.cosmiclogic.deathbreakdown.core.Effects.line(died);
+                    if (!fx.contains("Night Vision II (") || !fx.contains("Water Breathing ran out ")) settingsFail.add("effects:" + fx);
+                    if (effectsDrawn < 2) settingsFail.add("effects-draw");
                     if (died != null && (died.health.isEmpty() || died.health.get(0).health < 19.9F || died.health.get(0).food < 0)) settingsFail.add("health-start");
                     ClientRecap.open(new Hold());
                     if (ClientRecap.screen(mc) instanceof RecapScreen) ((RecapScreen) ClientRecap.screen(mc)).openHealth();

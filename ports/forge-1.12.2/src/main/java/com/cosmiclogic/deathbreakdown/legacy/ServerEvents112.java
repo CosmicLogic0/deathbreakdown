@@ -70,6 +70,7 @@ public class ServerEvents112 {
         long now = System.currentTimeMillis();
         Hit fallback = new Hit(now, sourceName(src), weapon(src), kind(src), typeId(src), 0, 0, 0, 0, 0, 0, 0, 0, false);
         String msg = p.getCombatTracker().getDeathMessage().getUnformattedText();
+        DeathBreakdown112.HITS.effects(p.getUniqueID(), now, effects(p));
         Recap r = DeathBreakdown112.HITS.onDeath(p.getUniqueID(), p.getName(), msg, now, fallback, gear(p), drops(p));
         if (!p.world.getGameRules().getBoolean("keepInventory")) r.level = p.experienceLevel;
         DeathBreakdown112.STATS.onDeath(p.getUniqueID(), r); // before sending: the recap says which death this was
@@ -86,6 +87,23 @@ public class ServerEvents112 {
 
     static void sample(EntityPlayerMP p) {
         DeathBreakdown112.HITS.sample(p.getUniqueID(), System.currentTimeMillis(), p.getHealth(), p.getAbsorptionAmount(), p.getFoodStats().getFoodLevel());
+        DeathBreakdown112.HITS.effects(p.getUniqueID(), System.currentTimeMillis(), effects(p));
+    }
+
+    /** The potion effects someone has (1.9.0). */
+    @SuppressWarnings("deprecation")
+    static List<com.cosmiclogic.deathbreakdown.core.Effect> effects(EntityLivingBase e) {
+        List<com.cosmiclogic.deathbreakdown.core.Effect> out = new java.util.ArrayList<com.cosmiclogic.deathbreakdown.core.Effect>();
+        for (PotionEffect i : e.getActivePotionEffects()) {
+            try {
+                String id = String.valueOf(i.getPotion().getRegistryName());
+                String name = id.startsWith("minecraft:") ? null : net.minecraft.util.text.translation.I18n.translateToLocal(i.getEffectName());
+                out.add(new com.cosmiclogic.deathbreakdown.core.Effect(id, name, i.getAmplifier() + 1, i.getDuration() * 50L));
+            } catch (RuntimeException ex) {
+                // A modded effect that can't say what it is must not cost the player their recap.
+            }
+        }
+        return out;
     }
 
     @SubscribeEvent
@@ -152,6 +170,8 @@ public class ServerEvents112 {
         if (!drops.isEmpty()) hover.appendSibling(col("\n" + drops, p, Palette.Slot.INFO, TextFormatting.GRAY));
         String health = DeathBreakdown112.config.showHealth ? HealthLine.sentence(r, hearts) : "";
         if (!health.isEmpty()) hover.appendSibling(col("\n" + health, p, Palette.Slot.INFO, TextFormatting.GRAY));
+        String effects = DeathBreakdown112.config.showEffects ? com.cosmiclogic.deathbreakdown.core.Effects.line(r) : "";
+        if (!effects.isEmpty()) hover.appendSibling(col("\n" + effects, p, Palette.Slot.INFO, TextFormatting.GRAY));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }

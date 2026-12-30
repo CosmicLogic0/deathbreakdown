@@ -48,7 +48,8 @@ public class RecapScreen112 extends GuiScreen {
     private String tip, count;
     private final List<Gear> gear;
     private final List<ItemStack> gearIcons = new ArrayList<ItemStack>();
-    private int gearY;
+    private int gearY, effectsY;
+    private List<com.cosmiclogic.deathbreakdown.core.Effects.Piece> effects = new ArrayList<com.cosmiclogic.deathbreakdown.core.Effects.Piece>();
     private static final int GEAR_W = 20, GEAR_H = 22;
     private GuiButton copyButton;
     private long copiedAt;
@@ -116,6 +117,11 @@ public class RecapScreen112 extends GuiScreen {
         }, legendMax)) legend.addAll(wrap(l, legendMax));
         int y0 = headerBottom();
         gearY = y0 + summary.size() * 10 + (tip.isEmpty() ? 0 : 10) + (count.isEmpty() ? 0 : 10) + 1;
+        effects = cfg.showEffects && !compact ? com.cosmiclogic.deathbreakdown.core.Effects.row(recap, new RecapText.Width() {
+            @Override public int of(String s) { return fontRenderer.getStringWidth(s); }
+        }, width - 10) : new ArrayList<com.cosmiclogic.deathbreakdown.core.Effects.Piece>();
+        effectsY = gearY - 1; // 1.9.0: between the death count and the gear
+        if (!effects.isEmpty()) gearY += 11;
         top = gearY + (gear.isEmpty() ? 0 : GEAR_H) + 7;
 
         widths = new int[cols.size()];
@@ -210,11 +216,18 @@ public class RecapScreen112 extends GuiScreen {
         for (int i = 0; i < summary.size(); i++) drawCenteredString(fontRenderer, summary.get(i), width / 2, y0 + i * 10, pal.get(Palette.Slot.SUMMARY));
         if (!tip.isEmpty()) drawCenteredString(fontRenderer, tip, width / 2, y0 + summary.size() * 10, pal.get(Palette.Slot.TIP));
         if (!count.isEmpty()) {
-            drawCenteredString(fontRenderer, count, width / 2, gearY - 11, pal.get(Palette.Slot.INFO));
+            drawCenteredString(fontRenderer, count, width / 2, effectsY - 10, pal.get(Palette.Slot.INFO));
             ClientSelfTest112.countDrawn++;
         }
 
-        int gearHovered = drawGear(mx, my);
+        int gearHovered = drawGear(mx, my), effectHovered = -1;
+        for (int i = 0; i < effects.size(); i++) {
+            com.cosmiclogic.deathbreakdown.core.Effects.Piece e = effects.get(i);
+            int x = width / 2 + e.x;
+            drawString(fontRenderer, e.text, x, effectsY, com.cosmiclogic.deathbreakdown.core.Effects.color(e.kind, pal));
+            if (mx >= x && mx < x + e.width && my >= effectsY - 1 && my < effectsY + 10) effectHovered = i;
+            ClientSelfTest112.effectsDrawn++;
+        }
         int y = top;
         if (cfg.panelOpacity > 0) drawRect(tableX - 6, y - 6, tableX + tableW + 6, legendY - 2, Math.round(cfg.panelOpacity * 2.55F) << 24);
         drawRect(tableX - 2, y - 2, tableX + tableW + 2, y + ROW_H - 2, 0x60000000);
@@ -260,6 +273,7 @@ public class RecapScreen112 extends GuiScreen {
 
         if (hovered >= 0) drawHoveringText(RecapText.details(recap.hits.get(hovered), recap, hearts), mx, my);
         else if (gearHovered >= 0) drawHoveringText(gear.get(gearHovered).lines(), mx, my);
+        else if (effectHovered >= 0) drawHoveringText(effects.get(effectHovered).tip, mx, my);
     }
 
     /** The row of gear icons with a durability bar under each; returns the one the mouse is on, or -1. */

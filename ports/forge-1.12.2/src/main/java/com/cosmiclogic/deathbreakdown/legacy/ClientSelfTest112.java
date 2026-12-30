@@ -22,7 +22,7 @@ public final class ClientSelfTest112 {
     private static String savedText;
     private static boolean started, done, reopened, hurt, holding;
     private static int tries;
-    static volatile int gearDrawn, countDrawn, dropsDrawn, healthDrawn;
+    static volatile int gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn;
     private static long startAt, hurtAt, lastLog;
 
     /** Invisible, doesn't pause: keeps the client test from ending before this test is done. */
@@ -85,6 +85,11 @@ public final class ClientSelfTest112 {
                     sp.inventory.setInventorySlotContents(10, new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.DIRT, 20));
                     ServerEvents112.sample(sp);
                     sp.hurtResistantTime = 0;
+                    // 1.9.0: an effect that is still there at the end, and one that was taken away before
+                    sp.addPotionEffect(new net.minecraft.potion.PotionEffect(net.minecraft.init.MobEffects.NIGHT_VISION, 2400, 1));
+                    sp.addPotionEffect(new net.minecraft.potion.PotionEffect(net.minecraft.init.MobEffects.WATER_BREATHING, 400));
+                    ServerEvents112.sample(sp);
+                    sp.removePotionEffect(net.minecraft.init.MobEffects.WATER_BREATHING);
                     if (sp.attackEntityFrom(DamageSource.LAVA, 8)) {
                         ServerEvents112.sample(sp);
                         sp.heal(4); // the health graph has to show it
@@ -251,6 +256,9 @@ public final class ClientSelfTest112 {
                     // 1.8.0: the health graph of the real death above: 20 health, lava, +4, more hits
                     com.cosmiclogic.deathbreakdown.core.Recap died = ClientRecap112.last();
                     if (died == null || died.health.size() < 2 || died.health.get(0).food < 0) settingsFail.add("health-line:" + (died == null ? "none" : died.health.size()));
+                    String fx = died == null ? "none" : com.cosmiclogic.deathbreakdown.core.Effects.line(died);
+                    if (!fx.contains("Night Vision II (") || !fx.contains("Water Breathing was taken away ")) settingsFail.add("effects:" + fx);
+                    if (effectsDrawn < 2) settingsFail.add("effects-draw");
                     ClientRecap112.open(new Hold());
                     if (mc.currentScreen instanceof RecapScreen112) ((RecapScreen112) mc.currentScreen).openHealth();
                     if (!(mc.currentScreen instanceof HealthScreen112)) settingsFail.add("health-screen");

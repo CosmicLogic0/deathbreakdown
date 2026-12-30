@@ -3,6 +3,7 @@ package com.cosmiclogic.deathbreakdown;
 import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DamageMath;
 import com.cosmiclogic.deathbreakdown.core.DeathStats;
+import com.cosmiclogic.deathbreakdown.core.Effects;
 import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -83,6 +84,7 @@ public final class ServerTracker {
         long now = System.currentTimeMillis();
         Hit fallback = new Hit(now, sourceName(src), weapon(src), kind(src), typeId(src), 0, 0, 0, 0, 0, 0, 0, 0, false);
         String msg = p.getCombatTracker().getDeathMessage().getString();
+        DeathBreakdown.HITS.effects(p.getUUID(), now, EffectReader.read(p));
         Recap r = DeathBreakdown.HITS.onDeath(p.getUUID(), p.getName().getString(), msg, now, fallback, GearReader.read(p), GearReader.drops(p));
         if (!GearReader.keepsInventory(p)) r.level = p.experienceLevel;
         DeathBreakdown.STATS.onDeath(p.getUUID(), r); // before sending: the recap says which death this was
@@ -148,7 +150,9 @@ public final class ServerTracker {
     }
 
     static void sample(ServerPlayer p, long now) {
-        if (p.isAlive()) DeathBreakdown.HITS.sample(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount(), p.getFoodData().getFoodLevel());
+        if (!p.isAlive()) return;
+        DeathBreakdown.HITS.sample(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount(), p.getFoodData().getFoodLevel());
+        DeathBreakdown.HITS.effects(p.getUUID(), now, EffectReader.read(p));
     }
 
     public static void onLogout(ServerPlayer p) {
@@ -203,6 +207,8 @@ public final class ServerTracker {
         if (!drops.isEmpty()) hover.append(Txt.col("\n" + drops, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         String health = DeathBreakdown.config.showHealth ? HealthLine.sentence(r, hearts) : "";
         if (!health.isEmpty()) hover.append(Txt.col("\n" + health, p, Palette.Slot.INFO, ChatFormatting.GRAY));
+        String effects = DeathBreakdown.config.showEffects ? Effects.line(r) : "";
+        if (!effects.isEmpty()) hover.append(Txt.col("\n" + effects, p, Palette.Slot.INFO, ChatFormatting.GRAY));
         boolean header = true;
         for (String line : RecapText.hoverLines(r, hearts, HOVER_HITS)) {
             if (line.isEmpty()) { header = true; continue; }
