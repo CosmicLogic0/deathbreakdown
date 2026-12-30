@@ -30,7 +30,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|health [n]|effects [n]|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|stats|show <n>|items [n]|health [n]|effects [n]|now|close|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -38,8 +38,8 @@ public class RecapCommand112 extends CommandBase {
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, net.minecraft.util.math.BlockPos pos) {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, sender.canUseCommand(2, getName())
-                    ? new String[]{"help", "history", "stats", "show", "items", "health", "effects", "copy", "player", "reload"}
-                    : new String[]{"help", "history", "stats", "show", "items", "health", "effects", "copy"});
+                    ? new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "copy", "player", "reload"}
+                    : new String[]{"help", "history", "stats", "show", "items", "health", "effects", "now", "close", "copy"});
         }
         if (args.length >= 2 && args[0].equals("history") && sender.getCommandSenderEntity() != null) {
             // names can have spaces: complete the word being typed
@@ -97,9 +97,27 @@ public class RecapCommand112 extends CommandBase {
             return;
         }
         EntityPlayerMP p = (EntityPlayerMP) sender.getCommandSenderEntity();
+        if (sub.equals("now") && p.isEntityAlive()) { // 1.10.0: the last seconds of someone still alive
+            ServerEvents112.sample(p);
+            com.cosmiclogic.deathbreakdown.core.Fight f = DeathBreakdown112.HITS.fight(p.getUniqueID(), System.currentTimeMillis(), p.getHealth(), p.getAbsorptionAmount());
+            for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : f.lines(DeathBreakdown112.config.hearts, DeathBreakdown112.config.showTip)) p.sendMessage(ServerEvents112.fightLine(l));
+            return;
+        }
+        if (sub.equals("close")) { // 1.10.0: the last close call again
+            boolean hearts = DeathBreakdown112.config.hearts;
+            com.cosmiclogic.deathbreakdown.core.Fight f = DeathBreakdown112.HITS.lastCloseCall(p.getUniqueID());
+            if (f == null) {
+                String all = DeathBreakdown112.STATS.of(p.getUniqueID()).closeLine(hearts);
+                say(p, "No close call since you joined." + (all.isEmpty() ? "" : " " + all), net.minecraft.util.text.TextFormatting.GRAY);
+                return;
+            }
+            say(p, f.closeCallAgo(System.currentTimeMillis(), hearts), net.minecraft.util.text.TextFormatting.GOLD);
+            for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : f.closeLines(hearts, DeathBreakdown112.config.showTip)) p.sendMessage(ServerEvents112.fightLine(l));
+            return;
+        }
         if (sub.equals("stats")) {
             say(p, "Your deaths", net.minecraft.util.text.TextFormatting.GOLD);
-            for (String l : DeathBreakdown112.STATS.of(p.getUniqueID()).lines()) say(p, l, net.minecraft.util.text.TextFormatting.GRAY);
+            for (String l : DeathBreakdown112.STATS.of(p.getUniqueID()).lines(DeathBreakdown112.config.hearts)) say(p, l, net.minecraft.util.text.TextFormatting.GRAY);
             return;
         }
         List<Recap> h = DeathBreakdown112.HITS.history(p.getUniqueID());
@@ -195,7 +213,9 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/db items - everything you dropped when you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db health - how your health went up and down before you died (add a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db effects - the potion effects you had when you died, and the ones that had just run out", net.minecraft.util.text.TextFormatting.GRAY);
-        say(s, "/db stats - how often you died, and what killed you the most", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db now - while you're alive: what just hit you, what your gear stopped and how long you'd last", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db close - your last close call again", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db stats - how often you died, what killed you the most, and your close calls", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
         if (op) {
             say(s, "/db player <name> - another player's last recap", net.minecraft.util.text.TextFormatting.GRAY);
@@ -298,6 +318,27 @@ public class RecapCommand112 extends CommandBase {
             check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "stats file removed");
             check(ServerEvents112.hover(r, true).getUnformattedText().contains("Death number 4, 1 since you joined.") == DeathBreakdown112.config.showDeathCount, "death count in the hover");
             report.append("stats ok; ");
+            // 1.10.0: the same for someone still alive, a close call in chat, and the count in the stats file
+            HitLog alive = new HitLog(10_000);
+            alive.sample(id, now - 5000, 20, 0, 20);
+            alive.add(id, new Hit(now - 4000, "Zombie", "", Hit.Kind.MOB, "x", 9, 3, 0, 0, 0, 0, 6, 14, false));
+            alive.add(id, new Hit(now - 1000, "Creeper", "", Hit.Kind.EXPLOSION, "x", 14, 3, 0, 0, 0, 0, 11, 3, false));
+            StringBuilder live = new StringBuilder();
+            for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : alive.fight(id, now, 3, 0).lines(true, false)) live.append(ServerEvents112.fightLine(l).getUnformattedText()).append('|');
+            check(live.toString().equals("In the last 10 seconds: 2 hits, 8.5\u2764 lost. You have 1.5\u2764 left.| Creeper: 1 hit, -5.5\u2764| Zombie: 1 hit, -3\u2764"
+                    + "| Stopped: armor 3\u2764.| At this pace you have about 1 second left.|"), "fight now: " + live);
+            com.cosmiclogic.deathbreakdown.core.Fight closeCall = alive.closeCall(id, now + 5000, 4);
+            check(closeCall != null, "close call seen");
+            String told = ServerEvents112.closeCall(closeCall, true).getUnformattedText();
+            check(told.equals("[" + DeathBreakdown112.NAME + "] Close call! 1.5\u2764 left after Creeper. [What happened]"), "close call = " + told);
+            com.cosmiclogic.deathbreakdown.core.DeathStats cs = new com.cosmiclogic.deathbreakdown.core.DeathStats();
+            cs.join(tmp, null, null);
+            cs.onCloseCall(tmp, closeCall);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.save(dir, tmp, cs.snapshot(tmp)), "close calls saved");
+            cs.join(tmp, dir, null);
+            check("Close calls: 1. The closest: 1.5\u2764 left after Creeper.".equals(cs.of(tmp).closeLine(true)), "close calls loaded back: " + cs.of(tmp).closeLine(true));
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "close call file removed");
+            report.append("close call ok; ");
             report.append("history + world save ok; ");
             check(DeathFilter.newestFirst(h, "lava").size() == 3 && DeathFilter.newestFirst(h, "creepers").isEmpty()
                     && DeathFilter.matches(r, r.finalBlow().source), "death filter");

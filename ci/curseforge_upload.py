@@ -6,25 +6,26 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.9.0'
+VERSION = '1.10.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.9.0 "What was in your blood"
+PLUGIN_CHANGELOG = """## 1.10.0 "Still alive"
 ### New
-- **Potion effects:** the details and the book now show every effect a player had when they died, with its level and the time it had left.
-- **What had just ended:** effects that ran out in the last seconds are listed too: "Fire Resistance ran out 2.4s before you died." It also tells a potion that ran out from one that was taken away, by milk for example.
-- **Better tips:** the recap says so when a potion ran out too soon, when they had a Totem of Undying but not in a hand, a Potion of Fire Resistance they didn't drink, a Milk Bucket against Poison or Wither, or golden apples they still had.
-- **`/db effects`** lists them in chat with what each one does. `/db effects 3` is for an older death.
-- **Settings:** `show.effects` in config.yml; players can change it in `/db settings`. On by default.
+- **`/db now`:** a recap for someone who is still alive. What hit them in the last seconds and how often, what armor, enchantments and shield stopped, what they healed, the effects they have, and what would help most.
+- **How long they'd last:** when a player is losing health faster than they get it back, `/db now` says so: "At this pace you have about 6 seconds left."
+- **Close calls:** after a fight that left someone with 2 hearts or less, one line tells them what nearly got them: "Close call! 1.5❤ left after Creeper." Hover it to see the whole fight. A hit that a Totem of Undying saved them from counts too. Only that player sees it, at most once a minute.
+- **`/db close`** shows the last close call again.
+- **In the stats:** `/db stats` counts close calls and remembers the closest one, also after a restart.
+- **Settings:** `close-calls` (on by default) and `close-call-hearts` (1 to 5) in config.yml; players can change both in `/db settings`.
 
 ### Improved
-- The list of dropped items says which potion it was ("Potion of Healing") instead of just "Potion".
-- The saved deaths and the copied text have the effects too. Your 1.8.0 config.yml and saved deaths keep working as they are.
+- `/db stats` follows the player's hearts or health points setting.
+- Your 1.9.0 config.yml, stats and saved deaths keep working as they are.
 
 ### Fixed
-- Nothing was broken in 1.8.0 that we know of.
+- Nothing was broken in 1.9.0 that we know of.
 
 Tested automatically on a real Paper server for every supported version before release.
 

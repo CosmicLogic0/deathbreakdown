@@ -88,6 +88,32 @@ public class ServerEvents112 {
     static void sample(EntityPlayerMP p) {
         DeathBreakdown112.HITS.sample(p.getUniqueID(), System.currentTimeMillis(), p.getHealth(), p.getAbsorptionAmount(), p.getFoodStats().getFoodLevel());
         DeathBreakdown112.HITS.effects(p.getUniqueID(), System.currentTimeMillis(), effects(p));
+        com.cosmiclogic.deathbreakdown.core.Fight f = DeathBreakdown112.HITS.closeCall(p.getUniqueID(), System.currentTimeMillis(), DeathBreakdown112.config.closePoints());
+        if (f != null) onCloseCall(p, f);
+    }
+
+    /** 1.10.0: the player got out of a fight with almost no health left. */
+    static void onCloseCall(EntityPlayerMP p, com.cosmiclogic.deathbreakdown.core.Fight f) {
+        DeathBreakdown112.STATS.onCloseCall(p.getUniqueID(), f);
+        p.sendMessage(closeCall(f, DeathBreakdown112.config.hearts));
+        saveHistory(p);
+    }
+
+    static ITextComponent closeCall(com.cosmiclogic.deathbreakdown.core.Fight f, boolean hearts) {
+        Palette p = DeathBreakdown112.config.palette();
+        TextComponentString what = col(" [What happened]", p, Palette.Slot.LINK, TextFormatting.AQUA);
+        what.getStyle()
+                .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(f.details(hearts, DeathBreakdown112.config.showTip))))
+                .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/deathbreakdown close"));
+        TextComponentString out = col("[" + DeathBreakdown112.NAME + "] ", p, Palette.Slot.TITLE, TextFormatting.GOLD);
+        out.appendSibling(col(f.closeCall(hearts), p, Palette.Slot.SUMMARY, TextFormatting.WHITE));
+        out.appendSibling(what);
+        return out;
+    }
+
+    static TextComponentString fightLine(com.cosmiclogic.deathbreakdown.core.Fight.Line l) {
+        boolean first = l.kind == com.cosmiclogic.deathbreakdown.core.Fight.Kind.TITLE || l.kind == com.cosmiclogic.deathbreakdown.core.Fight.Kind.GOOD;
+        return col(first ? l.text : " " + l.text, DeathBreakdown112.config.palette(), l.kind.slot, TextFormatting.valueOf(l.kind.color));
     }
 
     /** The potion effects someone has (1.9.0). */

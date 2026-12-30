@@ -124,6 +124,8 @@ public final class ClientSelfTest {
                 ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
                 sp.heal(4); // the health graph has to show it, also when a slow test computer does the next hit in the same moment
                 com.cosmiclogic.deathbreakdown.ServerTracker.sample(sp, System.currentTimeMillis());
+                // 1.10.0: /db now, typed by a living player who was just hurt: the title and at least the lava
+                nowOk |= typed(server, sp, "db now") >= 2;
             });
         }
         if (!finalHit) {
@@ -156,17 +158,8 @@ public final class ClientSelfTest {
             // /deathbreakdown help typed by the player reaches them even when sendCommandFeedback is off
             server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
-                int before = com.cosmiclogic.deathbreakdown.RecapCommand.directReplies;
-                try {
-                    //#if MC >= 26.4
-                    server.getCommands().performPrefixedCommand(sp.createCommandSourceStack(), "deathbreakdown help");
-                    //#else
-                    server.getCommands().getDispatcher().execute("deathbreakdown help", sp.createCommandSourceStack());
-                    //#endif
-                } catch (Exception e) {
-                    DeathBreakdown.LOG.error("Death Breakdown client selftest: /deathbreakdown help failed", e);
-                }
-                helpOk = com.cosmiclogic.deathbreakdown.RecapCommand.directReplies > before;
+                helpOk = typed(server, sp, "deathbreakdown help") > 0;
+                closeOk = com.cosmiclogic.deathbreakdown.ServerTracker.closeCallTest(sp) && typed(server, sp, "db close") >= 2;
                 helpDone = true;
             });
             return;
@@ -181,12 +174,30 @@ public final class ClientSelfTest {
             String missing = (extraOk ? "" : " loader-check(" + extra + ")") + (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
                     + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open")
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countOk() ? "" : " death-count(" + countDrawn + " drawn)") + (sawReopen ? "" : " reopen") + (helpOk ? "" : " help-reply")
+                    + (nowOk ? "" : " db-now") + (closeOk ? "" : " close-call")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
+    }
+
+    private static volatile boolean nowOk, closeOk;
+
+    /** The player types a command; returns how many lines they got back. */
+    private static int typed(IntegratedServer server, ServerPlayer sp, String command) {
+        int before = com.cosmiclogic.deathbreakdown.RecapCommand.directReplies;
+        try {
+            //#if MC >= 26.4
+            server.getCommands().performPrefixedCommand(sp.createCommandSourceStack(), command);
+            //#else
+            server.getCommands().getDispatcher().execute(command, sp.createCommandSourceStack());
+            //#endif
+        } catch (Exception e) {
+            DeathBreakdown.LOG.error("Death Breakdown client selftest: /" + command + " failed", e);
+        }
+        return com.cosmiclogic.deathbreakdown.RecapCommand.directReplies - before;
     }
 
     private static long waitStart;

@@ -4,6 +4,7 @@ import com.cosmiclogic.deathbreakdown.core.DamageLabels;
 import com.cosmiclogic.deathbreakdown.core.DamageMath;
 import com.cosmiclogic.deathbreakdown.core.DeathStats;
 import com.cosmiclogic.deathbreakdown.core.Effects;
+import com.cosmiclogic.deathbreakdown.core.Fight;
 import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Hit;
 import com.cosmiclogic.deathbreakdown.core.Recap;
@@ -153,6 +154,37 @@ public final class ServerTracker {
         if (!p.isAlive()) return;
         DeathBreakdown.HITS.sample(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount(), p.getFoodData().getFoodLevel());
         DeathBreakdown.HITS.effects(p.getUUID(), now, EffectReader.read(p));
+        Fight f = DeathBreakdown.HITS.closeCall(p.getUUID(), now, DeathBreakdown.config.closePoints());
+        if (f != null) onCloseCall(p, f);
+    }
+
+    /** 1.10.0: the player got out of a fight with almost no health left. */
+    static void onCloseCall(ServerPlayer p, Fight f) {
+        DeathBreakdown.STATS.onCloseCall(p.getUUID(), f);
+        Txt.send(p, closeCall(f, DeathBreakdown.config.hearts));
+        saveHistory(p);
+    }
+
+    /** For the client selftest: a player gets out with one heart; the message, the count and /db close follow. */
+    public static boolean closeCallTest(ServerPlayer p) {
+        long now = System.currentTimeMillis();
+        int before = DeathBreakdown.STATS.of(p.getUUID()).close;
+        DeathBreakdown.HITS.add(p.getUUID(), new Hit(now, "Zombie", "", Hit.Kind.MOB, "minecraft:mob_attack", 5, 0, 0, 0, 0, 0, 5, 2, false));
+        Fight f = DeathBreakdown.HITS.closeCall(p.getUUID(), now + 6000, DeathBreakdown.config.closePoints());
+        if (f == null) return false;
+        onCloseCall(p, f);
+        return DeathBreakdown.STATS.of(p.getUUID()).close == before + 1;
+    }
+
+    static MutableComponent closeCall(Fight f, boolean hearts) {
+        Palette p = DeathBreakdown.config.palette();
+        return Txt.col("[" + DeathBreakdown.NAME + "] ", p, Palette.Slot.TITLE, ChatFormatting.GOLD)
+                .append(Txt.col(f.closeCall(hearts), p, Palette.Slot.SUMMARY, ChatFormatting.WHITE))
+                .append(Txt.hoverClick(" [What happened]", p.get(Palette.Slot.LINK), Txt.lit(f.details(hearts, DeathBreakdown.config.showTip)), "/deathbreakdown close"));
+    }
+
+    static MutableComponent fightLine(Fight.Line l) {
+        return Txt.col(l.kind == Fight.Kind.TITLE || l.kind == Fight.Kind.GOOD ? l.text : " " + l.text, DeathBreakdown.config.palette(), l.kind.slot, ChatFormatting.valueOf(l.kind.color));
     }
 
     public static void onLogout(ServerPlayer p) {

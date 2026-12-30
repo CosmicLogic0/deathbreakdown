@@ -33,7 +33,9 @@ import java.util.function.Predicate;
  *   items [n]       everything you dropped when you died
  *   health [n]      how your health went up and down before you died
  *   effects [n]     the potion effects you had, and the ones that had just run out
- *   stats           how often you died, and the top killers
+ *   now             the last seconds while you're still alive: what hit you and how long you'd last
+ *   close           your last close call again
+ *   stats           how often you died, the top killers and your close calls
  *   help            what all this does
  * For ops: player <name> (someone else's last recap, level 2), reload (level 2), selftest (CI, level 4).
  */
@@ -83,6 +85,8 @@ public final class RecapCommand {
                         .then(Commands.argument("number", IntegerArgumentType.integer(1, 20))
                                 .executes(c -> effects(c.getSource(), IntegerArgumentType.getInteger(c, "number")))))
                 //#endif
+                .then(Commands.literal("now").executes(c -> now(c.getSource())))
+                .then(Commands.literal("close").executes(c -> close(c.getSource())))
                 .then(Commands.literal("stats").executes(c -> stats(c.getSource())))
                 .then(Commands.literal("copy").executes(c -> copy(c.getSource())))
                 .then(Commands.literal("player").requires(needs(2)).then(Commands.argument("target", EntityArgument.player())
@@ -162,6 +166,34 @@ public final class RecapCommand {
         }
         send(s, Txt.lit(RecapText.dropsLine(r, Integer.MAX_VALUE)));
         return Math.max(1, r.drops.size());
+    }
+
+    /** 1.10.0: what happened in the last seconds, for someone still alive. */
+    private static int now(CommandSourceStack s) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        if (!p.isAlive()) return show(s, 1);
+        long now = System.currentTimeMillis();
+        ServerTracker.sample(p, now);
+        com.cosmiclogic.deathbreakdown.core.Fight f = DeathBreakdown.HITS.fight(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount());
+        for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : f.lines(DeathBreakdown.config.hearts, DeathBreakdown.config.showTip)) send(s, ServerTracker.fightLine(l));
+        return 1;
+    }
+
+    /** 1.10.0: the last close call again, with everything that led to it. */
+    private static int close(CommandSourceStack s) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        boolean hearts = DeathBreakdown.config.hearts;
+        com.cosmiclogic.deathbreakdown.core.Fight f = DeathBreakdown.HITS.lastCloseCall(p.getUUID());
+        if (f == null) {
+            String all = DeathBreakdown.STATS.of(p.getUUID()).closeLine(hearts);
+            send(s, Txt.lit("No close call since you joined." + (all.isEmpty() ? "" : " " + all)).withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        send(s, Txt.lit(f.closeCallAgo(System.currentTimeMillis(), hearts)).withStyle(ChatFormatting.GOLD));
+        for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : f.closeLines(hearts, DeathBreakdown.config.showTip)) send(s, ServerTracker.fightLine(l));
+        return 1;
     }
 
     /** 1.9.0: the potion effects, one line each. */
@@ -259,7 +291,7 @@ public final class RecapCommand {
         if (p == null) return 0;
         com.cosmiclogic.deathbreakdown.core.DeathStats.Counts c = DeathBreakdown.STATS.of(p.getUUID());
         send(s, Txt.lit("Your deaths").withStyle(ChatFormatting.GOLD));
-        for (String l : c.lines()) send(s, Txt.lit(l).withStyle(ChatFormatting.GRAY));
+        for (String l : c.lines(DeathBreakdown.config.hearts)) send(s, Txt.lit(l).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
@@ -313,7 +345,9 @@ public final class RecapCommand {
         line(s, "/db items", "everything you dropped when you died (add a number for an older death)");
         line(s, "/db health", "how your health went up and down before you died (add a number for an older death)");
         line(s, "/db effects", "the potion effects you had when you died, and the ones that had just run out");
-        line(s, "/db stats", "how often you died, and what killed you the most");
+        line(s, "/db now", "while you're alive: what just hit you, what your gear stopped and how long you'd last");
+        line(s, "/db close", "your last close call again");
+        line(s, "/db stats", "how often you died, what killed you the most, and your close calls");
         line(s, "/db copy", "copy your last recap as text");
         if (op) {
             line(s, "/db player <name>", "see another player's last recap");

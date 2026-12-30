@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.10.0 "Still alive"
+### New
+- **`/db now`:** a recap while you're still alive. What hit you in the last seconds and how often, what your armor, enchantments and shield stopped, what you healed, the effects you have, and what would help most.
+- **How long you'd last:** when you're losing health faster than you get it back, `/db now` says so: "At this pace you have about 6 seconds left."
+- **Close calls:** when you get out of a fight with 2 hearts or less, one line in chat tells you what nearly got you: "Close call! 1.5❤ left after Creeper." Hover it to see the whole fight. A hit that a Totem of Undying saved you from counts too.
+- **`/db close`** shows your last close call again.
+- **In your stats:** `/db stats` counts your close calls and remembers the closest one, also after a restart.
+- **Settings:** Close calls (`closeCalls`), on by default, and Close call at (`closeCallHearts`), from 1 to 5 hearts.
+
+### Improved
+- `/db stats` follows your hearts or health points setting.
+- All of it works for players without the mod too, and the message comes at most once a minute.
+- Your 1.9.0 settings, stats and saved deaths keep working as they are.
+
+### Fixed
+- Nothing was broken in 1.9.0 that we know of.
+
 ## 1.9.0 "What was in your blood"
 ### New
 - **Potion effects:** the recap now shows every effect you had when you died, with its level and the time it had left. Green ones helped you, red ones hurt you. Hover one to read what it does.

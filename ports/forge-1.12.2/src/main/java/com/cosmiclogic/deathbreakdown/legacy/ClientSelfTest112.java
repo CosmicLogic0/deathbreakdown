@@ -94,6 +94,14 @@ public final class ClientSelfTest112 {
                         ServerEvents112.sample(sp);
                         sp.heal(4); // the health graph has to show it
                         ServerEvents112.sample(sp);
+                        // 1.10.0: /db now while alive, and a close call with one heart left (its own hit log, so the recap stays real)
+                        nowOk |= DeathBreakdown112.HITS.fight(sp.getUniqueID(), System.currentTimeMillis(), sp.getHealth(), 0).lines(true, true).size() >= 2
+                                && server.getCommandManager().executeCommand(sp, "db now") > 0;
+                        com.cosmiclogic.deathbreakdown.core.HitLog own = new com.cosmiclogic.deathbreakdown.core.HitLog(10_000);
+                        own.add(sp.getUniqueID(), new com.cosmiclogic.deathbreakdown.core.Hit(0, "Zombie", "", com.cosmiclogic.deathbreakdown.core.Hit.Kind.MOB, "mob", 5, 0, 0, 0, 0, 0, 5, 2, false));
+                        int before = DeathBreakdown112.STATS.of(sp.getUniqueID()).close;
+                        ServerEvents112.onCloseCall(sp, own.closeCall(sp.getUniqueID(), 6000, DeathBreakdown112.config.closePoints()));
+                        closeOk = DeathBreakdown112.STATS.of(sp.getUniqueID()).close == before + 1 && server.getCommandManager().executeCommand(sp, "db close") > 0;
                     }
                     for (int i = 0; i < 6 && sp.isEntityAlive(); i++) {
                         sp.hurtResistantTime = 0;
@@ -124,14 +132,16 @@ public final class ClientSelfTest112 {
         }
         if (reopened) {
             String missing = (sawDeathPacket ? "" : " death-packet") + (sawSummary ? "" : " chat-summary")
-                    + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen")
+                    + (sawDeathButton ? "" : " death-screen-button") + (sawRecapScreen ? "" : " auto-open") + (sawReopen ? "" : " reopen") + (nowOk ? "" : " db-now") + (closeOk ? "" : " close-call")
                     + (gearOk() ? "" : " gear(" + gearDrawn + " drawn)") + (countDrawn > 0 && ClientRecap112.last() != null && ClientRecap112.last().deathNumber >= 1 ? "" : " death-count(" + countDrawn + " drawn)") + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself, reopened, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, /db now, close call ("
                     + ClientRecap112.history().size() + " in history, " + Extras112.particlesSpawned + " particles, "
                     + Extras112.hudFrames + " HUD frames)" : "FAIL: missing" + missing);
         }
     }
+
+    private static volatile boolean nowOk, closeOk;
 
     private static void settingsStep(Minecraft mc) {
         com.cosmiclogic.deathbreakdown.core.RecapConfig live = DeathBreakdown112.config;

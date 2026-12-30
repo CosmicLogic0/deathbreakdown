@@ -185,12 +185,33 @@ public final class SelfTest {
             check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "stats file removed");
             check(ServerTracker.hover(r, true).getString().contains("Death number 4, 1 since you joined.") == DeathBreakdown.config.showDeathCount, "death count in the hover");
             report.append("stats ok; ");
+            // 1.10.0: the same for someone still alive, a close call in chat, and the count in the stats file
+            HitLog alive = new HitLog(10_000);
+            alive.sample(id, now - 5000, 20, 0, 20);
+            alive.add(id, new Hit(now - 4000, "Zombie", "", Hit.Kind.MOB, "x", 9, 3, 0, 0, 0, 0, 6, 14, false));
+            alive.add(id, new Hit(now - 1000, "Creeper", "", Hit.Kind.EXPLOSION, "x", 14, 3, 0, 0, 0, 0, 11, 3, false));
+            StringBuilder live = new StringBuilder();
+            for (com.cosmiclogic.deathbreakdown.core.Fight.Line l : alive.fight(id, now, 3, 0).lines(true, false)) live.append(ServerTracker.fightLine(l).getString()).append('|');
+            check(live.toString().equals("In the last 10 seconds: 2 hits, 8.5\u2764 lost. You have 1.5\u2764 left.| Creeper: 1 hit, -5.5\u2764| Zombie: 1 hit, -3\u2764"
+                    + "| Stopped: armor 3\u2764.| At this pace you have about 1 second left.|"), "fight now: " + live);
+            com.cosmiclogic.deathbreakdown.core.Fight closeCall = alive.closeCall(id, now + 5000, 4);
+            check(closeCall != null, "close call seen");
+            String told = ServerTracker.closeCall(closeCall, true).getString();
+            check(told.equals("[" + DeathBreakdown.NAME + "] Close call! 1.5\u2764 left after Creeper. [What happened]"), "close call = " + told);
+            com.cosmiclogic.deathbreakdown.core.DeathStats cs = new com.cosmiclogic.deathbreakdown.core.DeathStats();
+            cs.join(tmp, null, null);
+            cs.onCloseCall(tmp, closeCall);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.save(dir, tmp, cs.snapshot(tmp)), "close calls saved");
+            cs.join(tmp, dir, null);
+            check("Close calls: 1. The closest: 1.5\u2764 left after Creeper.".equals(cs.of(tmp).closeLine(true)), "close calls loaded back: " + cs.of(tmp).closeLine(true));
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "close call file removed");
+            report.append("close call ok; ");
             report.append("history + world save ok; ");
             // 1.5.0: /db history <cause>
             check(com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "lava").size() == 3
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "creepers").isEmpty()
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.matches(r, r.finalBlow().source), "death filter");
-            for (String line : new String[]{"db history", "db history iron sword", "deathbreakdown history creeper"}) {
+            for (String line : new String[]{"db history", "db history iron sword", "db now", "db close", "deathbreakdown history creeper"}) {
                 //#if MC >= 26.4
                 check(out.getServer().getCommands().parseBox().parse(line, net.minecraft.commands.ParseContext.of(out))
                         .unpack().getTopContext().getCommand() != null, "command works: /" + line);
