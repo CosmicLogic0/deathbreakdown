@@ -6,24 +6,24 @@ import json, os, sys, urllib.request, uuid, hashlib
 TOKEN = os.environ.get('CURSEFORGE_TOKEN', '')
 DRY = os.environ.get('DRY_RUN', 'true') != 'false'
 MOD_ID, PLUGIN_ID = 1808919, 1808923
-VERSION = '1.12.0'
+VERSION = '1.13.0'
 _full = open('CHANGELOG.md', encoding='utf-8').read()
 # Only this version's section (from '## <VERSION>' to the next '## ').
 _start = _full.find('## ' + VERSION)
 CHANGELOG = _full[_start:_full.find('\n## ', _start + 3)].strip() + '\n' if _start >= 0 else _full
-PLUGIN_CHANGELOG = """## 1.12.0 "The whole list"
+PLUGIN_CHANGELOG = """## 1.13.0 "By the numbers"
 ### New
-- **Find a death:** `/db find diamond` lists the deaths where you dropped diamonds, also inside a shulker box, and says what it found. It looks at killers, weapons and the death message too.
-- **Pin a death** to keep it: `/db pin` for your last one, `/db pin 3` for an older one, or click **[pin]** in the list. Newer deaths push the old ones out, but never a pinned one. Up to 10 per player.
-- **`/db pins`** lists the pinned ones, and `/db unpin` lets one go.
+- **Charts in chat:** `/db stats killers` draws what killed a player, `/db stats kinds` which kinds of death (mobs, players, shots, explosions, the world, magic), and `/db stats days` the last 14 days.
+- **How long they live:** `/db stats` says how long a player has been alive, their longest life, and how often they die on average.
+- **Records:** the biggest hit they ever took and who dealt it, the most items they lost at once, and the highest level they lost.
 
 ### Improved
-- **Keep more deaths:** `history-size` in config.yml goes up to 50 now (it was 20), plus the pinned ones. Your own setting stays.
-- `/db history` marks pinned deaths with a star, and long lists stop after 20 lines and say how to find the rest.
-- Your 1.11.0 config.yml, stats and saved deaths keep working as they are.
+- What the saved deaths can tell about the time before this update is filled in, so the charts don't start empty.
+- The numbers are saved when a player leaves and when the server stops, not only when they die.
+- Your 1.12.0 config.yml, stats, pins and saved deaths keep working as they are.
 
 ### Fixed
-- When you were healed and hit in the very same moment, the health graph left out the healing.
+- Nothing was broken in 1.12.0 that we know of.
 
 Tested automatically on a real Paper server for every supported version before release.
 

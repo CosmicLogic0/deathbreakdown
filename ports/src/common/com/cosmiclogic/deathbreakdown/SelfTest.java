@@ -222,7 +222,7 @@ public final class SelfTest {
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.newestFirst(h, "creepers").isEmpty()
                     && com.cosmiclogic.deathbreakdown.core.DeathFilter.matches(r, r.finalBlow().source), "death filter");
             for (String line : new String[]{"db history", "db history iron sword", "db now", "db close", "deathbreakdown history creeper",
-                    "db find diamond pickaxe", "db pin", "db unpin 2", "db pin @1700000000000", "db pins", "db list", "db share", "db share with Steve 2", "db shared", "db shared 3", "db shared off"}) {
+                    "db find diamond pickaxe", "db pin", "db unpin 2", "db pin @1700000000000", "db pins", "db stats", "db stats kinds", "db stats days", "db charts", "db list", "db share", "db share with Steve 2", "db shared", "db shared 3", "db shared off"}) {
                 //#if MC >= 26.4
                 check(out.getServer().getCommands().parseBox().parse(line, net.minecraft.commands.ParseContext.of(out))
                         .unpack().getTopContext().getCommand() != null, "command works: /" + line);
@@ -247,6 +247,19 @@ public final class SelfTest {
             check(com.cosmiclogic.deathbreakdown.core.RecapStore.fileFor(dir, tmp).delete(), "pin file removed");
             check(RecapCodec.isList(RecapCodec.encodeList(kept.get(0))), "list packet");
             report.append("pins ok; ");
+            // 1.13.0: kinds, days, time alive and records: counted, saved, and a chart in chat
+            com.cosmiclogic.deathbreakdown.core.DeathStats ns = new com.cosmiclogic.deathbreakdown.core.DeathStats();
+            ns.join(tmp, null, null);
+            for (int t = 100; t <= 72_100; t += 2) ns.alive(tmp, t);
+            ns.onDeath(tmp, r);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.save(dir, tmp, ns.snapshot(tmp)), "numbers saved");
+            ns.join(tmp, dir, null);
+            String numbers = ns.of(tmp).facts(true).toString();
+            check(numbers.contains("Your longest life: 1 h.") && numbers.contains("Biggest hit: 10\u2764 by Zombie."), "numbers loaded back: " + numbers);
+            String bar = RecapCommand.chartLine(ns.of(tmp).chart(com.cosmiclogic.deathbreakdown.core.DeathNumbers.View.KINDS, now).get(0)).getString();
+            check(bar.equals("\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 Mobs: 1 (100%)"), "chart line: " + bar);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "numbers file removed");
+            report.append("numbers ok; ");
 
             List<Hit> many = new java.util.ArrayList<>();
             for (int i = 0; i < 30; i++) many.add(new Hit(now - 3000 + i * 100, "Bee", "", Hit.Kind.MOB, "sting", 1, 0, 0, 0, 0, 0, 1, 20 - i * 0.5F, i == 29));

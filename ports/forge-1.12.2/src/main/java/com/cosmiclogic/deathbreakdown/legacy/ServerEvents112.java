@@ -86,6 +86,7 @@ public class ServerEvents112 {
     }
 
     static void sample(EntityPlayerMP p) {
+        if (p.isEntityAlive()) DeathBreakdown112.STATS.alive(p.getUniqueID(), p.ticksExisted);
         DeathBreakdown112.HITS.sample(p.getUniqueID(), System.currentTimeMillis(), p.getHealth(), p.getAbsorptionAmount(), p.getFoodStats().getFoodLevel());
         DeathBreakdown112.HITS.effects(p.getUniqueID(), System.currentTimeMillis(), effects(p));
         com.cosmiclogic.deathbreakdown.core.Fight f = DeathBreakdown112.HITS.closeCall(p.getUniqueID(), System.currentTimeMillis(), DeathBreakdown112.config.closePoints());
@@ -148,6 +149,7 @@ public class ServerEvents112 {
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.player == null) return;
+        if (e.player instanceof EntityPlayerMP) saveHistory((EntityPlayerMP) e.player); // 1.13.0: how long they stayed alive so far
         DeathBreakdown112.SHARES.forget(e.player.getUniqueID());
         DeathBreakdown112.HITS.forget(e.player.getUniqueID()); // live hits only; history stays
         DeathBreakdown112.STATS.forget(e.player.getUniqueID()); // read again from the world folder next time

@@ -32,7 +32,7 @@ public final class ClientSelfTest {
     private static boolean sharePressed, sharedAsked;
     private static long shareAt;
     static volatile boolean sawDeathPacket, sawSummary, sawDeathButton, sawRecapScreen, sawReopen, sawConfigScreen;
-    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn, listed, listDrawn;
+    static volatile int soundsPlayed, gearDrawn, countDrawn, dropsDrawn, healthDrawn, effectsDrawn, listed, listDrawn, statsSeen, barsDrawn;
     private static int phase, pageAt, waitTicks, hudBefore, partBefore;
     private static ConfigScreen cs;
     private static final java.util.List<String> settingsFail = new java.util.ArrayList<>();
@@ -203,7 +203,7 @@ public final class ClientSelfTest {
                     + (sawShared && ClientRecap.last() != null && !ClientRecap.last().foreign ? "" : " share")
                     + (settingsFail.isEmpty() ? "" : " settings" + settingsFail);
             finish(missing.isEmpty() ? "PASS: death packet flagged, chat summary, death screen button, recap opened by itself with the gear and the death count, reopened, help reply, "
-                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call, sharing a death, all deaths with search and pins ("
+                    + "settings screen (every page and setting, reset, cancel, save), sound, death marker, HUD, death filter, dropped items and their clock, health graph with healing, potion effects, /db now, close call, sharing a death, all deaths with search and pins, statistics ("
                     + ClientRecap.history().size() + " in history, " + ClientMarker.particlesSpawned + " particles, "
                     + ClientMarker.hudFrames + " HUD frames)" + (extra == null ? "" : ", " + extra) : "FAIL: missing" + missing);
         }
@@ -425,6 +425,29 @@ public final class ClientSelfTest {
                         list.open(0);
                     }
                     if (!(ClientRecap.screen(mc) instanceof RecapScreen)) settingsFail.add("list-open");
+                    ClientRecap.openStats(new Hold()); // 1.13.0: the charts, with the numbers from the server
+                    waitTicks = 0;
+                    phase = 12;
+                }
+                return;
+            }
+            case 12: {
+                if (statsSeen > 0 && barsDrawn > 0 || waitedLong()) {
+                    com.cosmiclogic.deathbreakdown.core.DeathStats.Counts c = ClientRecap.stats;
+                    if (c == null || barsDrawn == 0) settingsFail.add("stats-draw:" + statsSeen + "," + barsDrawn);
+                    else if (c.total < 1 || !c.facts(true).toString().contains("Most items lost at once: ") || !c.facts(true).toString().contains("Biggest hit: ")) settingsFail.add("stats:" + c.facts(true));
+                    else if (c.chart(com.cosmiclogic.deathbreakdown.core.DeathNumbers.View.DAYS, System.currentTimeMillis()).size() != 14) settingsFail.add("stats-days");
+                    if (ClientRecap.screen(mc) instanceof StatsScreen) ((StatsScreen) ClientRecap.screen(mc)).show(com.cosmiclogic.deathbreakdown.core.DeathNumbers.View.DAYS);
+                    else settingsFail.add("stats-screen");
+                    barsDrawn = 0;
+                    waitTicks = 0;
+                    phase = 13;
+                }
+                return;
+            }
+            case 13: {
+                if (barsDrawn > 0 || waitedLong()) {
+                    if (barsDrawn == 0) settingsFail.add("stats-days-draw");
                     ClientRecap.setScreen(mc, new Hold());
                     phase = 99;
                 }

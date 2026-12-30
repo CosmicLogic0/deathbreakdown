@@ -108,7 +108,9 @@ public class DeathListScreen extends Screen {
             rowButtons.add(add(ClientRecap.button("", left, y, w - (pin ? PIN_W + 4 : 0), 20, () -> open(row))));
             if (pin) pinButtons.add(add(ClientRecap.button("", left + w - PIN_W, y, PIN_W, 20, () -> pin(row))));
         }
-        add(ClientRecap.button("Back", width / 2 - 50, height - 26, 100, 20, this::onClose));
+        boolean charts = ClientRecap.canChart();
+        if (charts) add(ClientRecap.button("Statistics", width / 2 - 102, height - 26, 100, 20, () -> ClientRecap.openStats(this)));
+        add(ClientRecap.button("Back", charts ? width / 2 + 2 : width / 2 - 50, height - 26, 100, 20, this::onClose));
         refresh();
     }
 

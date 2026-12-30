@@ -50,6 +50,9 @@ The **Items** button (or `/db items`) lists everything you dropped, with counts 
 ### 📣 Show it to your friends
 `/db share`, or the **Share** button in the recap, shows your death to everyone on the server: one line in chat, and a click opens the whole recap. `/db share Steve` shows it only to Steve. It never says where you died, and what you dropped is left out, so nobody runs for your loot. `/db shared` lists what others shared.
 
+### 📊 Statistics
+**List** and then **Statistics** shows your deaths as charts: what killed you, which kinds (mobs, falls, explosions...) and the last 14 days. Next to them: how long you've been alive, your longest life, how often you die on average, the biggest hit you ever took and the most items you lost at once. In chat: `/db stats` and `/db stats killers`.
+
 ### 😮‍💨 While you're still alive
 `/db now` looks at your last seconds before it's too late: what hit you and how often, what your gear stopped, and *"At this pace you have about 6 seconds left."* When you get out of a fight with almost no health, one line tells you what nearly got you: *"Close call! 1.5❤ left after Creeper."* Hover it for the whole fight, or type `/db close` later. `/db stats` counts your close calls. You can turn the message off or pick how many hearts count.
 
@@ -113,7 +116,8 @@ Change the key in Options → Controls → Key Binds.
 | `/db close` | Your last close call again |
 | `/db share` | Show your last death to everyone (add a player's name, or a number for an older death) |
 | `/db shared` | The deaths others shared, click one to open it |
-| `/db stats` | Your total deaths, top killers and close calls |
+| `/db stats` | Your total deaths, top killers, records and close calls |
+| `/db stats killers`, `kinds` or `days` | A chart of what killed you, which kinds of death, or the last 14 days |
 | `/db copy` | Copy your last recap as text |
 | `/db help` | All of this, in game |
 | `/db player <name>` | Another player's last recap (ops) |

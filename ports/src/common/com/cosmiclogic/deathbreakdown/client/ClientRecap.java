@@ -83,6 +83,18 @@ public final class ClientRecap {
     /** The server we're on can send all saved deaths (1.12.0 or newer): said by every recap it sends. */
     private static boolean serverHasList;
 
+    /** The same for the statistics (1.13.0), and the last ones it sent. */
+    private static boolean serverHasCharts;
+    static com.cosmiclogic.deathbreakdown.core.DeathStats.Counts stats;
+
+    static boolean canChart() { return serverHasCharts && Minecraft.getInstance().player != null; }
+
+    static void openStats(Screen parent) {
+        Minecraft mc = Minecraft.getInstance();
+        setScreen(mc, new StatsScreen(parent));
+        command(mc, "deathbreakdown charts");
+    }
+
     static boolean canPin() { return serverHasList && Minecraft.getInstance().player != null; }
 
     /** The screen with all deaths; asks the server for the saved ones this game doesn't know yet. */
@@ -158,6 +170,12 @@ public final class ClientRecap {
      * From a 1.0.0 server (no flag) a recap made in the last 3 seconds counts as a fresh death.
      */
     public static void receive(String data) {
+        com.cosmiclogic.deathbreakdown.core.DeathStats.Counts numbers = com.cosmiclogic.deathbreakdown.core.DeathStats.Counts.decodePacket(data);
+        if (numbers != null) { // 1.13.0: for the statistics screen
+            stats = numbers;
+            ClientSelfTest.statsSeen++;
+            return;
+        }
         Recap r = RecapCodec.decode(data);
         if (r == null) return;
         if (r.foreign) { // 1.11.0: someone else's death never mixes with the player's own ones
@@ -168,6 +186,7 @@ public final class ClientRecap {
             return;
         }
         serverHasList |= RecapCodec.knowsList(data);
+        serverHasCharts |= RecapCodec.knowsCharts(data);
         if (RecapCodec.isList(data)) { // 1.12.0: for the list, nothing opens
             remember(r, DeathList.MAX_KEPT);
             ClientSelfTest.listed++;
@@ -304,6 +323,8 @@ public final class ClientRecap {
     public static void clear() {
         HISTORY.clear();
         serverHasList = false;
+        serverHasCharts = false;
+        stats = null;
         ClientMarker.clear();
         autoOpened = Long.MIN_VALUE;
     }

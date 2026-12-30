@@ -32,7 +32,7 @@ import java.util.UUID;
 public class RecapCommand112 extends CommandBase {
     @Override public String getName() { return "deathbreakdown"; }
     @Override public List<String> getAliases() { return Collections.singletonList("db"); }
-    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|find <words>|pin [n]|unpin [n]|pins|stats|share [player] [n]|shared [n|off|on]|show <n>|items [n]|health [n]|effects [n]|now|close|copy|player <name>|reload]"; }
+    @Override public String getUsage(ICommandSender s) { return "/deathbreakdown [help|history [cause]|find <words>|pin [n]|unpin [n]|pins|stats [killers|kinds|days]|share [player] [n]|shared [n|off|on]|show <n>|items [n]|health [n]|effects [n]|now|close|copy|player <name>|reload]"; }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
 
@@ -52,6 +52,7 @@ public class RecapCommand112 extends CommandBase {
             }
             return getListOfStringsMatchingLastWord(args, out);
         }
+        if (args.length == 2 && args[0].equals("stats")) return getListOfStringsMatchingLastWord(args, "killers", "kinds", "days");
         if (args.length == 2 && (args[0].equals("player") || args[0].equals("share"))) return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         return Collections.emptyList();
     }
@@ -119,7 +120,18 @@ public class RecapCommand112 extends CommandBase {
         }
         if (sub.equals("share")) { share(server, p, join(args, args.length)); return; }
         if (sub.equals("shared")) { shared(server, p, args.length > 1 ? args[1] : ""); return; }
-        if (sub.equals("stats")) {
+        if (sub.equals("charts") && DeathBreakdown112.hasMod(p)) { // the numbers for the statistics screen
+            DeathBreakdown112.sendRecap(p, DeathBreakdown112.STATS.of(p.getUniqueID()).encodePacket());
+            return;
+        }
+        if (sub.equals("stats") || sub.equals("charts")) {
+            com.cosmiclogic.deathbreakdown.core.DeathNumbers.View v = args.length > 1 ? com.cosmiclogic.deathbreakdown.core.DeathNumbers.View.of(args[1]) : null;
+            if (v != null) { // 1.13.0: a chart, one bar a line
+                List<com.cosmiclogic.deathbreakdown.core.DeathNumbers.Bar> bars = DeathBreakdown112.STATS.of(p.getUniqueID()).chart(v, System.currentTimeMillis());
+                say(p, v.title + (bars.isEmpty() ? ": nothing yet." : ""), net.minecraft.util.text.TextFormatting.GRAY);
+                for (com.cosmiclogic.deathbreakdown.core.DeathNumbers.Bar b : bars) p.sendMessage(chartLine(b));
+                return;
+            }
             say(p, "Your deaths", net.minecraft.util.text.TextFormatting.GOLD);
             for (String l : DeathBreakdown112.STATS.of(p.getUniqueID()).lines(DeathBreakdown112.config.hearts)) say(p, l, net.minecraft.util.text.TextFormatting.GRAY);
             return;
@@ -272,6 +284,12 @@ public class RecapCommand112 extends CommandBase {
         return out;
     }
 
+    static TextComponentString chartLine(com.cosmiclogic.deathbreakdown.core.DeathNumbers.Bar b) {
+        TextComponentString out = ServerEvents112.color(b.blocks(), net.minecraft.util.text.TextFormatting.RED);
+        out.appendSibling(ServerEvents112.color(b.text(), b.count == 0 ? net.minecraft.util.text.TextFormatting.DARK_GRAY : net.minecraft.util.text.TextFormatting.WHITE));
+        return out;
+    }
+
     static TextComponentString healthRow(com.cosmiclogic.deathbreakdown.core.HealthLine.Row row, boolean hearts) {
         TextComponentString out = ServerEvents112.color(row.bar(), net.minecraft.util.text.TextFormatting.RED);
         out.appendSibling(ServerEvents112.color(row.empty(), net.minecraft.util.text.TextFormatting.DARK_GRAY));
@@ -294,7 +312,8 @@ public class RecapCommand112 extends CommandBase {
         say(s, "/db effects - the potion effects you had when you died, and the ones that had just run out", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db now - while you're alive: what just hit you, what your gear stopped and how long you'd last", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db close - your last close call again", net.minecraft.util.text.TextFormatting.GRAY);
-        say(s, "/db stats - how often you died, what killed you the most, and your close calls", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db stats - how often you died, what killed you the most, your records and your close calls", net.minecraft.util.text.TextFormatting.GRAY);
+        say(s, "/db stats killers - a chart of what killed you (also: kinds, and days for the last two weeks)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db copy - your last recap as plain text", net.minecraft.util.text.TextFormatting.GRAY);
         if (DeathBreakdown112.config.shareDeaths) say(s, "/db share - show your last death to everyone (add a player's name, or a number for an older death)", net.minecraft.util.text.TextFormatting.GRAY);
         say(s, "/db shared - the deaths others shared, click one to open it (off and on: hide them or not)", net.minecraft.util.text.TextFormatting.GRAY);
@@ -413,6 +432,19 @@ public class RecapCommand112 extends CommandBase {
             check(com.cosmiclogic.deathbreakdown.core.RecapStore.fileFor(dir, tmp).delete(), "pin file removed");
             check(RecapCodec.isList(RecapCodec.encodeList(kept.get(0))), "list packet");
             report.append("pins ok; ");
+            // 1.13.0: kinds, days, time alive and records: counted, saved, and a chart in chat
+            com.cosmiclogic.deathbreakdown.core.DeathStats ns = new com.cosmiclogic.deathbreakdown.core.DeathStats();
+            ns.join(tmp, null, null);
+            for (int t = 100; t <= 72_100; t += 2) ns.alive(tmp, t);
+            ns.onDeath(tmp, r);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.save(dir, tmp, ns.snapshot(tmp)), "numbers saved");
+            ns.join(tmp, dir, null);
+            String numbers = ns.of(tmp).facts(true).toString();
+            check(numbers.contains("Your longest life: 1 h.") && numbers.contains("Biggest hit: 10\u2764 by Zombie."), "numbers loaded back: " + numbers);
+            String bar = chartLine(ns.of(tmp).chart(com.cosmiclogic.deathbreakdown.core.DeathNumbers.View.KINDS, now).get(0)).getUnformattedText();
+            check(bar.equals("\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 Mobs: 1 (100%)"), "chart line: " + bar);
+            check(com.cosmiclogic.deathbreakdown.core.DeathStats.fileFor(dir, tmp).delete(), "numbers file removed");
+            report.append("numbers ok; ");
             // 1.10.0: the same for someone still alive, a close call in chat, and the count in the stats file
             HitLog alive = new HitLog(10_000);
             alive.sample(id, now - 5000, 20, 0, 20);

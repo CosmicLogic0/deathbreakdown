@@ -156,6 +156,7 @@ public final class ServerTracker {
     }
 
     public static void sample(ServerPlayer p, long now) {
+        if (p.isAlive()) DeathBreakdown.STATS.alive(p.getUUID(), p.tickCount);
         if (!p.isAlive()) return;
         DeathBreakdown.HITS.sample(p.getUUID(), now, p.getHealth(), p.getAbsorptionAmount(), p.getFoodData().getFoodLevel());
         DeathBreakdown.HITS.effects(p.getUUID(), now, EffectReader.read(p));
@@ -201,6 +202,7 @@ public final class ServerTracker {
     }
 
     public static void onLogout(ServerPlayer p) {
+        saveHistory(p); // 1.13.0: how long they stayed alive so far
         DeathBreakdown.HITS.forget(p.getUUID());
         DeathBreakdown.SHARES.forget(p.getUUID());
         DeathBreakdown.STATS.forget(p.getUUID()); // read again from the world folder next time

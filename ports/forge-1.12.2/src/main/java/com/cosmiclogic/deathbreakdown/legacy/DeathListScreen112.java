@@ -16,7 +16,7 @@ import java.util.List;
 /** All your saved deaths (1.12.0), for 1.12.2: search by killer, weapon or something you dropped, sort, pin. */
 public class DeathListScreen112 extends GuiScreen {
     private static final int ROW = 22, TOP = 60, PIN_W = 44;
-    private static final int BACK = 0, SORT = 1, ONLY = 2, ROWS = 100, PINS = 200;
+    private static final int BACK = 0, SORT = 1, ONLY = 2, STATS = 3, ROWS = 100, PINS = 200;
     private final GuiScreen parent;
     private final Palette pal = DeathBreakdown112.config.palette();
     private final List<GuiButton> rowButtons = new ArrayList<GuiButton>(), pinButtons = new ArrayList<GuiButton>();
@@ -51,7 +51,9 @@ public class DeathListScreen112 extends GuiScreen {
             rowButtons.add(addButton(new GuiButton(ROWS + i, left, y, w - (pin ? PIN_W + 4 : 0), 20, "")));
             if (pin) pinButtons.add(addButton(new GuiButton(PINS + i, left + w - PIN_W, y, PIN_W, 20, "")));
         }
-        addButton(new GuiButton(BACK, width / 2 - 50, height - 26, 100, 20, "Back"));
+        boolean charts = ClientRecap112.canChart();
+        if (charts) addButton(new GuiButton(STATS, width / 2 - 102, height - 26, 100, 20, "Statistics"));
+        addButton(new GuiButton(BACK, charts ? width / 2 + 2 : width / 2 - 50, height - 26, 100, 20, "Back"));
         refresh();
     }
 
@@ -163,6 +165,7 @@ public class DeathListScreen112 extends GuiScreen {
         if (b.id == BACK) mc.displayGuiScreen(parent);
         else if (b.id == SORT) nextSort();
         else if (b.id == ONLY) togglePinned();
+        else if (b.id == STATS) ClientRecap112.openStats(this);
         else if (b.id >= PINS) pin(b.id - PINS);
         else if (b.id >= ROWS) open(b.id - ROWS);
     }

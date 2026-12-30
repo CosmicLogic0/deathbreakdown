@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.13.0 "By the numbers"
+### New
+- **Statistics screen:** press **List** in the recap and then **Statistics**. Charts of what killed you, which kinds of death (mobs, players, shots, explosions, the world, magic) and the last 14 days.
+- **How long you live:** how long you've been alive, your longest life, and how often you die on average. Only time you really play counts, not a paused game.
+- **Records:** the biggest hit you ever took and who dealt it, the most items you lost at once, and the highest level you lost.
+- **Charts in chat:** `/db stats killers`, `/db stats kinds` and `/db stats days`. They work for players without the mod.
+
+### Improved
+- `/db stats` shows the times and records too.
+- What your saved deaths can tell about the time before this update is filled in, so the charts don't start empty.
+- The numbers are saved when you leave, not only when you die.
+- Your 1.12.0 settings, stats, pins and saved deaths keep working as they are.
+
+### Fixed
+- Nothing was broken in 1.12.0 that we know of.
+
 ## 1.12.0 "The whole list"
 ### New
 - **All your deaths in one screen:** the **List** button in the recap shows every saved death with what killed you, how long ago, how many hits and how much you lost. Click one to open it, hover it for the date, the message and the items.

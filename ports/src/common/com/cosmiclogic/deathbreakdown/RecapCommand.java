@@ -2,6 +2,7 @@ package com.cosmiclogic.deathbreakdown;
 
 import com.cosmiclogic.deathbreakdown.core.DeathFilter;
 import com.cosmiclogic.deathbreakdown.core.DeathList;
+import com.cosmiclogic.deathbreakdown.core.DeathNumbers;
 import com.cosmiclogic.deathbreakdown.core.HealthLine;
 import com.cosmiclogic.deathbreakdown.core.Recap;
 import com.cosmiclogic.deathbreakdown.core.RecapText;
@@ -40,7 +41,9 @@ import java.util.function.Predicate;
  *   effects [n]     the potion effects you had, and the ones that had just run out
  *   now             the last seconds while you're still alive: what hit you and how long you'd last
  *   close           your last close call again
- *   stats           how often you died, the top killers and your close calls
+ *   stats           how often you died, the top killers, your records and your close calls
+ *   stats killers   a chart in chat; also kinds and days
+ *   charts          the numbers for the statistics screen (the mod asks for it)
  *   share [who] [n] show a death to everyone, or to one player
  *   shared [n]      open a death someone shared; off and on: hide them or not
  *   help            what all this does
@@ -127,7 +130,11 @@ public final class RecapCommand {
                 .then(Commands.literal("list").executes(c -> sendAll(c.getSource())))
                 .then(Commands.literal("now").executes(c -> now(c.getSource())))
                 .then(Commands.literal("close").executes(c -> close(c.getSource())))
-                .then(Commands.literal("stats").executes(c -> stats(c.getSource())))
+                .then(Commands.literal("stats").executes(c -> stats(c.getSource()))
+                        .then(Commands.literal("killers").executes(c -> chart(c.getSource(), DeathNumbers.View.KILLERS)))
+                        .then(Commands.literal("kinds").executes(c -> chart(c.getSource(), DeathNumbers.View.KINDS)))
+                        .then(Commands.literal("days").executes(c -> chart(c.getSource(), DeathNumbers.View.DAYS))))
+                .then(Commands.literal("charts").executes(c -> charts(c.getSource())))
                 .then(Commands.literal("copy").executes(c -> copy(c.getSource())))
                 .then(Commands.literal("player").requires(needs(2)).then(Commands.argument("target", EntityArgument.player())
                         .executes(c -> other(c.getSource(), EntityArgument.getPlayer(c, "target")))))
@@ -443,6 +450,29 @@ public final class RecapCommand {
         return 1;
     }
 
+    /** 1.13.0: "/db stats kinds": one bar a line. */
+    private static int chart(CommandSourceStack s, DeathNumbers.View v) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        List<DeathNumbers.Bar> bars = DeathBreakdown.STATS.of(p.getUUID()).chart(v, System.currentTimeMillis());
+        send(s, Txt.lit(v.title + (bars.isEmpty() ? ": nothing yet." : "")).withStyle(bars.isEmpty() ? ChatFormatting.GRAY : ChatFormatting.GOLD));
+        for (DeathNumbers.Bar b : bars) send(s, chartLine(b));
+        return bars.size();
+    }
+
+    static MutableComponent chartLine(DeathNumbers.Bar b) {
+        return Txt.lit(b.blocks()).withStyle(ChatFormatting.RED).append(Txt.lit(b.text()).withStyle(b.count == 0 ? ChatFormatting.DARK_GRAY : ChatFormatting.WHITE));
+    }
+
+    /** 1.13.0: the numbers for the statistics screen; players without the mod get them in chat. */
+    private static int charts(CommandSourceStack s) {
+        ServerPlayer p = player(s);
+        if (p == null) return 0;
+        if (!DeathBreakdown.platform.canReceiveRecap(p)) return stats(s);
+        DeathBreakdown.platform.sendRecap(p, DeathBreakdown.STATS.of(p.getUUID()).encodePacket());
+        return 1;
+    }
+
     private static int copy(CommandSourceStack s) {
         ServerPlayer p = player(s);
         if (p == null) return 0;
@@ -497,7 +527,8 @@ public final class RecapCommand {
         line(s, "/db effects", "the potion effects you had when you died, and the ones that had just run out");
         line(s, "/db now", "while you're alive: what just hit you, what your gear stopped and how long you'd last");
         line(s, "/db close", "your last close call again");
-        line(s, "/db stats", "how often you died, what killed you the most, and your close calls");
+        line(s, "/db stats", "how often you died, what killed you the most, your records and your close calls");
+        line(s, "/db stats killers", "a chart of what killed you (also: kinds, and days for the last two weeks)");
         line(s, "/db copy", "copy your last recap as text");
         if (DeathBreakdown.config.shareDeaths) line(s, "/db share", "show your last death to everyone (add a player's name, or a number for an older death)");
         line(s, "/db shared", "the deaths others shared, click one to open it (off and on: hide them or not)");

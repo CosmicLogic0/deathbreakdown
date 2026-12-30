@@ -64,6 +64,18 @@ public class ClientRecap112 {
     /** The server we're on can send all saved deaths (1.12.0 or newer): said by every recap it sends. */
     private static boolean serverHasList;
 
+    /** The same for the statistics (1.13.0), and the last ones it sent. */
+    private static boolean serverHasCharts;
+    static com.cosmiclogic.deathbreakdown.core.DeathStats.Counts stats;
+
+    static boolean canChart() { return serverHasCharts && Minecraft.getMinecraft().player != null; }
+
+    static void openStats(GuiScreen parent) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.displayGuiScreen(new StatsScreen112(parent));
+        mc.player.sendChatMessage("/deathbreakdown charts");
+    }
+
     static boolean canPin() { return serverHasList && Minecraft.getMinecraft().player != null; }
 
     /** The screen with all deaths; asks the server for the saved ones this game doesn't know yet. */
@@ -84,6 +96,12 @@ public class ClientRecap112 {
 
     /** 1.1.0+ servers flag deaths vs replays; from a 1.0.0 server a recap made in the last 3 s counts as a death. */
     static void receive(String data) {
+        com.cosmiclogic.deathbreakdown.core.DeathStats.Counts numbers = com.cosmiclogic.deathbreakdown.core.DeathStats.Counts.decodePacket(data);
+        if (numbers != null) { // 1.13.0: for the statistics screen
+            stats = numbers;
+            ClientSelfTest112.statsSeen++;
+            return;
+        }
         Recap r = RecapCodec.decode(data);
         if (r == null) return;
         if (r.foreign) { // 1.11.0: someone else's death never mixes with the player's own ones
@@ -94,6 +112,7 @@ public class ClientRecap112 {
             return;
         }
         serverHasList |= RecapCodec.knowsList(data);
+        serverHasCharts |= RecapCodec.knowsCharts(data);
         if (RecapCodec.isList(data)) { // 1.12.0: for the list, nothing opens
             remember(r, DeathList.MAX_KEPT);
             ClientSelfTest112.listed++;
@@ -179,6 +198,8 @@ public class ClientRecap112 {
             @Override public void run() {
                 HISTORY.clear();
                 serverHasList = false;
+                serverHasCharts = false;
+                stats = null;
                 autoOpened = Long.MIN_VALUE;
                 Extras112.spot = null;
             }
