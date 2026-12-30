@@ -135,7 +135,8 @@ public final class ClientSelfTest {
             });
         }
         if (!finalHit) {
-            if (now < finalAt) return;
+            // a slow test computer can be behind: the short effect has to be over before the last hit
+            if (now < finalAt || now < finalAt + 6000 && server.getPlayerList().getPlayers().get(0).hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING)) return;
             finalHit = true;
             server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
@@ -169,6 +170,12 @@ public final class ClientSelfTest {
             ClientRecap.open(null); // what the K key does
             sawReopen = ClientRecap.screen(mc) instanceof RecapScreen;
             return;
+        }
+        // The test tool's respawn can close any screen, and it quits the game when there is none for some seconds.
+        if (reopened && phase != 6 && ClientRecap.screen(mc) == null) ClientRecap.setScreen(mc, new Hold());
+        if (reopened && !sharePressed && !(ClientRecap.screen(mc) instanceof RecapScreen)) {
+            if (ClientRecap.screen(mc) instanceof Hold) ClientRecap.open(new Hold());
+            return; // or the respawn is still loading
         }
         if (reopened && !sharePressed) { // 1.11.0: the Share button (it asks first), then opening it like another player would
             sharePressed = true;

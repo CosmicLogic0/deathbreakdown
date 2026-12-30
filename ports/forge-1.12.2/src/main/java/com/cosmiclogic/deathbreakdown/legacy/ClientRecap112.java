@@ -15,7 +15,6 @@ import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
-import net.minecraftforge.fml.common.network.handshake.NetworkDispatcher;
 import org.lwjgl.input.Keyboard;
 
 import java.util.ArrayList;
@@ -173,12 +172,21 @@ public class ClientRecap112 {
 
     /** Does the server we're on have Death Breakdown? (Then an empty history asks it for the saved recap.) */
     private static boolean serverHasMod(Minecraft mc) {
-        try {
-            if (mc.getConnection() == null) return false;
-            NetworkDispatcher d = NetworkDispatcher.get(mc.getConnection().getNetworkManager());
-            return d != null && d.getModList() != null && d.getModList().containsKey(DeathBreakdown112.MOD_ID);
-        } catch (Throwable t) {
-            return mc.isIntegratedServerRunning();
+        return mc.getConnection() != null && (mc.isSingleplayer() || server.get() == mc.getConnection().getNetworkManager());
+    }
+
+    /** The connection to a server that listens for Death Breakdown. (Forge 1.12.2 never keeps the server's mod list on the client.) */
+    private static volatile java.lang.ref.WeakReference<net.minecraft.network.NetworkManager> server =
+            new java.lang.ref.WeakReference<net.minecraft.network.NetworkManager>(null);
+
+    /** Did the server say so? For the self-test. */
+    static boolean serverSaidSo(Minecraft mc) { return server.get() != null && server.get() == mc.getConnection().getNetworkManager(); }
+
+    /** A server says which channels it has when a player joins. */
+    @SubscribeEvent
+    public void onChannels(FMLNetworkEvent.CustomPacketRegistrationEvent<?> e) {
+        if (e.getSide().isClient() && e.getOperation().equals("REGISTER") && e.getRegistrations().contains(DeathBreakdown112.MOD_ID)) {
+            server = new java.lang.ref.WeakReference<net.minecraft.network.NetworkManager>(e.getManager());
         }
     }
 
