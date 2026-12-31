@@ -1,0 +1,1 @@
+{"compilerOptions":{"allowJs":true,"checkJs":true,"noEmit":true,"strict":false,"target":"ES2023","lib":["ES2023"],"module":"ES2022","moduleResolution":"bundler","skipLibCheck":true,"types":[]},"include":["pack/scripts","globals.d.ts"]}

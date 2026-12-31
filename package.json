@@ -1,0 +1,15 @@
+{
+  "name": "deathbreakdown-bedrock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p .",
+    "test": "node --test tests/*.test.js",
+    "build": "python3 -I ci/build.py"
+  },
+  "devDependencies": {
+    "@minecraft/server": "^2.6.0",
+    "@minecraft/server-ui": "2.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Death Breakdown",
+    "description": "See exactly what killed you: every hit, what your armor stopped and what you lost. By CosmicLogic.",
+    "uuid": "002ae4e8-bdc6-4dc2-83fa-ff25ef2fa29a",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      10
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "a6c90773-ab65-4c4b-bcc7-5fef327bc953",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "9981ac31-62bf-4015-8e99-fd4a23f71977",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.6.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "CosmicLogic"
+    ],
+    "license": "MIT",
+    "url": "https://www.curseforge.com/members/cosmiclogic",
+    "product_type": "addon"
+  }
+}
